@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import mascotLogo from "@/assets/mascot-logo.png";
 
 const navLinks = [
@@ -12,6 +14,7 @@ const navLinks = [
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
@@ -33,12 +36,21 @@ const Navbar = () => {
               {link.label}
             </a>
           ))}
-          <a
-            href="#contact"
-            className="rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25"
-          >
-            Enroll Now
-          </a>
+          {user ? (
+            <Link
+              to="/dashboard"
+              className="rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              to="/auth"
+              className="rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25"
+            >
+              Sign In
+            </Link>
+          )}
         </div>
 
         <button
@@ -68,13 +80,13 @@ const Navbar = () => {
                   {link.label}
                 </a>
               ))}
-              <a
-                href="#contact"
+              <Link
+                to={user ? "/dashboard" : "/auth"}
                 onClick={() => setIsOpen(false)}
                 className="mt-2 rounded-lg bg-primary px-5 py-3 text-center font-heading font-semibold text-primary-foreground"
               >
-                Enroll Now
-              </a>
+                {user ? "Dashboard" : "Sign In"}
+              </Link>
             </div>
           </motion.div>
         )}
