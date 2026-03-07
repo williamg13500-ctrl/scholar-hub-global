@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, Navigate, useNavigate } from "react-router-dom";
+import { useParams, Link, Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
@@ -22,7 +22,6 @@ interface Lesson {
 const LessonPage = () => {
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
   const { user, loading } = useAuth();
-  const navigate = useNavigate();
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [allLessons, setAllLessons] = useState<{ id: string; title: string; order_index: number }[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -34,14 +33,14 @@ const LessonPage = () => {
     const fetchData = async () => {
       setLoadingData(true);
       setShowQuiz(false);
-      const [{ data: lessonData }, { data: lessonsData }, { data: progress }] = await Promise.all([
-        supabase.from("lessons").select("*").eq("id", lessonId).single(),
-        supabase.from("lessons").select("id, title, order_index").eq("course_id", courseId).order("order_index"),
-        supabase.from("lesson_progress").select("completed").eq("user_id", user.id).eq("lesson_id", lessonId).maybeSingle(),
+      const [lessonRes, lessonsRes, progressRes] = await Promise.all([
+        (supabase as any).from("lessons").select("*").eq("id", lessonId).single(),
+        (supabase as any).from("lessons").select("id, title, order_index").eq("course_id", courseId).order("order_index"),
+        (supabase as any).from("lesson_progress").select("completed").eq("user_id", user.id).eq("lesson_id", lessonId).maybeSingle(),
       ]);
-      setLesson(lessonData);
-      setAllLessons(lessonsData || []);
-      setIsCompleted(progress?.completed || false);
+      setLesson(lessonRes.data as Lesson | null);
+      setAllLessons((lessonsRes.data || []) as any[]);
+      setIsCompleted(progressRes.data?.completed || false);
       setLoadingData(false);
     };
     fetchData();
@@ -56,7 +55,7 @@ const LessonPage = () => {
 
   const markComplete = async () => {
     if (!user || !lessonId) return;
-    const { error } = await supabase.from("lesson_progress").upsert(
+    const { error } = await (supabase as any).from("lesson_progress").upsert(
       { user_id: user.id, lesson_id: lessonId, completed: true, completed_at: new Date().toISOString() },
       { onConflict: "user_id,lesson_id" }
     );
@@ -97,7 +96,6 @@ const LessonPage = () => {
             </div>
             <h1 className="font-display text-3xl font-bold text-foreground mb-6">{lesson.title}</h1>
 
-            {/* Video */}
             {lesson.video_url && (
               <div className="mb-8 aspect-video rounded-xl overflow-hidden border border-border/50">
                 <iframe
@@ -109,7 +107,6 @@ const LessonPage = () => {
               </div>
             )}
 
-            {/* Markdown Content */}
             {lesson.content && (
               <div className="gradient-card rounded-xl border border-border/50 p-8 mb-8">
                 <div className="prose prose-invert prose-sm max-w-none prose-headings:font-display prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary prose-strong:text-foreground prose-code:text-primary">
@@ -118,7 +115,6 @@ const LessonPage = () => {
               </div>
             )}
 
-            {/* External Content */}
             {externalContent && externalContent.length > 0 && (
               <div className="mb-8">
                 <h2 className="font-display text-lg font-bold text-foreground mb-4">Additional Resources</h2>
@@ -140,7 +136,6 @@ const LessonPage = () => {
               </div>
             )}
 
-            {/* Quiz Section */}
             {showQuiz ? (
               <QuizSection lessonId={lesson.id} lessonTitle={lesson.title} lessonContent={lesson.content} onClose={() => setShowQuiz(false)} />
             ) : (
@@ -152,7 +147,6 @@ const LessonPage = () => {
               </button>
             )}
 
-            {/* Actions */}
             <div className="flex items-center justify-between border-t border-border/50 pt-6">
               <div>
                 {prevLesson && (

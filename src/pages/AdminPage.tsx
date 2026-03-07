@@ -18,7 +18,7 @@ const AdminPage = () => {
   useEffect(() => {
     if (!user) return;
     const checkAdmin = async () => {
-      const { data } = await supabase
+      const { data } = await (supabase as any)
         .from("user_roles")
         .select("role")
         .eq("user_id", user.id)
@@ -91,7 +91,6 @@ const AdminPage = () => {
   );
 };
 
-// ── Courses ─────────────────────────────────────────
 const AdminCourses = () => {
   const [courses, setCourses] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
@@ -113,7 +112,7 @@ const AdminCourses = () => {
 
   const handleCreate = async () => {
     if (!form.title || !form.department_id) { toast.error("Title and department required"); return; }
-    const { data, error } = await supabase.from("courses").insert(form).select().single();
+    const { data, error } = await supabase.from("courses").insert(form as any).select().single();
     if (error) { toast.error(error.message); return; }
     setCourses([data, ...courses]);
     setShowForm(false);
@@ -176,7 +175,7 @@ const AdminCourses = () => {
               <p className="text-xs text-muted-foreground">{course.instructor} • {course.level}</p>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => toggleLive(course.id, course.is_live)} className={`rounded px-3 py-1 font-heading text-xs ${course.is_live ? "bg-green-500/10 text-green-400" : "bg-destructive/10 text-destructive"}`}>
+              <button onClick={() => toggleLive(course.id, course.is_live)} className={`rounded px-3 py-1 font-heading text-xs ${course.is_live ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>
                 {course.is_live ? "Live" : "Draft"}
               </button>
               <button onClick={() => handleDelete(course.id)} className="rounded p-1 text-muted-foreground hover:text-destructive"><Trash2 size={14} /></button>
@@ -188,7 +187,6 @@ const AdminCourses = () => {
   );
 };
 
-// ── Lessons ─────────────────────────────────────────
 const AdminLessons = () => {
   const [courses, setCourses] = useState<any[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<string>("");
@@ -202,7 +200,7 @@ const AdminLessons = () => {
 
   useEffect(() => {
     if (!selectedCourse) return;
-    supabase.from("lessons").select("*").eq("course_id", selectedCourse).order("order_index").then(({ data }) => {
+    (supabase as any).from("lessons").select("*").eq("course_id", selectedCourse).order("order_index").then(({ data }: any) => {
       setLessons(data || []);
       setForm(f => ({ ...f, order_index: (data || []).length }));
     });
@@ -210,7 +208,7 @@ const AdminLessons = () => {
 
   const handleCreate = async () => {
     if (!form.title || !selectedCourse) { toast.error("Title required"); return; }
-    const { data, error } = await supabase.from("lessons").insert({ ...form, course_id: selectedCourse }).select().single();
+    const { data, error } = await (supabase as any).from("lessons").insert({ ...form, course_id: selectedCourse }).select().single();
     if (error) { toast.error(error.message); return; }
     setLessons([...lessons, data]);
     setShowForm(false);
@@ -219,9 +217,9 @@ const AdminLessons = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("lessons").delete().eq("id", id);
+    const { error } = await (supabase as any).from("lessons").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
-    setLessons(lessons.filter(l => l.id !== id));
+    setLessons(lessons.filter((l: any) => l.id !== id));
     toast.success("Lesson deleted");
   };
 
@@ -231,7 +229,7 @@ const AdminLessons = () => {
 
       <select value={selectedCourse} onChange={e => setSelectedCourse(e.target.value)} className="mb-6 w-full rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none">
         <option value="">Select a course...</option>
-        {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+        {courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
       </select>
 
       {selectedCourse && (
@@ -257,7 +255,7 @@ const AdminLessons = () => {
           )}
 
           <div className="space-y-3">
-            {lessons.map(lesson => (
+            {lessons.map((lesson: any) => (
               <div key={lesson.id} className="flex items-center justify-between gradient-card rounded-xl border border-border/50 p-4">
                 <div>
                   <h3 className="font-heading text-sm font-semibold text-foreground">{lesson.order_index}. {lesson.title}</h3>
@@ -273,7 +271,6 @@ const AdminLessons = () => {
   );
 };
 
-// ── Departments ─────────────────────────────────────
 const AdminDepartments = () => {
   const [departments, setDepartments] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -285,7 +282,7 @@ const AdminDepartments = () => {
 
   const handleCreate = async () => {
     if (!form.name) { toast.error("Name required"); return; }
-    const { data, error } = await supabase.from("departments").insert(form).select().single();
+    const { data, error } = await supabase.from("departments").insert(form as any).select().single();
     if (error) { toast.error(error.message); return; }
     setDepartments([...departments, data]);
     setShowForm(false);
@@ -335,7 +332,6 @@ const AdminDepartments = () => {
   );
 };
 
-// ── Users ───────────────────────────────────────────
 const AdminUsers = () => {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [enrollments, setEnrollments] = useState<any[]>([]);

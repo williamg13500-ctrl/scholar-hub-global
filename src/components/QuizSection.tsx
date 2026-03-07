@@ -39,7 +39,7 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
     setSelectedAnswers([]);
 
     // First check if questions already exist
-    const { data: existing } = await supabase
+    const { data: existing } = await (supabase as any)
       .from("quiz_questions")
       .select("*")
       .eq("lesson_id", lessonId);
@@ -70,9 +70,7 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
         }),
       });
 
-      if (!resp.ok) {
-        throw new Error("Failed to generate quiz");
-      }
+      if (!resp.ok) throw new Error("Failed to generate quiz");
 
       const data = await resp.json();
       setQuestions(data.questions || []);
@@ -101,7 +99,7 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
       return acc + (selectedAnswers[i] === q.correct_answer ? 1 : 0);
     }, 0);
 
-    const { error } = await supabase.from("quiz_attempts").insert({
+    const { error } = await (supabase as any).from("quiz_attempts").insert({
       user_id: user.id,
       lesson_id: lessonId,
       answers: selectedAnswers,
@@ -109,9 +107,7 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
       total: questions.length,
     });
 
-    if (error) {
-      toast.error("Failed to save quiz results");
-    }
+    if (error) toast.error("Failed to save quiz results");
 
     setSubmitted(true);
     setShowResults(true);
@@ -156,12 +152,12 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
             return (
               <div key={q.id || i} className="rounded-lg border border-border/50 p-4">
                 <div className="flex items-start gap-2 mb-2">
-                  {isCorrect ? <CheckCircle2 size={18} className="text-green-400 shrink-0 mt-0.5" /> : <XCircle size={18} className="text-destructive shrink-0 mt-0.5" />}
+                  {isCorrect ? <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-primary" /> : <XCircle size={18} className="text-destructive shrink-0 mt-0.5" />}
                   <p className="text-sm font-heading text-foreground">{q.question}</p>
                 </div>
                 <div className="ml-6 space-y-1">
                   {q.options.map((opt, j) => (
-                    <div key={j} className={`text-xs rounded px-2 py-1 ${j === q.correct_answer ? "text-green-400 bg-green-400/10" : j === selectedAnswers[i] && j !== q.correct_answer ? "text-destructive bg-destructive/10" : "text-muted-foreground"}`}>
+                    <div key={j} className={`text-xs rounded px-2 py-1 ${j === q.correct_answer ? "text-primary bg-primary/10" : j === selectedAnswers[i] && j !== q.correct_answer ? "text-destructive bg-destructive/10" : "text-muted-foreground"}`}>
                       {opt}
                     </div>
                   ))}

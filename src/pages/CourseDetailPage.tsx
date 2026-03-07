@@ -34,16 +34,16 @@ const CourseDetailPage = () => {
   useEffect(() => {
     if (!courseId || !user) return;
     const fetchData = async () => {
-      const [{ data: courseData }, { data: lessonsData }, { data: enrollment }, { data: progress }] = await Promise.all([
+      const [courseRes, lessonsRes, enrollmentRes, progressRes] = await Promise.all([
         supabase.from("courses").select("*").eq("id", courseId).single(),
-        supabase.from("lessons").select("id, title, order_index, video_url, content").eq("course_id", courseId).order("order_index"),
+        (supabase as any).from("lessons").select("id, title, order_index, video_url, content").eq("course_id", courseId).order("order_index"),
         supabase.from("enrollments").select("id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle(),
-        supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id).eq("completed", true),
+        (supabase as any).from("lesson_progress").select("lesson_id").eq("user_id", user.id).eq("completed", true),
       ]);
-      setCourse(courseData);
-      setLessons(lessonsData || []);
-      setIsEnrolled(!!enrollment);
-      setCompletedLessons(new Set(progress?.map((p: any) => p.lesson_id) || []));
+      setCourse(courseRes.data as any);
+      setLessons((lessonsRes.data || []) as Lesson[]);
+      setIsEnrolled(!!enrollmentRes.data);
+      setCompletedLessons(new Set((progressRes.data || []).map((p: any) => p.lesson_id)));
       setLoadingData(false);
     };
     fetchData();

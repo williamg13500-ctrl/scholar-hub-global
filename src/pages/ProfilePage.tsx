@@ -44,8 +44,6 @@ const ProfilePage = () => {
       .from("profiles")
       .update({
         full_name: fullName,
-        email,
-        bio: bio,
         avatar_url: avatarUrl,
       } as any)
       .eq("user_id", user.id);
@@ -80,7 +78,6 @@ const ProfilePage = () => {
             <h1 className="font-display text-3xl font-bold text-foreground mb-8">Edit Profile</h1>
 
             <div className="gradient-card rounded-2xl border border-border/50 p-8 space-y-6">
-              {/* Avatar */}
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary overflow-hidden">
                   {avatarUrl ? (
@@ -101,7 +98,6 @@ const ProfilePage = () => {
                 </div>
               </div>
 
-              {/* Full Name */}
               <div>
                 <label className="block text-xs font-heading text-muted-foreground mb-1">Full Name</label>
                 <input
@@ -112,7 +108,6 @@ const ProfilePage = () => {
                 />
               </div>
 
-              {/* Email (read-only display) */}
               <div>
                 <label className="block text-xs font-heading text-muted-foreground mb-1">Email</label>
                 <input
@@ -123,7 +118,6 @@ const ProfilePage = () => {
                 />
               </div>
 
-              {/* Bio */}
               <div>
                 <label className="block text-xs font-heading text-muted-foreground mb-1">Bio</label>
                 <textarea
