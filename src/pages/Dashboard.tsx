@@ -93,6 +93,12 @@ const Dashboard = () => {
             <Link to="/chat" className="font-heading text-sm text-muted-foreground hover:text-primary transition-colors">
               AI Tutor
             </Link>
+            <Link to="/profile" className="font-heading text-sm text-muted-foreground hover:text-primary transition-colors">
+              Profile
+            </Link>
+            <Link to="/admin" className="font-heading text-sm text-muted-foreground hover:text-primary transition-colors">
+              Admin
+            </Link>
             <button
               onClick={() => { signOut(); toast.success("Signed out"); }}
               className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 font-heading text-xs text-muted-foreground hover:text-foreground transition-colors"
