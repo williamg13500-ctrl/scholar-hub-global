@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
-import { Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
 import { lovable } from "@/integrations/lovable/index";
 
 const AuthPage = () => {
   const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as any)?.from?.pathname || "/dashboard";
+
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,8 +19,14 @@ const AuthPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const { signIn, signUp } = useAuth();
 
-  if (loading) return null;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+  if (user) return <Navigate to={from} replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,22 +44,25 @@ const AuthPage = () => {
       if (isLogin) {
         const { error } = await signIn(email, password);
         if (error) {
-          if (error.message.includes("Invalid login")) {
+          if (error.message.toLowerCase().includes("invalid")) {
             toast.error("Invalid email or password");
           } else {
             toast.error(error.message);
           }
+        } else {
+          toast.success("Welcome back!");
+          navigate(from, { replace: true });
         }
       } else {
         const { error } = await signUp(email, password, fullName);
         if (error) {
-          if (error.message.includes("already registered")) {
+          if (error.message.toLowerCase().includes("registered")) {
             toast.error("This email is already registered. Please sign in.");
           } else {
             toast.error(error.message);
           }
         } else {
-          toast.success("Check your email to confirm your account!");
+          toast.success("Account created — check your email to confirm.");
         }
       }
     } finally {
@@ -58,7 +71,7 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <a href="/" className="inline-flex items-center gap-3 mb-4">
@@ -80,6 +93,7 @@ const AuthPage = () => {
               <input
                 type="text"
                 placeholder="Full Name"
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className="w-full rounded-lg border border-border bg-secondary/50 pl-12 pr-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
@@ -91,6 +105,7 @@ const AuthPage = () => {
             <input
               type="email"
               placeholder="Email Address"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-border bg-secondary/50 pl-12 pr-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
@@ -101,6 +116,7 @@ const AuthPage = () => {
             <input
               type="password"
               placeholder="Password"
+              autoComplete={isLogin ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-lg border border-border bg-secondary/50 pl-12 pr-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
@@ -111,8 +127,14 @@ const AuthPage = () => {
             disabled={submitting}
             className="group flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-50"
           >
-            {submitting ? "Please wait..." : isLogin ? "Sign In" : "Create Account"}
-            <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            {submitting ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <>
+                {isLogin ? "Sign In" : "Create Account"}
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              </>
+            )}
           </button>
 
           <div className="relative flex items-center gap-3">
@@ -125,7 +147,7 @@ const AuthPage = () => {
             type="button"
             onClick={async () => {
               const result = await lovable.auth.signInWithOAuth("apple", {
-                redirect_uri: window.location.origin,
+                redirect_uri: window.location.origin + "/dashboard",
               });
               if (result.error) {
                 toast.error(result.error.message || "Apple sign-in failed");

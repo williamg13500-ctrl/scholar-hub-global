@@ -1,85 +1,53 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Save, User } from "lucide-react";
+import { Save, User, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import mascotLogo from "@/assets/mascot-logo.png";
+import AppHeader from "@/components/AppHeader";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 
 const ProfilePage = () => {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
+  const { data: profile, isLoading } = useProfile();
+  const update = useUpdateProfile();
+
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
-    const fetchProfile = async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("user_id", user.id)
-        .single();
-      if (data) {
-        setFullName(data.full_name || "");
-        setEmail(data.email || user.email || "");
-        setBio((data as any).bio || "");
-        setAvatarUrl(data.avatar_url || "");
-      }
-      setLoadingData(false);
-    };
-    fetchProfile();
-  }, [user]);
-
-  if (loading) return null;
-  if (!user) return <Navigate to="/auth" replace />;
+    if (profile) {
+      setFullName(profile.full_name || "");
+      setBio(profile.bio || "");
+      setAvatarUrl(profile.avatar_url || "");
+    }
+  }, [profile]);
 
   const handleSave = async () => {
-    setSaving(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        full_name: fullName,
-        avatar_url: avatarUrl,
-      } as any)
-      .eq("user_id", user.id);
-
-    if (error) {
-      toast.error("Failed to update profile");
-    } else {
-      toast.success("Profile updated!");
+    try {
+      await update.mutateAsync({ full_name: fullName, bio, avatar_url: avatarUrl });
+      toast.success("Profile updated");
+    } catch (e: any) {
+      toast.error(e.message || "Failed to update profile");
     }
-    setSaving(false);
   };
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
-        <div className="container mx-auto flex items-center justify-between px-6 py-4">
-          <Link to="/dashboard" className="flex items-center gap-3">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
-            <span className="font-display text-base font-bold tracking-wider text-primary">AI SCHOLAR</span>
-          </Link>
-          <Link to="/dashboard" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
-            <ArrowLeft size={16} /> Dashboard
-          </Link>
-        </div>
-      </header>
+      <AppHeader />
 
-      <main className="container mx-auto max-w-2xl px-6 py-10">
-        {loadingData ? (
-          <p className="text-muted-foreground">Loading...</p>
+      <main className="container mx-auto max-w-2xl px-4 sm:px-6 py-8 sm:py-10">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
         ) : (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="font-display text-3xl font-bold text-foreground mb-8">Edit Profile</h1>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-8">Edit Profile</h1>
 
-            <div className="gradient-card rounded-2xl border border-border/50 p-8 space-y-6">
+            <div className="gradient-card rounded-2xl border border-border/50 p-6 sm:p-8 space-y-6">
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary overflow-hidden">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary overflow-hidden shrink-0">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
                   ) : (
@@ -112,7 +80,7 @@ const ProfilePage = () => {
                 <label className="block text-xs font-heading text-muted-foreground mb-1">Email</label>
                 <input
                   type="email"
-                  value={email}
+                  value={user?.email || ""}
                   readOnly
                   className="w-full rounded-lg border border-border bg-secondary/30 px-4 py-3 font-body text-sm text-muted-foreground cursor-not-allowed"
                 />
@@ -131,10 +99,11 @@ const ProfilePage = () => {
 
               <button
                 onClick={handleSave}
-                disabled={saving}
+                disabled={update.isPending}
                 className="flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-50"
               >
-                <Save size={16} /> {saving ? "Saving..." : "Save Changes"}
+                {update.isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                {update.isPending ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </motion.div>
