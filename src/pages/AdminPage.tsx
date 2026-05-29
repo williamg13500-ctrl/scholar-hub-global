@@ -1,46 +1,14 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X } from "lucide-react";
+import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X } from "lucide-react";
 import { toast } from "sonner";
-import mascotLogo from "@/assets/mascot-logo.png";
+import AppHeader from "@/components/AppHeader";
 
 type Tab = "courses" | "lessons" | "departments" | "users";
 
 const AdminPage = () => {
-  const { user, loading } = useAuth();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [checkingRole, setCheckingRole] = useState(true);
   const [tab, setTab] = useState<Tab>("courses");
-
-  useEffect(() => {
-    if (!user) return;
-    const checkAdmin = async () => {
-      const { data } = await (supabase as any)
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      setIsAdmin(!!data);
-      setCheckingRole(false);
-    };
-    checkAdmin();
-  }, [user]);
-
-  if (loading || checkingRole) return null;
-  if (!user) return <Navigate to="/auth" replace />;
-  if (!isAdmin) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="font-display text-2xl font-bold text-foreground mb-4">Access Denied</h1>
-        <p className="text-muted-foreground mb-6">You don't have admin privileges.</p>
-        <Link to="/dashboard" className="rounded-lg bg-primary px-6 py-2 font-heading text-sm text-primary-foreground">Go to Dashboard</Link>
-      </div>
-    </div>
-  );
 
   const tabs: { key: Tab; label: string; icon: any }[] = [
     { key: "courses", label: "Courses", icon: BookOpen },
@@ -51,23 +19,13 @@ const AdminPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
-        <div className="container mx-auto flex items-center justify-between px-6 py-4">
-          <Link to="/dashboard" className="flex items-center gap-3">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
-            <span className="font-display text-base font-bold tracking-wider text-primary">ADMIN PANEL</span>
-          </Link>
-          <Link to="/dashboard" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
-            <ArrowLeft size={16} /> Dashboard
-          </Link>
-        </div>
-      </header>
+      <AppHeader />
 
-      <main className="container mx-auto px-6 py-10">
+      <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="font-display text-3xl font-bold text-foreground mb-6">Admin Panel</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-6">Admin Panel</h1>
 
-          <div className="flex flex-wrap gap-2 mb-8">
+          <div className="flex flex-wrap gap-2 mb-8 border-b border-border/50 pb-3">
             {tabs.map((t) => (
               <button
                 key={t.key}
