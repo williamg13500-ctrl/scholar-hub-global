@@ -67,8 +67,44 @@ const LessonPage = () => {
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
   const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
+  const PASS_THRESHOLD = 70;
+  const bestAttempt = attempts.reduce(
+    (best, a) => {
+      const pct = a.total > 0 ? (a.score / a.total) * 100 : 0;
+      return pct > best ? pct : best;
+    },
+    0
+  );
+  const hasPassedQuiz = attempts.length > 0 && bestAttempt >= PASS_THRESHOLD;
+  const hasAttempted = attempts.length > 0;
+  // If user took a quiz, they must pass it. If they haven't taken one, they can mark complete from content alone.
+  const canMarkComplete = !hasAttempted || hasPassedQuiz;
+
+  const recomputeEnrollmentProgress = async () => {
+    if (!user || !courseId) return;
+    const lessonIds = allLessons.map(l => l.id);
+    if (lessonIds.length === 0) return;
+    const { data: progressRows } = await (supabase as any)
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("user_id", user.id)
+      .eq("completed", true)
+      .in("lesson_id", lessonIds);
+    const completedCount = (progressRows || []).length;
+    const pct = Math.round((completedCount / lessonIds.length) * 100);
+    await (supabase as any)
+      .from("enrollments")
+      .update({ progress: pct })
+      .eq("user_id", user.id)
+      .eq("course_id", courseId);
+  };
+
   const markComplete = async () => {
     if (!user || !lessonId) return;
+    if (!canMarkComplete) {
+      toast.error(`Score at least ${PASS_THRESHOLD}% on the quiz to complete this lesson`);
+      return;
+    }
     const { error } = await (supabase as any).from("lesson_progress").upsert(
       { user_id: user.id, lesson_id: lessonId, completed: true, completed_at: new Date().toISOString() },
       { onConflict: "user_id,lesson_id" }
@@ -77,7 +113,8 @@ const LessonPage = () => {
       toast.error("Failed to mark as complete");
     } else {
       setIsCompleted(true);
-      toast.success("Lesson completed!");
+      await recomputeEnrollmentProgress();
+      toast.success(nextLesson ? "Lesson completed — next lesson unlocked!" : "Course complete! 🎉");
     }
   };
 
@@ -210,7 +247,9 @@ const LessonPage = () => {
                 {!isCompleted && (
                   <button
                     onClick={markComplete}
-                    className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25"
+                    disabled={!canMarkComplete}
+                    title={!canMarkComplete ? `Pass the quiz (≥${PASS_THRESHOLD}%) to complete` : ""}
+                    className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <CheckCircle2 size={16} /> Mark Complete
                   </button>

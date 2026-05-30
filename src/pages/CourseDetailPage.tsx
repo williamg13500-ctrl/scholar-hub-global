@@ -117,6 +117,9 @@ const CourseDetailPage = () => {
                 <div className="space-y-3">
                   {lessons.map((lesson, i) => {
                     const isCompleted = completedLessons.has(lesson.id);
+                    const prev = i > 0 ? lessons[i - 1] : null;
+                    const isUnlocked = i === 0 || !prev || completedLessons.has(prev.id);
+                    const accessible = isEnrolled && isUnlocked;
                     return (
                       <motion.div
                         key={lesson.id}
@@ -124,7 +127,7 @@ const CourseDetailPage = () => {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.05 }}
                       >
-                        {isEnrolled ? (
+                        {accessible ? (
                           <Link
                             to={`/courses/${courseId}/lessons/${lesson.id}`}
                             className="group flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 transition-all hover:border-primary/30 hover:box-glow"
@@ -150,6 +153,9 @@ const CourseDetailPage = () => {
                             <div className="flex-1">
                               <div className="font-heading text-sm font-semibold text-muted-foreground">
                                 {lesson.order_index + 1}. {lesson.title}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {!isEnrolled ? "Enroll to unlock" : `Complete "${prev?.title}" to unlock`}
                               </div>
                             </div>
                             <Lock size={14} className="text-muted-foreground" />
