@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, ArrowRight, CheckCircle2, BookOpen, Brain } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, BookOpen, Brain, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
 import QuizSection from "@/components/QuizSection";
@@ -27,6 +27,19 @@ const LessonPage = () => {
   const [isCompleted, setIsCompleted] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [attempts, setAttempts] = useState<{ score: number; total: number; created_at: string }[]>([]);
+
+  const loadAttempts = async () => {
+    if (!user || !lessonId) return;
+    const { data } = await (supabase as any)
+      .from("quiz_attempts")
+      .select("score, total, created_at")
+      .eq("user_id", user.id)
+      .eq("lesson_id", lessonId)
+      .order("created_at", { ascending: false })
+      .limit(5);
+    setAttempts((data || []) as any[]);
+  };
 
   useEffect(() => {
     if (!lessonId || !courseId || !user) return;
@@ -42,6 +55,7 @@ const LessonPage = () => {
       setAllLessons((lessonsRes.data || []) as any[]);
       setIsCompleted(progressRes.data?.completed || false);
       setLoadingData(false);
+      loadAttempts();
     };
     fetchData();
   }, [lessonId, courseId, user]);
@@ -137,14 +151,47 @@ const LessonPage = () => {
             )}
 
             {showQuiz ? (
-              <QuizSection lessonId={lesson.id} lessonTitle={lesson.title} lessonContent={lesson.content} onClose={() => setShowQuiz(false)} />
+              <QuizSection
+                lessonId={lesson.id}
+                lessonTitle={lesson.title}
+                lessonContent={lesson.content}
+                onClose={() => {
+                  setShowQuiz(false);
+                  loadAttempts();
+                }}
+              />
             ) : (
-              <button
-                onClick={() => setShowQuiz(true)}
-                className="mb-8 flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-6 py-3 font-heading text-sm font-semibold text-primary transition-all hover:bg-primary/10"
-              >
-                <Brain size={18} /> Take Quiz
-              </button>
+              <div className="mb-8 space-y-4">
+                <button
+                  onClick={() => setShowQuiz(true)}
+                  className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-6 py-3 font-heading text-sm font-semibold text-primary transition-all hover:bg-primary/10"
+                >
+                  <Brain size={18} /> Take Quiz
+                </button>
+
+                {attempts.length > 0 && (
+                  <div className="gradient-card rounded-xl border border-border/50 p-5">
+                    <div className="mb-3 flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
+                      <Trophy size={16} className="text-primary" /> Your recent attempts
+                    </div>
+                    <div className="space-y-2">
+                      {attempts.map((a, i) => {
+                        const pct = a.total > 0 ? Math.round((a.score / a.total) * 100) : 0;
+                        return (
+                          <div key={i} className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">
+                              {new Date(a.created_at).toLocaleString()}
+                            </span>
+                            <span className={`font-heading font-semibold ${pct >= 70 ? "text-primary" : "text-muted-foreground"}`}>
+                              {a.score}/{a.total} • {pct}%
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             <div className="flex items-center justify-between border-t border-border/50 pt-6">
