@@ -247,7 +247,9 @@ const LessonPage = () => {
                 {!isCompleted && (
                   <button
                     onClick={markComplete}
-                    className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25"
+                    disabled={!canMarkComplete}
+                    title={!canMarkComplete ? `Pass the quiz (≥${PASS_THRESHOLD}%) to complete` : ""}
+                    className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <CheckCircle2 size={16} /> Mark Complete
                   </button>
