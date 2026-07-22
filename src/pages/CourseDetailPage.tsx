@@ -29,21 +29,24 @@ const CourseDetailPage = () => {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
   const [isEnrolled, setIsEnrolled] = useState(false);
+  const [certificateId, setCertificateId] = useState<string | null>(null);
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
     if (!courseId || !user) return;
     const fetchData = async () => {
-      const [courseRes, lessonsRes, enrollmentRes, progressRes] = await Promise.all([
+      const [courseRes, lessonsRes, enrollmentRes, progressRes, certRes] = await Promise.all([
         supabase.from("courses").select("*").eq("id", courseId).single(),
         (supabase as any).from("lessons").select("id, title, order_index, video_url, content").eq("course_id", courseId).order("order_index"),
         supabase.from("enrollments").select("id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle(),
         (supabase as any).from("lesson_progress").select("lesson_id").eq("user_id", user.id).eq("completed", true),
+        (supabase as any).from("certificates").select("id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle(),
       ]);
       setCourse(courseRes.data as any);
       setLessons((lessonsRes.data || []) as Lesson[]);
       setIsEnrolled(!!enrollmentRes.data);
       setCompletedLessons(new Set((progressRes.data || []).map((p: any) => p.lesson_id)));
+      setCertificateId((certRes.data as any)?.id || null);
       setLoadingData(false);
     };
     fetchData();
@@ -93,6 +96,14 @@ const CourseDetailPage = () => {
                 <div className="h-2 rounded-full bg-secondary">
                   <div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${progressPct}%` }} />
                 </div>
+                {progressPct >= 100 && certificateId && (
+                  <Link
+                    to={`/certificates/${certificateId}`}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary/10 border border-primary/30 px-4 py-2 font-heading text-sm font-semibold text-primary transition-all hover:bg-primary/20"
+                  >
+                    <Award size={16} /> View your certificate
+                  </Link>
+                )}
               </div>
             )}
 
