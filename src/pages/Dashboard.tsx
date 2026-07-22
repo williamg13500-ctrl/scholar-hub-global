@@ -13,10 +13,24 @@ const SkeletonCard = () => (
 );
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: enrollments = [], isLoading: enrollLoading } = useEnrollments();
   const { data: courses = [] } = useCourses(false);
   const { data: departments = [] } = useDepartments();
+  const [certificates, setCertificates] = useState<{ id: string; course_id: string; issued_at: string; certificate_number: string }[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("certificates")
+        .select("id, course_id, issued_at, certificate_number")
+        .eq("user_id", user.id)
+        .order("issued_at", { ascending: false });
+      setCertificates((data || []) as any[]);
+    })();
+  }, [user]);
 
   const enriched = useMemo(() => {
     return enrollments.map((e: any) => {
