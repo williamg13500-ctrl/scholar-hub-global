@@ -1,20 +1,36 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles } from "lucide-react";
+import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { useProfile } from "@/hooks/useProfile";
 import { useCourses, useDepartments, useEnrollments } from "@/hooks/useCatalog";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const SkeletonCard = () => (
   <div className="gradient-card animate-pulse rounded-xl border border-border/50 p-6 h-36" />
 );
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: enrollments = [], isLoading: enrollLoading } = useEnrollments();
   const { data: courses = [] } = useCourses(false);
   const { data: departments = [] } = useDepartments();
+  const [certificates, setCertificates] = useState<{ id: string; course_id: string; issued_at: string; certificate_number: string }[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("certificates")
+        .select("id, course_id, issued_at, certificate_number")
+        .eq("user_id", user.id)
+        .order("issued_at", { ascending: false });
+      setCertificates((data || []) as any[]);
+    })();
+  }, [user]);
 
   const enriched = useMemo(() => {
     return enrollments.map((e: any) => {
@@ -130,6 +146,44 @@ const Dashboard = () => {
             </div>
           )}
         </div>
+
+        {/* Certificates */}
+        {certificates.length > 0 && (
+          <div className="mt-12">
+            <h2 className="font-display text-xl font-bold text-foreground mb-6 flex items-center gap-2">
+              <Award size={20} className="text-primary" /> My Certificates
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {certificates.map((cert) => {
+                const course = courses.find((c: any) => c.id === cert.course_id);
+                return (
+                  <Link
+                    to={`/certificates/${cert.id}`}
+                    key={cert.id}
+                    className="gradient-card rounded-xl border border-primary/30 p-6 transition-all hover:border-primary hover:shadow-lg hover:shadow-primary/20"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Award size={20} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-heading text-sm font-semibold text-foreground truncate">
+                          {(course as any)?.title || "Course"}
+                        </h3>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Issued {new Date(cert.issued_at).toLocaleDateString()}
+                        </p>
+                        <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                          {cert.certificate_number}
+                        </p>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

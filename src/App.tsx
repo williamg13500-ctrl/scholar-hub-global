@@ -14,6 +14,7 @@ import LessonPage from "./pages/LessonPage";
 import ChatPage from "./pages/ChatPage";
 import ProfilePage from "./pages/ProfilePage";
 import AdminPage from "./pages/AdminPage";
+import CertificatePage from "./pages/CertificatePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -90,6 +91,14 @@ const App = () => (
               element={
                 <ProtectedRoute adminOnly>
                   <AdminPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/certificates/:certificateId"
+              element={
+                <ProtectedRoute>
+                  <CertificatePage />
                 </ProtectedRoute>
               }
             />
