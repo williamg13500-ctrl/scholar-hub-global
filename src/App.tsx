@@ -94,6 +94,14 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/certificates/:certificateId"
+              element={
+                <ProtectedRoute>
+                  <CertificatePage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
