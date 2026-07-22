@@ -97,6 +97,25 @@ const LessonPage = () => {
       .update({ progress: pct })
       .eq("user_id", user.id)
       .eq("course_id", courseId);
+
+    if (pct >= 100) {
+      const { data: existing } = await (supabase as any)
+        .from("certificates")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+      if (!existing) {
+        const { data: cert, error } = await (supabase as any)
+          .from("certificates")
+          .insert({ user_id: user.id, course_id: courseId })
+          .select("id")
+          .single();
+        if (!error && cert) {
+          toast.success("🎓 Certificate issued! View it from your dashboard.");
+        }
+      }
+    }
   };
 
   const markComplete = async () => {
