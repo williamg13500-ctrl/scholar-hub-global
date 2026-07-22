@@ -3,7 +3,7 @@ import { useParams, Link, Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, CheckCircle2, Circle, PlayCircle, FileText, Lock } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, Circle, PlayCircle, FileText, Lock, Award } from "lucide-react";
 import mascotLogo from "@/assets/mascot-logo.png";
 
 interface Lesson {
