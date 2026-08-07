@@ -10,6 +10,7 @@ import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import CoursesPage from "./pages/CoursesPage";
 import CourseDetailPage from "./pages/CourseDetailPage";
+import AssignmentPage from "./pages/AssignmentPage";
 import LessonPage from "./pages/LessonPage";
 import ChatPage from "./pages/ChatPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -59,6 +60,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <CourseDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/courses/:courseId/assignments/:assignmentId"
+              element={
+                <ProtectedRoute>
+                  <AssignmentPage />
                 </ProtectedRoute>
               }
             />
