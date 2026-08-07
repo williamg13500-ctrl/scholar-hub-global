@@ -32,6 +32,7 @@ const CourseDetailPage = () => {
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [certificateId, setCertificateId] = useState<string | null>(null);
   const [loadingData, setLoadingData] = useState(true);
+  const { data: assignments = [] } = useCourseAssignments(courseId);
 
   useEffect(() => {
     if (!courseId || !user) return;
