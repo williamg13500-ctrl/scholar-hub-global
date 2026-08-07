@@ -64,6 +64,14 @@ const App = () => (
               }
             />
             <Route
+              path="/courses/:courseId/assignments/:assignmentId"
+              element={
+                <ProtectedRoute>
+                  <AssignmentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/courses/:courseId/lessons/:lessonId"
               element={
                 <ProtectedRoute>
