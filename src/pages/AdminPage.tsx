@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X } from "lucide-react";
+import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import AppHeader from "@/components/AppHeader";
+import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
+import { useAuth } from "@/hooks/useAuth";
 
 type Tab = "courses" | "lessons" | "departments" | "users";
 
