@@ -180,6 +180,69 @@ const CourseDetailPage = () => {
                 </div>
               )}
             </div>
+
+            {/* Assignments */}
+            <div className="mt-12">
+              <h2 className="font-display text-xl font-bold text-foreground mb-4">
+                <ClipboardList size={20} className="inline mr-2" />
+                Assignments ({assignments.length})
+              </h2>
+              {assignments.length === 0 ? (
+                <p className="text-muted-foreground">No assignments have been published yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {assignments.map((assignment, i) => {
+                    const dueOver = assignment.due_date && new Date(assignment.due_date) < new Date();
+                    return (
+                      <motion.div
+                        key={assignment.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.05 }}
+                      >
+                        {isEnrolled ? (
+                          <Link
+                            to={`/courses/${courseId}/assignments/${assignment.id}`}
+                            className="group flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 transition-all hover:border-primary/30 hover:box-glow"
+                          >
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                              <ClipboardList size={18} />
+                            </div>
+                            <div className="flex-1">
+                              <div className="font-heading text-sm font-semibold text-foreground">
+                                {assignment.order_index + 1}. {assignment.title}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {assignment.max_points} points
+                                {assignment.due_date && (
+                                  <span className={dueOver ? " text-destructive" : ""}>
+                                    {" "}• Due {new Date(assignment.due_date).toLocaleDateString()}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ExternalLink size={14} className="text-muted-foreground group-hover:text-primary" />
+                          </Link>
+                        ) : (
+                          <div className="flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 opacity-60">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+                              <ClipboardList size={18} />
+                            </div>
+                            <div className="flex-1">
+                              <div className="font-heading text-sm font-semibold text-muted-foreground">
+                                {assignment.order_index + 1}. {assignment.title}
+                              </div>
+                              <div className="text-xs text-muted-foreground">Enroll to access this assignment</div>
+                            </div>
+                            <Lock size={14} className="text-muted-foreground" />
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </>
         )}
       </main>
