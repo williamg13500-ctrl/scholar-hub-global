@@ -7,7 +7,7 @@ import AppHeader from "@/components/AppHeader";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
 import { useAuth } from "@/hooks/useAuth";
 
-type Tab = "courses" | "lessons" | "departments" | "users";
+type Tab = "courses" | "lessons" | "departments" | "users" | "assignments";
 
 const AdminPage = () => {
   const [tab, setTab] = useState<Tab>("courses");
@@ -15,6 +15,7 @@ const AdminPage = () => {
   const tabs: { key: Tab; label: string; icon: any }[] = [
     { key: "courses", label: "Courses", icon: BookOpen },
     { key: "lessons", label: "Lessons", icon: FileText },
+    { key: "assignments", label: "Assignments", icon: ClipboardList },
     { key: "departments", label: "Departments", icon: Layers },
     { key: "users", label: "Users", icon: Users },
   ];
