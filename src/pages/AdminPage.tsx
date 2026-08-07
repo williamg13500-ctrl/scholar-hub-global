@@ -44,6 +44,7 @@ const AdminPage = () => {
 
           {tab === "courses" && <AdminCourses />}
           {tab === "lessons" && <AdminLessons />}
+          {tab === "assignments" && <AdminAssignments />}
           {tab === "departments" && <AdminDepartments />}
           {tab === "users" && <AdminUsers />}
         </motion.div>
