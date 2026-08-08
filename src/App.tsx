@@ -14,6 +14,7 @@ import AssignmentPage from "./pages/AssignmentPage";
 import LessonPage from "./pages/LessonPage";
 import ChatPage from "./pages/ChatPage";
 import ProfilePage from "./pages/ProfilePage";
+import ProjectsPage from "./pages/ProjectsPage";
 import AdminPage from "./pages/AdminPage";
 import CertificatePage from "./pages/CertificatePage";
 import NotFound from "./pages/NotFound";
@@ -92,6 +93,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/projects"
+              element={
+                <ProtectedRoute>
+                  <ProjectsPage />
                 </ProtectedRoute>
               }
             />

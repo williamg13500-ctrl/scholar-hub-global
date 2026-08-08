@@ -24,31 +24,32 @@ const HeroSection = () => {
             transition={{ duration: 0.8 }}
           >
             <p className="mb-4 font-heading text-sm font-semibold uppercase tracking-[0.3em] text-primary">
-              A Modern School for Creators & Innovators
+              Software Studio &amp; Technology School
             </p>
             <h1 className="mb-6 font-display text-5xl font-black leading-tight tracking-tight text-foreground md:text-7xl">
-              BUILD THE{" "}
-              <span className="text-primary text-glow">FUTURE</span>,{" "}
+              WE BUILD{" "}
+              <span className="text-primary text-glow">SOFTWARE</span>{" "}
               <br />
-              START TODAY.
+              THAT RUNS YOUR BUSINESS.
             </h1>
             <p className="mb-8 max-w-lg font-body text-lg text-muted-foreground leading-relaxed">
-              AI Scholar is an international tech university preparing the next generation of
-              creators, innovators & future leaders through cutting-edge AI education.
+              AI Scholar designs and ships custom apps, AI systems and internal tools for
+              companies — and trains students and teams on the same technology through our
+              online school. One partner for the product and the people behind it.
             </p>
             <div className="flex flex-wrap gap-4">
               <a
-                href="#programs"
+                href="#solutions"
                 className="group flex items-center gap-2 rounded-lg bg-primary px-8 py-4 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-xl hover:shadow-primary/30"
               >
-                Explore Programs
+                See What We Build
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </a>
               <a
-                href="#contact"
+                href="#programs"
                 className="rounded-lg border border-primary/30 px-8 py-4 font-heading text-base font-semibold text-primary transition-all hover:bg-primary/10"
               >
-                Contact Us
+                Explore Programs
               </a>
             </div>
           </motion.div>

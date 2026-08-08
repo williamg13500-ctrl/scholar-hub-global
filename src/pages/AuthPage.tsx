@@ -1,18 +1,60 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
+import { useAuth, type AccountType } from "@/hooks/useAuth";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Mail,
+  Lock,
+  User,
+  ArrowRight,
+  Loader2,
+  GraduationCap,
+  Briefcase,
+  Building2,
+} from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
 import { lovable } from "@/integrations/lovable/index";
+
+const accountTypes: {
+  value: AccountType;
+  label: string;
+  icon: typeof User;
+  blurb: string;
+}[] = [
+  {
+    value: "student",
+    label: "Student",
+    icon: GraduationCap,
+    blurb: "Take courses, submit assignments and earn certificates.",
+  },
+  {
+    value: "staff",
+    label: "Staff / Instructor",
+    icon: Briefcase,
+    blurb: "Teach, mentor and manage learners and course content.",
+  },
+  {
+    value: "client",
+    label: "Client / Business",
+    icon: Building2,
+    blurb: "Hire us to design and build your app or software.",
+  },
+];
 
 const AuthPage = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const from = (location.state as any)?.from?.pathname || "/dashboard";
 
-  const [isLogin, setIsLogin] = useState(true);
+  const typeParam = searchParams.get("type") as AccountType | null;
+  const [isLogin, setIsLogin] = useState(!typeParam);
+  const [accountType, setAccountType] = useState<AccountType>(
+    typeParam && ["student", "staff", "client"].includes(typeParam) ? typeParam : "student",
+  );
+  const [company, setCompany] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -32,6 +74,10 @@ const AuthPage = () => {
     e.preventDefault();
     if (!email || !password || (!isLogin && !fullName)) {
       toast.error("Please fill in all fields");
+      return;
+    }
+    if (!isLogin && accountType !== "student" && !company.trim()) {
+      toast.error("Please enter your organization name");
       return;
     }
     if (password.length < 6) {
@@ -54,7 +100,11 @@ const AuthPage = () => {
           navigate(from, { replace: true });
         }
       } else {
-        const { error } = await signUp(email, password, fullName);
+        const { error } = await signUp(email, password, fullName, {
+          accountType,
+          company: company.trim(),
+          jobTitle: jobTitle.trim(),
+        });
         if (error) {
           if (error.message.toLowerCase().includes("registered")) {
             toast.error("This email is already registered. Please sign in.");
@@ -82,11 +132,49 @@ const AuthPage = () => {
             {isLogin ? "Welcome Back" : "Create Account"}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {isLogin ? "Sign in to access your courses" : "Join AI Scholar today"}
+            {isLogin
+              ? "Sign in to your workspace"
+              : "Tell us who you are so we can set up the right workspace"}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="gradient-card rounded-2xl border border-border/50 p-8 space-y-5">
+          {!isLogin && (
+            <div className="space-y-2">
+              <p className="font-heading text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                I'm signing up as
+              </p>
+              <div className="grid gap-2">
+                {accountTypes.map((t) => {
+                  const active = accountType === t.value;
+                  return (
+                    <button
+                      type="button"
+                      key={t.value}
+                      onClick={() => setAccountType(t.value)}
+                      className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-all ${
+                        active
+                          ? "border-primary bg-primary/10"
+                          : "border-border bg-secondary/40 hover:border-primary/40"
+                      }`}
+                    >
+                      <t.icon
+                        size={18}
+                        className={`mt-0.5 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`}
+                      />
+                      <span>
+                        <span className="block font-heading text-sm font-semibold text-foreground">
+                          {t.label}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">{t.blurb}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {!isLogin && (
             <div className="relative">
               <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -100,6 +188,34 @@ const AuthPage = () => {
               />
             </div>
           )}
+
+          {!isLogin && accountType !== "student" && (
+            <>
+              <div className="relative">
+                <Building2 size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder={accountType === "client" ? "Company Name" : "Department / School"}
+                  autoComplete="organization"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-secondary/50 pl-12 pr-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div className="relative">
+                <Briefcase size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Job Title (optional)"
+                  autoComplete="organization-title"
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-secondary/50 pl-12 pr-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+            </>
+          )}
+
           <div className="relative">
             <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
