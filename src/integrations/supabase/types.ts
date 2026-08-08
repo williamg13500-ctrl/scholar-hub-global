@@ -271,32 +271,86 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_type: Database["public"]["Enums"]["account_type"]
           avatar_url: string | null
           bio: string | null
+          company: string | null
           created_at: string
           email: string | null
           full_name: string | null
           id: string
+          job_title: string | null
+          phone: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          account_type?: Database["public"]["Enums"]["account_type"]
           avatar_url?: string | null
           bio?: string | null
+          company?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
+          job_title?: string | null
+          phone?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          account_type?: Database["public"]["Enums"]["account_type"]
           avatar_url?: string | null
           bio?: string | null
+          company?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
+          job_title?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      project_requests: {
+        Row: {
+          admin_notes: string | null
+          budget_range: string | null
+          created_at: string
+          description: string
+          id: string
+          project_name: string
+          project_type: string
+          status: string
+          timeline: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          budget_range?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          project_name: string
+          project_type?: string
+          status?: string
+          timeline?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          budget_range?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          project_name?: string
+          project_type?: string
+          status?: string
+          timeline?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -485,6 +539,7 @@ export type Database = {
       }
     }
     Enums: {
+      account_type: "student" | "staff" | "client"
       app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
@@ -613,6 +668,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_type: ["student", "staff", "client"],
       app_role: ["admin", "moderator", "user"],
     },
   },
