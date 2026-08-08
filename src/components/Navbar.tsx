@@ -7,6 +7,7 @@ import mascotLogo from "@/assets/mascot-logo.png";
 
 const navLinks = [
   { label: "Home", href: "#home" },
+  { label: "Solutions", href: "#solutions" },
   { label: "Programs", href: "#programs" },
   { label: "Why AI Scholar", href: "#why" },
   { label: "Contact", href: "#contact" },
