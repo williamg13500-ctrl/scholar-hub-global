@@ -9,6 +9,10 @@ export interface Profile {
   email: string | null;
   avatar_url: string | null;
   bio: string | null;
+  account_type: "student" | "staff" | "client";
+  company: string | null;
+  job_title: string | null;
+  phone: string | null;
 }
 
 export const useProfile = () => {
