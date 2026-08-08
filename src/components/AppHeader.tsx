@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { LogOut, User as UserIcon, ChevronDown, Menu, X, Shield } from "lucide-react";
+import { LogOut, User as UserIcon, ChevronDown, Menu, X, Shield, Rocket } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useIsAdmin } from "@/hooks/useUserRole";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
 import { useQueryClient } from "@tanstack/react-query";
 
-const navItems = [
+const baseNavItems = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/courses", label: "Courses" },
   { to: "/chat", label: "AI Tutor" },
@@ -23,6 +23,11 @@ const AppHeader = () => {
   const qc = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems =
+    profile?.account_type === "client"
+      ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/projects", label: "Projects" }, { to: "/courses", label: "Courses" }, { to: "/chat", label: "AI Tutor" }]
+      : [...baseNavItems, { to: "/projects", label: "Projects" }];
 
   const handleSignOut = async () => {
     await signOut();
