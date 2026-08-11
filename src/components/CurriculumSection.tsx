@@ -1,64 +1,51 @@
-import { motion } from "framer-motion";
-import { Brain, Code, Bot, Palette, TrendingUp, Lightbulb } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Brain, Code, Bot, Palette, TrendingUp, Lightbulb, ArrowRight } from "lucide-react";
+import Reveal from "@/components/Reveal";
 
 const programs = [
-  { icon: Brain, title: "Artificial Intelligence & Machine Learning" },
-  { icon: Code, title: "Coding & Software Development" },
-  { icon: Bot, title: "Robotics & Automation" },
-  { icon: Palette, title: "Web Design & UI/UX" },
-  { icon: TrendingUp, title: "Digital Marketing & Business Tech" },
-  { icon: Lightbulb, title: "Entrepreneurship & Financial Literacy" },
+  { icon: Code, title: "Software Development", d: "Frontend, backend, APIs and shipping real products." },
+  { icon: Brain, title: "AI & Machine Learning", d: "Applied AI, LLM systems and data fundamentals." },
+  { icon: Bot, title: "Automation & Robotics", d: "Workflow automation and intelligent tooling." },
+  { icon: Palette, title: "Web Design & UI/UX", d: "Interface craft, design systems and usability." },
+  { icon: TrendingUp, title: "Business Technology", d: "Digital operations, analytics and growth tooling." },
+  { icon: Lightbulb, title: "Entrepreneurship", d: "Product thinking, pricing and financial literacy." },
 ];
 
-const CurriculumSection = () => {
-  return (
-    <section id="programs" className="relative py-24">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-16 text-center"
-        >
-          <p className="mb-3 font-heading text-sm font-semibold uppercase tracking-[0.3em] text-primary">
-            Our Curriculum
-          </p>
-          <h2 className="font-display text-3xl font-bold text-foreground md:text-5xl">
-            What You'll Learn
-          </h2>
-        </motion.div>
+const CurriculumSection = () => (
+  <section id="academy" className="relative py-20 sm:py-24">
+    <div className="container mx-auto">
+      <Reveal className="mb-12 max-w-3xl">
+        <p className="eyebrow">AI Scholar Academy</p>
+        <h2 className="section-title">LEARN THE TECHNOLOGY WE BUILD WITH</h2>
+        <p className="mt-4 font-body text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
+          Our academy trains students and company teams in practical software development,
+          AI, automation and modern technology — taught by the engineers shipping client
+          work every week. Learn online from anywhere, at your pace.
+        </p>
+      </Reveal>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {programs.map((program, i) => (
-            <motion.div
-              key={program.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="group gradient-card rounded-xl border border-border/50 p-8 transition-all hover:border-primary/30 hover:box-glow"
-            >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/20">
-                <program.icon size={24} />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {programs.map((p, i) => (
+          <Reveal key={p.title} delay={i * 0.05}>
+            <div className="surface-card group h-full">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                <p.icon size={19} />
               </div>
-              <h3 className="font-heading text-xl font-semibold text-foreground">
-                {program.title}
-              </h3>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="mt-12 text-center font-heading text-lg text-muted-foreground"
-        >
-          <span className="text-primary font-semibold">Join from anywhere</span> — Learn online or from our campus worldwide.
-        </motion.p>
+              <h3 className="mb-1.5 font-heading text-base font-semibold text-foreground">{p.title}</h3>
+              <p className="font-body text-sm leading-relaxed text-muted-foreground">{p.d}</p>
+            </div>
+          </Reveal>
+        ))}
       </div>
-    </section>
-  );
-};
+
+      <Reveal delay={0.1} className="mt-12">
+        <Link to="/courses" className="btn-ghost group">
+          Browse courses
+          <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      </Reveal>
+    </div>
+  </section>
+);
 
 export default CurriculumSection;
