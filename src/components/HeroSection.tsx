@@ -27,9 +27,9 @@ const HeroSection = () => {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="text-readable"
           >
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-              <Sparkles size={13} />
-              Software Studio &amp; Technology School
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-primary sm:text-xs">
+              <Sparkles size={12} />
+              Software Studio &amp; School
             </span>
 
             <h1 className="font-display text-[2.35rem] font-bold leading-[1.06] tracking-[-0.03em] text-foreground xs:text-[2.6rem] sm:text-6xl lg:text-[4.1rem]">
