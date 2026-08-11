@@ -6,8 +6,8 @@ const ContactSection = () => {
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <section id="contact" className="relative py-24">
-      <div className="container mx-auto px-6">
+    <section id="contact" className="relative py-20 sm:py-24">
+      <div className="container mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
