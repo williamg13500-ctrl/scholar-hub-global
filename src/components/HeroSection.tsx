@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
 import mascotLogo from "@/assets/mascot-logo.png";
 
@@ -7,72 +7,73 @@ const HeroSection = () => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      className="relative flex min-h-[100svh] items-center overflow-hidden"
     >
       {/* Background */}
       <div className="absolute inset-0">
-        <img src={heroBg} alt="" className="h-full w-full object-cover opacity-40" />
-        <div className="absolute inset-0 gradient-hero opacity-80" />
+        <img src={heroBg} alt="" className="h-full w-full object-cover opacity-25" />
+        <div className="absolute inset-0 gradient-hero opacity-90" />
+        <div className="aurora aurora-a" />
+        <div className="aurora aurora-b" />
+        <div className="grid-veil" />
       </div>
 
       {/* Content */}
-      <div className="container relative z-10 mx-auto px-6 pt-24 pb-16">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <div className="container relative z-10 mx-auto px-5 pb-14 pt-28 sm:px-6 lg:pt-32">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="text-readable"
           >
-            <p className="mb-4 font-heading text-sm font-semibold uppercase tracking-[0.3em] text-primary">
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+              <Sparkles size={13} />
               Software Studio &amp; Technology School
-            </p>
-            <h1 className="mb-6 font-display text-5xl font-black leading-tight tracking-tight text-foreground md:text-7xl">
-              WE BUILD{" "}
-              <span className="text-primary text-glow">SOFTWARE</span>{" "}
-              <br />
-              THAT RUNS YOUR BUSINESS.
+            </span>
+
+            <h1 className="font-display text-[2.35rem] font-bold leading-[1.06] tracking-[-0.03em] text-foreground xs:text-[2.6rem] sm:text-6xl lg:text-[4.1rem]">
+              WE BUILD<br />
+              <span className="text-primary text-glow">SOFTWARE</span><br />
+              THAT RUNS<br />
+              YOUR<br />
+              BUSINESS.
             </h1>
-            <p className="mb-8 max-w-lg font-body text-lg text-muted-foreground leading-relaxed">
-              AI Scholar designs and ships custom apps, AI systems and internal tools for
-              companies — and trains students and teams on the same technology through our
-              online school. One partner for the product and the people behind it.
+
+            <p className="mt-5 max-w-md font-body text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
+              We design and ship custom apps, AI systems and internal tools for
+              companies — and train the teams behind them.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <a
-                href="#solutions"
-                className="group flex items-center gap-2 rounded-lg bg-primary px-8 py-4 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-xl hover:shadow-primary/30"
-              >
-                See What We Build
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="#contact" className="btn-primary group">
+                Build With Us
+                <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
               </a>
-              <a
-                href="#programs"
-                className="rounded-lg border border-primary/30 px-8 py-4 font-heading text-base font-semibold text-primary transition-all hover:bg-primary/10"
-              >
-                Explore Programs
+              <a href="#academy" className="btn-ghost">
+                Explore AI Scholar
               </a>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="hidden lg:flex justify-center"
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="hidden justify-center lg:flex"
           >
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl animate-pulse-glow" />
               <img
                 src={mascotLogo}
-                alt="AI Scholar Mascot"
-                className="relative z-10 w-80 h-80 animate-float drop-shadow-2xl"
+                alt="AI Scholar"
+                className="relative z-10 h-80 w-80 animate-float drop-shadow-2xl"
               />
             </div>
           </motion.div>
         </div>
       </div>
 
-      {/* Bottom circuit line */}
       <div className="absolute bottom-0 left-0 right-0 circuit-line" />
     </section>
   );
