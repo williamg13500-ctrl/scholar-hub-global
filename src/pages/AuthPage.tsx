@@ -62,6 +62,9 @@ const AuthPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
+  const [otpAttempts, setOtpAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [resendAt, setResendAt] = useState<number>(0);
   const { signIn, signUp, verifyEmailOtp, resendEmailOtp } = useAuth();
 
   if (loading) {
