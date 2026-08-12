@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth, type AccountType } from "@/hooks/useAuth";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
