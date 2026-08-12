@@ -66,6 +66,13 @@ const AuthPage = () => {
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [resendAt, setResendAt] = useState<number>(0);
   const { signIn, signUp, verifyEmailOtp, resendEmailOtp } = useAuth();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!otpSent) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [otpSent]);
 
   if (loading) {
     return (
