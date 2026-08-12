@@ -30,8 +30,8 @@ const ContactSection = () => {
             className="space-y-8"
           >
             {[
-              { icon: Mail, label: "Email", value: "info@aischolar.com" },
-              { icon: Phone, label: "Phone", value: "+1 (800) AI-LEARN" },
+              { icon: Mail, label: "Email", value: "kscholar796@gmail.com" },
+              { icon: Phone, label: "Phone", value: "+13327773936" },
               { icon: MapPin, label: "Headquarters", value: "Global — Online & On-Campus" },
             ].map((item) => (
               <div key={item.label} className="flex items-center gap-5">
