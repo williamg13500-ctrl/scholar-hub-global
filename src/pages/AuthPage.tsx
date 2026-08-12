@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Briefcase,
   Building2,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
@@ -59,7 +60,9 @@ const AuthPage = () => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
+  const { signIn, signUp, verifyEmailOtp, resendEmailOtp } = useAuth();
 
   if (loading) {
     return (
@@ -112,13 +115,108 @@ const AuthPage = () => {
             toast.error(error.message);
           }
         } else {
-          toast.success("Account created — check your email to confirm.");
+          setOtpSent(true);
+          setOtp("");
+          toast.success("We sent a 6-digit code to your email.");
         }
       }
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otp.trim().length < 6) {
+      toast.error("Enter the 6-digit code from your email");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { error } = await verifyEmailOtp(email, otp);
+      if (error) {
+        toast.error(error.message || "Invalid or expired code");
+      } else {
+        toast.success("Email verified — welcome!");
+        navigate(from, { replace: true });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setSubmitting(true);
+    try {
+      const { error } = await resendEmailOtp(email);
+      if (error) toast.error(error.message);
+      else toast.success("New code sent.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (otpSent) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+        <div className="w-full max-w-md">
+          <div className="mb-8 text-center">
+            <a href="/" className="mb-4 inline-flex items-center gap-3">
+              <img src={mascotLogo} alt="AI Scholar" className="h-12 w-12 rounded-full" />
+              <span className="font-display text-xl font-bold tracking-wider text-primary">AI SCHOLAR</span>
+            </a>
+            <h1 className="font-display text-2xl font-bold text-foreground">Verify your email</h1>
+            <p className="mt-2 text-muted-foreground">
+              Enter the 6-digit code we sent to <span className="text-foreground">{email}</span>
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleVerifyOtp}
+            className="gradient-card space-y-5 rounded-2xl border border-border/50 p-8"
+          >
+            <div className="relative">
+              <ShieldCheck size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="123456"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                className="w-full rounded-lg border border-border bg-secondary/50 py-3 pl-12 pr-4 text-center font-heading text-lg tracking-[0.5em] text-foreground placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-50"
+            >
+              {submitting ? <Loader2 size={18} className="animate-spin" /> : "Verify & Continue"}
+            </button>
+            <div className="flex items-center justify-between text-sm">
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={submitting}
+                className="font-semibold text-primary hover:underline disabled:opacity-50"
+              >
+                Resend code
+              </button>
+              <button
+                type="button"
+                onClick={() => setOtpSent(false)}
+                className="text-muted-foreground hover:underline"
+              >
+                Use a different email
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
