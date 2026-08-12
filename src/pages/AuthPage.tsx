@@ -127,6 +127,9 @@ const AuthPage = () => {
         } else {
           setOtpSent(true);
           setOtp("");
+          setOtpAttempts(0);
+          setLockedUntil(null);
+          setResendAt(Date.now() + RESEND_COOLDOWN_MS);
           toast.success("We sent a 6-digit code to your email.");
         }
       }
@@ -137,6 +140,12 @@ const AuthPage = () => {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (lockedUntil && Date.now() < lockedUntil) {
+      toast.error(
+        `Too many incorrect codes. Try again in ${Math.ceil((lockedUntil - Date.now()) / 1000)}s or request a new code.`,
+      );
+      return;
+    }
     if (otp.trim().length < 6) {
       toast.error("Enter the 6-digit code from your email");
       return;
@@ -145,9 +154,27 @@ const AuthPage = () => {
     try {
       const { error } = await verifyEmailOtp(email, otp);
       if (error) {
-        toast.error(error.message || "Invalid or expired code");
+        const attempts = otpAttempts + 1;
+        setOtpAttempts(attempts);
+        setOtp("");
+        const expired = /expire/i.test(error.message ?? "");
+        if (attempts >= MAX_OTP_ATTEMPTS) {
+          setLockedUntil(Date.now() + LOCK_MS);
+          toast.error(
+            `Too many incorrect codes. Verification is locked for ${LOCK_MS / 60000} minutes — request a new code after that.`,
+          );
+        } else {
+          const left = MAX_OTP_ATTEMPTS - attempts;
+          toast.error(
+            expired
+              ? "That code has expired. Request a new one."
+              : `Incorrect code. ${left} attempt${left === 1 ? "" : "s"} left before verification is temporarily locked.`,
+          );
+        }
       } else {
         toast.success("Email verified — welcome!");
+        setOtpAttempts(0);
+        setLockedUntil(null);
         navigate(from, { replace: true });
       }
     } finally {
@@ -156,11 +183,32 @@ const AuthPage = () => {
   };
 
   const handleResendOtp = async () => {
+    if (lockedUntil && Date.now() < lockedUntil) {
+      toast.error(
+        `Please wait ${Math.ceil((lockedUntil - Date.now()) / 1000)}s before requesting a new code.`,
+      );
+      return;
+    }
+    if (Date.now() < resendAt) {
+      toast.error(`You can request a new code in ${Math.ceil((resendAt - Date.now()) / 1000)}s.`);
+      return;
+    }
     setSubmitting(true);
     try {
       const { error } = await resendEmailOtp(email);
-      if (error) toast.error(error.message);
-      else toast.success("New code sent.");
+      if (error) {
+        toast.error(
+          /rate|too many/i.test(error.message ?? "")
+            ? "Too many code requests. Please wait a few minutes and try again."
+            : error.message,
+        );
+      } else {
+        setOtp("");
+        setOtpAttempts(0);
+        setLockedUntil(null);
+        setResendAt(Date.now() + RESEND_COOLDOWN_MS);
+        toast.success("New code sent.");
+      }
     } finally {
       setSubmitting(false);
     }
