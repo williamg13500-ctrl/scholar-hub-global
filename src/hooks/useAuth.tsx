@@ -21,6 +21,8 @@ interface AuthContextType {
     details?: SignUpDetails,
   ) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  verifyEmailOtp: (email: string, token: string) => Promise<{ error: Error | null }>;
+  resendEmailOtp: (email: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -59,7 +61,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/`,
         data: {
           full_name: fullName,
           account_type: details?.accountType ?? "student",
@@ -76,12 +77,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: error as Error | null };
   };
 
+  const verifyEmailOtp = async (email: string, token: string) => {
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token: token.trim(),
+      type: "signup",
+    });
+    return { error: error as Error | null };
+  };
+
+  const resendEmailOtp = async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: "signup", email });
+    return { error: error as Error | null };
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{ user, session, loading, signUp, signIn, verifyEmailOtp, resendEmailOtp, signOut }}
+    >
       {children}
     </AuthContext.Provider>
   );
