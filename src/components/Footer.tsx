@@ -13,7 +13,7 @@ const socials = [
   { label: "LinkedIn", href: "https://www.linkedin.com", icon: Linkedin },
   { label: "X", href: "https://x.com/AIScholarHub", icon: Twitter },
   { label: "GitHub", href: "https://github.com", icon: Github },
-  { label: "Email", href: "mailto:info@aischolar.store", icon: Mail },
+  { label: "Email", href: "mailto:kscholar796@gmail.com", icon: Mail },
 ];
 
 const Footer = () => (
