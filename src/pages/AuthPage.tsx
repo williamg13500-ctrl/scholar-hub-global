@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const MAX_OTP_ATTEMPTS = 5;
+const LOCK_MS = 5 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 45 * 1000;
 import { useAuth, type AccountType } from "@/hooks/useAuth";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -62,7 +66,17 @@ const AuthPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
+  const [otpAttempts, setOtpAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [resendAt, setResendAt] = useState<number>(0);
   const { signIn, signUp, verifyEmailOtp, resendEmailOtp } = useAuth();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!otpSent) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [otpSent]);
 
   if (loading) {
     return (
@@ -117,6 +131,9 @@ const AuthPage = () => {
         } else {
           setOtpSent(true);
           setOtp("");
+          setOtpAttempts(0);
+          setLockedUntil(null);
+          setResendAt(Date.now() + RESEND_COOLDOWN_MS);
           toast.success("We sent a 6-digit code to your email.");
         }
       }
@@ -127,6 +144,12 @@ const AuthPage = () => {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (lockedUntil && Date.now() < lockedUntil) {
+      toast.error(
+        `Too many incorrect codes. Try again in ${Math.ceil((lockedUntil - Date.now()) / 1000)}s or request a new code.`,
+      );
+      return;
+    }
     if (otp.trim().length < 6) {
       toast.error("Enter the 6-digit code from your email");
       return;
@@ -135,9 +158,27 @@ const AuthPage = () => {
     try {
       const { error } = await verifyEmailOtp(email, otp);
       if (error) {
-        toast.error(error.message || "Invalid or expired code");
+        const attempts = otpAttempts + 1;
+        setOtpAttempts(attempts);
+        setOtp("");
+        const expired = /expire/i.test(error.message ?? "");
+        if (attempts >= MAX_OTP_ATTEMPTS) {
+          setLockedUntil(Date.now() + LOCK_MS);
+          toast.error(
+            `Too many incorrect codes. Verification is locked for ${LOCK_MS / 60000} minutes — request a new code after that.`,
+          );
+        } else {
+          const left = MAX_OTP_ATTEMPTS - attempts;
+          toast.error(
+            expired
+              ? "That code has expired. Request a new one."
+              : `Incorrect code. ${left} attempt${left === 1 ? "" : "s"} left before verification is temporarily locked.`,
+          );
+        }
       } else {
         toast.success("Email verified — welcome!");
+        setOtpAttempts(0);
+        setLockedUntil(null);
         navigate(from, { replace: true });
       }
     } finally {
@@ -146,17 +187,42 @@ const AuthPage = () => {
   };
 
   const handleResendOtp = async () => {
+    if (lockedUntil && Date.now() < lockedUntil) {
+      toast.error(
+        `Please wait ${Math.ceil((lockedUntil - Date.now()) / 1000)}s before requesting a new code.`,
+      );
+      return;
+    }
+    if (Date.now() < resendAt) {
+      toast.error(`You can request a new code in ${Math.ceil((resendAt - Date.now()) / 1000)}s.`);
+      return;
+    }
     setSubmitting(true);
     try {
       const { error } = await resendEmailOtp(email);
-      if (error) toast.error(error.message);
-      else toast.success("New code sent.");
+      if (error) {
+        toast.error(
+          /rate|too many/i.test(error.message ?? "")
+            ? "Too many code requests. Please wait a few minutes and try again."
+            : error.message,
+        );
+      } else {
+        setOtp("");
+        setOtpAttempts(0);
+        setLockedUntil(null);
+        setResendAt(Date.now() + RESEND_COOLDOWN_MS);
+        toast.success("New code sent.");
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   if (otpSent) {
+    const lockSecondsLeft = lockedUntil ? Math.max(0, Math.ceil((lockedUntil - now) / 1000)) : 0;
+    const isLocked = lockSecondsLeft > 0;
+    const resendSecondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+    const attemptsLeft = Math.max(0, MAX_OTP_ATTEMPTS - otpAttempts);
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
         <div className="w-full max-w-md">
@@ -185,12 +251,23 @@ const AuthPage = () => {
                 placeholder="123456"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                disabled={isLocked}
                 className="w-full rounded-lg border border-border bg-secondary/50 py-3 pl-12 pr-4 text-center font-heading text-lg tracking-[0.5em] text-foreground placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary focus:outline-none"
               />
             </div>
+            {isLocked ? (
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
+                Too many incorrect codes. Verification is locked for {lockSecondsLeft}s. Request a
+                new code once the timer ends.
+              </p>
+            ) : attemptsLeft < MAX_OTP_ATTEMPTS ? (
+              <p className="text-center text-sm text-muted-foreground">
+                {attemptsLeft} attempt{attemptsLeft === 1 ? "" : "s"} left before verification locks.
+              </p>
+            ) : null}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || isLocked}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-50"
             >
               {submitting ? <Loader2 size={18} className="animate-spin" /> : "Verify & Continue"}
@@ -199,10 +276,10 @@ const AuthPage = () => {
               <button
                 type="button"
                 onClick={handleResendOtp}
-                disabled={submitting}
+                disabled={submitting || isLocked || resendSecondsLeft > 0}
                 className="font-semibold text-primary hover:underline disabled:opacity-50"
               >
-                Resend code
+                {resendSecondsLeft > 0 ? `Resend code (${resendSecondsLeft}s)` : "Resend code"}
               </button>
               <button
                 type="button"

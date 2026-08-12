@@ -47,11 +47,11 @@ const SAMPLE_DATA: Record<string, object> = {
   },
   magiclink: {
     siteName: SITE_NAME,
-    confirmationUrl: SAMPLE_PROJECT_URL,
+    token: '123456',
   },
   recovery: {
     siteName: SITE_NAME,
-    confirmationUrl: SAMPLE_PROJECT_URL,
+    token: '123456',
   },
   invite: {
     siteName: SITE_NAME,
@@ -60,10 +60,8 @@ const SAMPLE_DATA: Record<string, object> = {
   },
   email_change: {
     siteName: SITE_NAME,
-    oldEmail: SAMPLE_EMAIL,
-    email: SAMPLE_EMAIL,
     newEmail: SAMPLE_EMAIL,
-    confirmationUrl: SAMPLE_PROJECT_URL,
+    token: '123456',
   },
   reauthentication: {
     token: '123456',
@@ -148,11 +146,11 @@ const handler = createAuthEmailHandler({
         }),
     },
     magiclink: {
-      subject: 'Your login link',
+      subject: 'Your login code',
       render: (data) =>
         React.createElement(MagicLinkEmail, {
           siteName: SITE_NAME,
-          confirmationUrl: data.url,
+          token: data.token ?? '',
         }),
     },
     recovery: {
@@ -160,7 +158,7 @@ const handler = createAuthEmailHandler({
       render: (data) =>
         React.createElement(RecoveryEmail, {
           siteName: SITE_NAME,
-          confirmationUrl: data.url,
+          token: data.token ?? '',
         }),
     },
     email_change: {
@@ -168,10 +166,8 @@ const handler = createAuthEmailHandler({
       render: (data) =>
         React.createElement(EmailChangeEmail, {
           siteName: SITE_NAME,
-          oldEmail: data.old_email ?? '',
-          email: data.email,
           newEmail: data.new_email ?? '',
-          confirmationUrl: data.url,
+          token: data.token_new ?? data.token ?? '',
         }),
     },
     reauthentication: {
