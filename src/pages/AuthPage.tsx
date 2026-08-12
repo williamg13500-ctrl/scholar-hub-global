@@ -219,6 +219,10 @@ const AuthPage = () => {
   };
 
   if (otpSent) {
+    const lockSecondsLeft = lockedUntil ? Math.max(0, Math.ceil((lockedUntil - now) / 1000)) : 0;
+    const isLocked = lockSecondsLeft > 0;
+    const resendSecondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
+    const attemptsLeft = Math.max(0, MAX_OTP_ATTEMPTS - otpAttempts);
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
         <div className="w-full max-w-md">
