@@ -247,12 +247,23 @@ const AuthPage = () => {
                 placeholder="123456"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                disabled={isLocked}
                 className="w-full rounded-lg border border-border bg-secondary/50 py-3 pl-12 pr-4 text-center font-heading text-lg tracking-[0.5em] text-foreground placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary focus:outline-none"
               />
             </div>
+            {isLocked ? (
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
+                Too many incorrect codes. Verification is locked for {lockSecondsLeft}s. Request a
+                new code once the timer ends.
+              </p>
+            ) : attemptsLeft < MAX_OTP_ATTEMPTS ? (
+              <p className="text-center text-sm text-muted-foreground">
+                {attemptsLeft} attempt{attemptsLeft === 1 ? "" : "s"} left before verification locks.
+              </p>
+            ) : null}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || isLocked}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-50"
             >
               {submitting ? <Loader2 size={18} className="animate-spin" /> : "Verify & Continue"}
@@ -261,10 +272,10 @@ const AuthPage = () => {
               <button
                 type="button"
                 onClick={handleResendOtp}
-                disabled={submitting}
+                disabled={submitting || isLocked || resendSecondsLeft > 0}
                 className="font-semibold text-primary hover:underline disabled:opacity-50"
               >
-                Resend code
+                {resendSecondsLeft > 0 ? `Resend code (${resendSecondsLeft}s)` : "Resend code"}
               </button>
               <button
                 type="button"
