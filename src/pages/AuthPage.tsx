@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+
+const MAX_OTP_ATTEMPTS = 5;
+const LOCK_MS = 5 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 45 * 1000;
 import { useAuth, type AccountType } from "@/hooks/useAuth";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
