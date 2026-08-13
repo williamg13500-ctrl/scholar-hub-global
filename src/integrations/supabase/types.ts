@@ -21,9 +21,13 @@ export type Database = {
           description: string | null
           due_date: string | null
           id: string
+          instructions: string | null
           max_points: number
+          objective: string | null
           order_index: number
           published: boolean
+          requirements: string[]
+          skills: string[]
           title: string
           updated_at: string
         }
@@ -33,9 +37,13 @@ export type Database = {
           description?: string | null
           due_date?: string | null
           id?: string
+          instructions?: string | null
           max_points?: number
+          objective?: string | null
           order_index?: number
           published?: boolean
+          requirements?: string[]
+          skills?: string[]
           title: string
           updated_at?: string
         }
@@ -45,9 +53,13 @@ export type Database = {
           description?: string | null
           due_date?: string | null
           id?: string
+          instructions?: string | null
           max_points?: number
+          objective?: string | null
           order_index?: number
           published?: boolean
+          requirements?: string[]
+          skills?: string[]
           title?: string
           updated_at?: string
         }
@@ -96,39 +108,105 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          budget_range: string | null
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          intent: string
+          message: string
+          name: string
+          project_type: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          budget_range?: string | null
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          intent?: string
+          message: string
+          name: string
+          project_type?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          budget_range?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          intent?: string
+          message?: string
+          name?: string
+          project_type?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
+          category: string
           created_at: string
           department_id: string
           description: string | null
           duration: string | null
+          icon: string
           id: string
           instructor: string | null
           is_live: boolean
           level: string | null
+          order_index: number
+          published: boolean
+          skills: string[]
+          slug: string | null
           title: string
+          updated_at: string
         }
         Insert: {
+          category?: string
           created_at?: string
           department_id: string
           description?: string | null
           duration?: string | null
+          icon?: string
           id?: string
           instructor?: string | null
           is_live?: boolean
           level?: string | null
+          order_index?: number
+          published?: boolean
+          skills?: string[]
+          slug?: string | null
           title: string
+          updated_at?: string
         }
         Update: {
+          category?: string
           created_at?: string
           department_id?: string
           description?: string | null
           duration?: string | null
+          icon?: string
           id?: string
           instructor?: string | null
           is_live?: boolean
           level?: string | null
+          order_index?: number
+          published?: boolean
+          skills?: string[]
+          slug?: string | null
           title?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -193,6 +271,48 @@ export type Database = {
           },
         ]
       }
+      learning_paths: {
+        Row: {
+          code: string
+          created_at: string
+          icon: string
+          id: string
+          order_index: number
+          outcomes: string[]
+          published: boolean
+          slug: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          order_index?: number
+          outcomes?: string[]
+          published?: boolean
+          slug: string
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          order_index?: number
+          outcomes?: string[]
+          published?: boolean
+          slug?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lesson_progress: {
         Row: {
           completed: boolean
@@ -233,8 +353,11 @@ export type Database = {
           content: string | null
           course_id: string
           created_at: string
+          estimated_minutes: number
           id: string
+          objective: string | null
           order_index: number
+          resources: Json
           title: string
           updated_at: string
           video_url: string | null
@@ -243,8 +366,11 @@ export type Database = {
           content?: string | null
           course_id: string
           created_at?: string
+          estimated_minutes?: number
           id?: string
+          objective?: string | null
           order_index?: number
+          resources?: Json
           title: string
           updated_at?: string
           video_url?: string | null
@@ -253,8 +379,11 @@ export type Database = {
           content?: string | null
           course_id?: string
           created_at?: string
+          estimated_minutes?: number
           id?: string
+          objective?: string | null
           order_index?: number
+          resources?: Json
           title?: string
           updated_at?: string
           video_url?: string | null
@@ -265,6 +394,45 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      path_courses: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          order_index: number
+          path_id: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          order_index?: number
+          path_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          order_index?: number
+          path_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "path_courses_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "path_courses_path_id_fkey"
+            columns: ["path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
             referencedColumns: ["id"]
           },
         ]
@@ -388,7 +556,9 @@ export type Database = {
       }
       quiz_questions: {
         Row: {
+          accepted_answers: string[]
           correct_answer: number
+          correct_answers: number[]
           created_at: string
           explanation: string | null
           id: string
@@ -396,9 +566,12 @@ export type Database = {
           options: Json
           order_index: number
           question: string
+          question_type: string
         }
         Insert: {
+          accepted_answers?: string[]
           correct_answer: number
+          correct_answers?: number[]
           created_at?: string
           explanation?: string | null
           id?: string
@@ -406,9 +579,12 @@ export type Database = {
           options?: Json
           order_index?: number
           question: string
+          question_type?: string
         }
         Update: {
+          accepted_answers?: string[]
           correct_answer?: number
+          correct_answers?: number[]
           created_at?: string
           explanation?: string | null
           id?: string
@@ -416,6 +592,7 @@ export type Database = {
           options?: Json
           order_index?: number
           question?: string
+          question_type?: string
         }
         Relationships: []
       }
@@ -424,6 +601,7 @@ export type Database = {
           created_at: string
           id: string
           lesson_id: string
+          passing_score: number
           questions: Json
           title: string
         }
@@ -431,6 +609,7 @@ export type Database = {
           created_at?: string
           id?: string
           lesson_id: string
+          passing_score?: number
           questions?: Json
           title: string
         }
@@ -438,6 +617,7 @@ export type Database = {
           created_at?: string
           id?: string
           lesson_id?: string
+          passing_score?: number
           questions?: Json
           title?: string
         }
@@ -536,6 +716,19 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      recalc_course_progress: {
+        Args: { _course_id: string; _user_id: string }
+        Returns: undefined
+      }
+      verify_certificate: {
+        Args: { _certificate_number: string }
+        Returns: {
+          certificate_number: string
+          course_title: string
+          issued_at: string
+          student_name: string
+        }[]
       }
     }
     Enums: {
