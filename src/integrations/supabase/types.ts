@@ -156,55 +156,82 @@ export type Database = {
       courses: {
         Row: {
           category: string
+          content_source: string
           created_at: string
           department_id: string
           description: string | null
           duration: string | null
+          estimated_minutes: number
           icon: string
           id: string
           instructor: string | null
+          instructor_name: string
           is_live: boolean
           level: string | null
+          license: string | null
+          objectives: string[]
           order_index: number
           published: boolean
           skills: string[]
           slug: string | null
+          source_url: string | null
+          status: string
+          subject: string | null
+          thumbnail: string | null
           title: string
           updated_at: string
         }
         Insert: {
           category?: string
+          content_source?: string
           created_at?: string
           department_id: string
           description?: string | null
           duration?: string | null
+          estimated_minutes?: number
           icon?: string
           id?: string
           instructor?: string | null
+          instructor_name?: string
           is_live?: boolean
           level?: string | null
+          license?: string | null
+          objectives?: string[]
           order_index?: number
           published?: boolean
           skills?: string[]
           slug?: string | null
+          source_url?: string | null
+          status?: string
+          subject?: string | null
+          thumbnail?: string | null
           title: string
           updated_at?: string
         }
         Update: {
           category?: string
+          content_source?: string
           created_at?: string
           department_id?: string
           description?: string | null
           duration?: string | null
+          estimated_minutes?: number
           icon?: string
           id?: string
           instructor?: string | null
+          instructor_name?: string
           is_live?: boolean
           level?: string | null
+          license?: string | null
+          objectives?: string[]
           order_index?: number
           published?: boolean
           skills?: string[]
           slug?: string | null
+          source_url?: string | null
+          status?: string
+          subject?: string | null
+          thumbnail?: string | null
           title?: string
           updated_at?: string
         }
@@ -241,23 +268,29 @@ export type Database = {
       }
       enrollments: {
         Row: {
+          completed_at: string | null
           course_id: string
           enrolled_at: string
           id: string
+          last_lesson_id: string | null
           progress: number
           user_id: string
         }
         Insert: {
+          completed_at?: string | null
           course_id: string
           enrolled_at?: string
           id?: string
+          last_lesson_id?: string | null
           progress?: number
           user_id: string
         }
         Update: {
+          completed_at?: string | null
           course_id?: string
           enrolled_at?: string
           id?: string
+          last_lesson_id?: string | null
           progress?: number
           user_id?: string
         }
@@ -319,7 +352,9 @@ export type Database = {
           completed_at: string | null
           created_at: string
           id: string
+          last_opened_at: string
           lesson_id: string
+          progress_percent: number
           user_id: string
         }
         Insert: {
@@ -327,7 +362,9 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          last_opened_at?: string
           lesson_id: string
+          progress_percent?: number
           user_id: string
         }
         Update: {
@@ -335,7 +372,9 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          last_opened_at?: string
           lesson_id?: string
+          progress_percent?: number
           user_id?: string
         }
         Relationships: [
@@ -348,16 +387,68 @@ export type Database = {
           },
         ]
       }
+      lesson_resources: {
+        Row: {
+          attribution: string | null
+          created_at: string
+          id: string
+          lesson_id: string
+          license: string | null
+          order_index: number
+          resource_type: string
+          source: string | null
+          title: string
+          url: string
+        }
+        Insert: {
+          attribution?: string | null
+          created_at?: string
+          id?: string
+          lesson_id: string
+          license?: string | null
+          order_index?: number
+          resource_type?: string
+          source?: string | null
+          title: string
+          url: string
+        }
+        Update: {
+          attribution?: string | null
+          created_at?: string
+          id?: string
+          lesson_id?: string
+          license?: string | null
+          order_index?: number
+          resource_type?: string
+          source?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_resources_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           content: string | null
           course_id: string
           created_at: string
+          description: string | null
           estimated_minutes: number
           id: string
+          is_published: boolean
+          module_id: string | null
           objective: string | null
           order_index: number
+          reading_url: string | null
           resources: Json
+          slug: string | null
           title: string
           updated_at: string
           video_url: string | null
@@ -366,11 +457,16 @@ export type Database = {
           content?: string | null
           course_id: string
           created_at?: string
+          description?: string | null
           estimated_minutes?: number
           id?: string
+          is_published?: boolean
+          module_id?: string | null
           objective?: string | null
           order_index?: number
+          reading_url?: string | null
           resources?: Json
+          slug?: string | null
           title: string
           updated_at?: string
           video_url?: string | null
@@ -379,11 +475,16 @@ export type Database = {
           content?: string | null
           course_id?: string
           created_at?: string
+          description?: string | null
           estimated_minutes?: number
           id?: string
+          is_published?: boolean
+          module_id?: string | null
           objective?: string | null
           order_index?: number
+          reading_url?: string | null
           resources?: Json
+          slug?: string | null
           title?: string
           updated_at?: string
           video_url?: string | null
@@ -391,6 +492,51 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "lessons_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          id: string
+          order_index: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          order_index?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          order_index?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modules_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
@@ -530,6 +676,9 @@ export type Database = {
           created_at: string
           id: string
           lesson_id: string
+          passed: boolean
+          percent: number
+          quiz_id: string | null
           score: number
           total: number
           user_id: string
@@ -539,6 +688,9 @@ export type Database = {
           created_at?: string
           id?: string
           lesson_id: string
+          passed?: boolean
+          percent?: number
+          quiz_id?: string | null
           score?: number
           total?: number
           user_id: string
@@ -548,11 +700,22 @@ export type Database = {
           created_at?: string
           id?: string
           lesson_id?: string
+          passed?: boolean
+          percent?: number
+          quiz_id?: string | null
           score?: number
           total?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quiz_questions: {
         Row: {
@@ -567,6 +730,7 @@ export type Database = {
           order_index: number
           question: string
           question_type: string
+          quiz_id: string | null
         }
         Insert: {
           accepted_answers?: string[]
@@ -580,6 +744,7 @@ export type Database = {
           order_index?: number
           question: string
           question_type?: string
+          quiz_id?: string | null
         }
         Update: {
           accepted_answers?: string[]
@@ -593,8 +758,17 @@ export type Database = {
           order_index?: number
           question?: string
           question_type?: string
+          quiz_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quizzes: {
         Row: {
