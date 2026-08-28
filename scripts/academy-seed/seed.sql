@@ -4,7 +4,6 @@ INSERT INTO public.departments (name, description) SELECT 'Mathematics', 'Algebr
 INSERT INTO public.departments (name, description) SELECT 'Business', 'Management, operations and entrepreneurship.' WHERE NOT EXISTS (SELECT 1 FROM public.departments WHERE name = 'Business');
 INSERT INTO public.departments (name, description) SELECT 'Science', 'Biology, physics and the scientific method.' WHERE NOT EXISTS (SELECT 1 FROM public.departments WHERE name = 'Science');
 
-DELETE FROM public.courses WHERE slug = 'python-programming';
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
   instructor, instructor_name, content_source, license, source_url, duration, estimated_minutes, objectives, order_index, is_live)
 SELECT d.id, 'Introduction to Python Programming', 'python-programming', 'Write real Python programs from scratch: variables, control flow, data structures, functions and files. Every lesson has worked examples, a practice activity and a graded knowledge check.', 'Computer Science', 'Computer Science', 'Beginner', ARRAY['Python syntax','Control flow','Lists and dictionaries','Functions','Debugging','File handling']::text[],
@@ -858,7 +857,6 @@ INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, 
 SELECT l.id, z.id, 'json.dump(data, f) does what?', 'single', jsonb_build_array('Reads JSON from a file into a dict','Writes a Python object to a file as JSON text','Validates a JSON schema','Converts JSON to CSV'), 1, '{}'::text[], '{}'::text[], 'dump writes to a file object; load reads. The s variants work with strings.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l8';
 
-DELETE FROM public.courses WHERE slug = 'college-algebra';
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
   instructor, instructor_name, content_source, license, source_url, duration, estimated_minutes, objectives, order_index, is_live)
 SELECT d.id, 'College Algebra', 'college-algebra', 'Work confidently with expressions, linear and quadratic equations, functions and graphs. Worked examples, practice sets and knowledge checks in every lesson.', 'Mathematics', 'Mathematics', 'Beginner', ARRAY['Algebraic manipulation','Linear equations','Functions','Quadratics','Graphing']::text[],
@@ -1260,7 +1258,6 @@ INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, 
 SELECT l.id, z.id, 'Completing the square on x^2 + 6x requires adding:', 'single', jsonb_build_array('3','6','9','36'), 2, '{}'::text[], '{}'::text[], 'Add (b/2)^2 = (6/2)^2 = 9 to form the perfect square (x + 3)^2.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l4';
 
-DELETE FROM public.courses WHERE slug = 'introduction-to-business';
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
   instructor, instructor_name, content_source, license, source_url, duration, estimated_minutes, objectives, order_index, is_live)
 SELECT d.id, 'Introduction to Business', 'introduction-to-business', 'How businesses create value, choose a legal structure, compete in a market and read their own numbers. Practical, example-driven and assessed.', 'Business', 'Business', 'Beginner', ARRAY['Business models','Market analysis','Financial literacy','Marketing basics']::text[],
@@ -1477,7 +1474,6 @@ INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, 
 SELECT l.id, z.id, 'Gross profit 72,000 on revenue 120,000 is a gross margin of:', 'single', jsonb_build_array('13.3%','40%','60%','72%'), 2, '{}'::text[], '{}'::text[], '72,000 / 120,000 = 0.60, i.e. a 60% gross margin.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l3';
 
-DELETE FROM public.courses WHERE slug = 'introduction-to-biology';
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
   instructor, instructor_name, content_source, license, source_url, duration, estimated_minutes, objectives, order_index, is_live)
 SELECT d.id, 'Introduction to Biology', 'introduction-to-biology', 'The scientific method, the chemistry of life, cell structure and how genetic information flows - explained with real examples and assessed with knowledge checks.', 'Science', 'Science', 'Beginner', ARRAY['Scientific method','Cell biology','Genetics','Scientific reasoning']::text[],
