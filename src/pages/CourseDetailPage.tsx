@@ -1,247 +1,257 @@
-import { useEffect, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, CheckCircle2, Circle, PlayCircle, FileText, Lock, Award, ClipboardList, ExternalLink } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Lock,
+  Award,
+  ClipboardList,
+  Clock,
+  Target,
+  AlertTriangle,
+  Loader2,
+  PlayCircle,
+  Info,
+} from "lucide-react";
+import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
+import { useAuth } from "@/hooks/useAuth";
 import { useCourseAssignments } from "@/hooks/useAssignments";
-
-interface Lesson {
-  id: string;
-  title: string;
-  order_index: number;
-  video_url: string | null;
-  content: string | null;
-}
-
-interface Course {
-  id: string;
-  title: string;
-  description: string | null;
-  instructor: string | null;
-  department_id: string;
-}
+import { useCourseDetail, useEnrollInCourse } from "@/hooks/useAcademy";
 
 const CourseDetailPage = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const { user, loading } = useAuth();
-  const [course, setCourse] = useState<Course | null>(null);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
-  const [isEnrolled, setIsEnrolled] = useState(false);
-  const [certificateId, setCertificateId] = useState<string | null>(null);
-  const [loadingData, setLoadingData] = useState(true);
-  const { data: assignments = [] } = useCourseAssignments(courseId);
-
-  useEffect(() => {
-    if (!courseId || !user) return;
-    const fetchData = async () => {
-      const [courseRes, lessonsRes, enrollmentRes, progressRes, certRes] = await Promise.all([
-        supabase.from("courses").select("*").eq("id", courseId).single(),
-        (supabase as any).from("lessons").select("id, title, order_index, video_url, content").eq("course_id", courseId).order("order_index"),
-        supabase.from("enrollments").select("id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle(),
-        (supabase as any).from("lesson_progress").select("lesson_id").eq("user_id", user.id).eq("completed", true),
-        (supabase as any).from("certificates").select("id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle(),
-      ]);
-      setCourse(courseRes.data as any);
-      setLessons((lessonsRes.data || []) as Lesson[]);
-      setIsEnrolled(!!enrollmentRes.data);
-      setCompletedLessons(new Set((progressRes.data || []).map((p: any) => p.lesson_id)));
-      setCertificateId((certRes.data as any)?.id || null);
-      setLoadingData(false);
-    };
-    fetchData();
-  }, [courseId, user]);
+  const query = useCourseDetail(courseId);
+  const enroll = useEnrollInCourse();
+  const { data: assignments = [] } = useCourseAssignments(query.data?.course.id);
 
   if (loading) return null;
   if (!user) return <Navigate to="/auth" replace />;
 
-  const completedCount = lessons.filter(l => completedLessons.has(l.id)).length;
-  const progressPct = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
+  const data = query.data;
+  const isEnrolled = !!data?.enrollment;
+
+  const handleEnroll = async () => {
+    if (!data) return;
+    try {
+      await enroll.mutateAsync(data.course.id);
+      await query.refetch();
+      toast.success("Enrolled — start with Lesson 1");
+    } catch (e: any) {
+      toast.error(e.message || "Could not enroll");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
-        <div className="container mx-auto flex items-center justify-between px-6 py-4">
+        <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
           <Link to="/courses" className="flex items-center gap-3">
             <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
             <span className="font-display text-base font-bold tracking-wider text-primary">AI SCHOLAR</span>
           </Link>
           <Link to="/courses" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
-            <ArrowLeft size={16} /> Back to Courses
+            <ArrowLeft size={16} /> Catalog
           </Link>
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-10">
-        {loadingData ? (
-          <p className="text-muted-foreground">Loading...</p>
-        ) : !course ? (
+      <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">
+        {query.isLoading ? (
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Loader2 size={16} className="animate-spin" /> Loading course…
+          </div>
+        ) : query.isError ? (
+          <div className="gradient-card rounded-xl border border-destructive/40 p-6">
+            <div className="mb-2 flex items-center gap-2 font-heading text-foreground">
+              <AlertTriangle size={18} className="text-destructive" /> Course content failed to load
+            </div>
+            <button
+              onClick={() => query.refetch()}
+              className="mt-2 rounded-lg bg-primary px-4 py-2 font-heading text-sm font-semibold text-primary-foreground"
+            >
+              Retry
+            </button>
+          </div>
+        ) : !data ? (
           <p className="text-muted-foreground">Course not found.</p>
         ) : (
           <>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <h1 className="font-display text-3xl font-bold text-foreground">{course.title}</h1>
-              <p className="mt-2 text-muted-foreground">{course.description}</p>
-              {course.instructor && (
-                <p className="mt-1 text-sm text-muted-foreground">Instructor: {course.instructor}</p>
-              )}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="mb-2 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-full bg-primary/10 px-2.5 py-1 font-heading text-primary">
+                  {data.course.subject ?? data.course.category}
+                </span>
+                <span className="rounded-full bg-secondary px-2.5 py-1 font-heading text-muted-foreground">
+                  {data.course.level}
+                </span>
+                <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 font-heading text-muted-foreground">
+                  <Clock size={11} /> {data.course.duration ?? `${data.course.estimated_minutes} min`}
+                </span>
+              </div>
+              <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{data.course.title}</h1>
+              <p className="mt-2 max-w-3xl text-muted-foreground">{data.course.description}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {data.course.instructor_name} • {data.lessons.length} lessons • {data.modules.length} modules
+              </p>
             </motion.div>
 
-            {isEnrolled && (
-              <div className="mt-6 gradient-card rounded-xl border border-border/50 p-4">
-                <div className="flex justify-between text-sm text-muted-foreground mb-2">
-                  <span>Course Progress</span>
-                  <span>{completedCount}/{lessons.length} lessons • {progressPct}%</span>
+            {data.course.objectives?.length > 0 && (
+              <div className="gradient-card mt-6 rounded-xl border border-border/50 p-5">
+                <div className="mb-3 flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
+                  <Target size={16} className="text-primary" /> What you will be able to do
+                </div>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {data.course.objectives.map((o) => (
+                    <li key={o} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-primary" /> {o}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {isEnrolled ? (
+              <div className="gradient-card mt-6 rounded-xl border border-border/50 p-5">
+                <div className="mb-2 flex justify-between text-sm text-muted-foreground">
+                  <span>Course progress</span>
+                  <span>
+                    {data.completedCount}/{data.lessons.length} lessons complete • {data.progressPct}%
+                  </span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary">
-                  <div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${progressPct}%` }} />
+                  <div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${data.progressPct}%` }} />
                 </div>
-                {progressPct >= 100 && certificateId && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  A lesson counts once you complete it and pass its knowledge check.
+                </p>
+                {data.nextLesson && data.progressPct < 100 && (
                   <Link
-                    to={`/certificates/${certificateId}`}
-                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary/10 border border-primary/30 px-4 py-2 font-heading text-sm font-semibold text-primary transition-all hover:bg-primary/20"
+                    to={`/courses/${data.course.id}/lessons/${data.nextLesson.id}`}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground"
                   >
-                    <Award size={16} /> View your certificate
+                    <PlayCircle size={16} /> {data.completedCount === 0 ? "Start learning" : "Continue learning"}
                   </Link>
                 )}
+                {data.progressPct >= 100 && (
+                  <p className="mt-4 flex items-center gap-2 font-heading text-sm text-primary">
+                    <Award size={16} /> Course completed
+                    {data.enrollment?.completed_at &&
+                      ` on ${new Date(data.enrollment.completed_at).toLocaleDateString()}`}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="gradient-card mt-6 rounded-xl border border-border/50 p-6 text-center">
+                <Lock size={28} className="mx-auto mb-3 text-muted-foreground" />
+                <p className="mb-4 text-muted-foreground">Enroll to open the lessons and track your progress.</p>
+                <button
+                  onClick={handleEnroll}
+                  disabled={enroll.isPending}
+                  className="rounded-lg bg-primary px-6 py-2 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                >
+                  {enroll.isPending ? "Enrolling…" : "Enroll for free"}
+                </button>
               </div>
             )}
 
-            {!isEnrolled && (
-              <div className="mt-6 gradient-card rounded-xl border border-border/50 p-6 text-center">
-                <Lock size={32} className="mx-auto mb-3 text-muted-foreground" />
-                <p className="text-muted-foreground mb-4">Enroll in this course to access lessons</p>
-                <Link to="/courses" className="rounded-lg bg-primary px-6 py-2 font-heading text-sm font-semibold text-primary-foreground">
-                  Go to Courses
-                </Link>
-              </div>
-            )}
-
-            <div className="mt-8">
-              <h2 className="font-display text-xl font-bold text-foreground mb-4">
-                <BookOpen size={20} className="inline mr-2" />
-                Lessons ({lessons.length})
+            <div className="mt-10">
+              <h2 className="mb-4 font-display text-xl font-bold text-foreground">
+                <BookOpen size={20} className="mr-2 inline" /> Curriculum
               </h2>
-              {lessons.length === 0 ? (
-                <p className="text-muted-foreground">No lessons have been added yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {lessons.map((lesson, i) => {
-                    const isCompleted = completedLessons.has(lesson.id);
-                    const prev = i > 0 ? lessons[i - 1] : null;
-                    const isUnlocked = i === 0 || !prev || completedLessons.has(prev.id);
-                    const accessible = isEnrolled && isUnlocked;
-                    return (
-                      <motion.div
-                        key={lesson.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.05 }}
-                      >
-                        {accessible ? (
+              <div className="space-y-6">
+                {data.modules.map((m, mi) => (
+                  <div key={m.id} className="rounded-xl border border-border/50 p-4 sm:p-5">
+                    <div className="mb-1 font-heading text-sm font-semibold text-foreground">
+                      {m.title}
+                    </div>
+                    {m.description && <p className="mb-3 text-xs text-muted-foreground">{m.description}</p>}
+                    <div className="space-y-2">
+                      {m.lessons.map((lesson, li) => {
+                        const globalIndex = data.lessons.findIndex((l) => l.id === lesson.id);
+                        const prev = globalIndex > 0 ? data.lessons[globalIndex - 1] : null;
+                        const unlocked = !prev || prev.requirementsMet || prev.markedComplete;
+                        const accessible = isEnrolled && unlocked;
+                        return accessible ? (
                           <Link
-                            to={`/courses/${courseId}/lessons/${lesson.id}`}
-                            className="group flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 transition-all hover:border-primary/30 hover:box-glow"
+                            key={lesson.id}
+                            to={`/courses/${data.course.id}/lessons/${lesson.id}`}
+                            className="group flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-all hover:border-primary/40"
                           >
                             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                              {isCompleted ? <CheckCircle2 size={18} /> : lesson.video_url ? <PlayCircle size={18} /> : <FileText size={18} />}
+                              {lesson.requirementsMet ? <CheckCircle2 size={17} /> : <PlayCircle size={17} />}
                             </div>
                             <div className="flex-1">
-                              <div className="font-heading text-sm font-semibold text-foreground">
-                                {lesson.order_index + 1}. {lesson.title}
-                              </div>
+                              <div className="font-heading text-sm text-foreground">{lesson.title}</div>
                               <div className="text-xs text-muted-foreground">
-                                {lesson.video_url ? "Video" : "Text"} lesson
-                                {isCompleted && " • Completed"}
+                                {lesson.estimated_minutes} min
+                                {lesson.quiz ? " • knowledge check" : ""}
+                                {lesson.requirementsMet
+                                  ? " • completed"
+                                  : lesson.markedComplete
+                                    ? " • quiz still to pass"
+                                    : ""}
                               </div>
                             </div>
                           </Link>
                         ) : (
-                          <div className="flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 opacity-60">
+                          <div
+                            key={lesson.id}
+                            className="flex items-center gap-3 rounded-lg border border-border/50 p-3 opacity-60"
+                          >
                             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-                              <Circle size={18} />
+                              <Circle size={17} />
                             </div>
                             <div className="flex-1">
-                              <div className="font-heading text-sm font-semibold text-muted-foreground">
-                                {lesson.order_index + 1}. {lesson.title}
-                              </div>
+                              <div className="font-heading text-sm text-muted-foreground">{lesson.title}</div>
                               <div className="text-xs text-muted-foreground">
-                                {!isEnrolled ? "Enroll to unlock" : `Complete "${prev?.title}" to unlock`}
+                                {!isEnrolled ? "Enroll to unlock" : `Finish "${prev?.title}" first`}
                               </div>
                             </div>
                             <Lock size={14} className="text-muted-foreground" />
                           </div>
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              )}
+                        );
+                      })}
+                      {m.lessons.length === 0 && (
+                        <p className="text-xs text-muted-foreground">No published lessons in this module yet.</p>
+                      )}
+                    </div>
+                    {mi === data.modules.length - 1 && null}
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* Assignments */}
-            <div className="mt-12">
-              <h2 className="font-display text-xl font-bold text-foreground mb-4">
-                <ClipboardList size={20} className="inline mr-2" />
-                Assignments ({assignments.length})
-              </h2>
-              {assignments.length === 0 ? (
-                <p className="text-muted-foreground">No assignments have been published yet.</p>
-              ) : (
+            {assignments.length > 0 && (
+              <div className="mt-10">
+                <h2 className="mb-4 font-display text-xl font-bold text-foreground">
+                  <ClipboardList size={20} className="mr-2 inline" /> Projects ({assignments.length})
+                </h2>
                 <div className="space-y-3">
-                  {assignments.map((assignment, i) => {
-                    const dueOver = assignment.due_date && new Date(assignment.due_date) < new Date();
-                    return (
-                      <motion.div
-                        key={assignment.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.05 }}
-                      >
-                        {isEnrolled ? (
-                          <Link
-                            to={`/courses/${courseId}/assignments/${assignment.id}`}
-                            className="group flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 transition-all hover:border-primary/30 hover:box-glow"
-                          >
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                              <ClipboardList size={18} />
-                            </div>
-                            <div className="flex-1">
-                              <div className="font-heading text-sm font-semibold text-foreground">
-                                {assignment.order_index + 1}. {assignment.title}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {assignment.max_points} points
-                                {assignment.due_date && (
-                                  <span className={dueOver ? " text-destructive" : ""}>
-                                    {" "}• Due {new Date(assignment.due_date).toLocaleDateString()}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <ExternalLink size={14} className="text-muted-foreground group-hover:text-primary" />
-                          </Link>
-                        ) : (
-                          <div className="flex items-center gap-4 gradient-card rounded-xl border border-border/50 p-4 opacity-60">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-                              <ClipboardList size={18} />
-                            </div>
-                            <div className="flex-1">
-                              <div className="font-heading text-sm font-semibold text-muted-foreground">
-                                {assignment.order_index + 1}. {assignment.title}
-                              </div>
-                              <div className="text-xs text-muted-foreground">Enroll to access this assignment</div>
-                            </div>
-                            <Lock size={14} className="text-muted-foreground" />
-                          </div>
-                        )}
-                      </motion.div>
-                    );
-                  })}
+                  {assignments.map((a: any) => (
+                    <Link
+                      key={a.id}
+                      to={`/courses/${data.course.id}/assignments/${a.id}`}
+                      className="gradient-card block rounded-xl border border-border/50 p-4 transition-colors hover:border-primary/40"
+                    >
+                      <div className="font-heading text-sm font-semibold text-foreground">{a.title}</div>
+                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{a.description}</p>
+                    </Link>
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
+
+            <div className="mt-10 flex items-start gap-2 rounded-xl border border-border/50 p-4 text-xs text-muted-foreground">
+              <Info size={14} className="mt-0.5 shrink-0 text-primary" />
+              <span>
+                Content source: {data.course.content_source}
+                {data.course.license ? ` • ${data.course.license}` : ""}. External readings are linked to their
+                original publishers with their own licence and attribution.
+              </span>
             </div>
           </>
         )}
