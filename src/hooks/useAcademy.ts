@@ -1,0 +1,443 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+const db = supabase as any;
+
+export interface AcademyCourse {
+  id: string;
+  slug: string | null;
+  title: string;
+  description: string | null;
+  subject: string | null;
+  category: string;
+  level: string | null;
+  icon: string;
+  skills: string[];
+  objectives: string[];
+  duration: string | null;
+  estimated_minutes: number;
+  instructor_name: string;
+  content_source: string;
+  license: string | null;
+  source_url: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface AcademyModule {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  order_index: number;
+}
+
+export interface AcademyLesson {
+  id: string;
+  course_id: string;
+  module_id: string | null;
+  title: string;
+  slug: string | null;
+  description: string | null;
+  objective: string | null;
+  content: string | null;
+  video_url: string | null;
+  reading_url: string | null;
+  estimated_minutes: number;
+  order_index: number;
+  is_published: boolean;
+}
+
+export interface LessonResource {
+  id: string;
+  lesson_id: string;
+  title: string;
+  resource_type: string;
+  url: string;
+  source: string | null;
+  license: string | null;
+  attribution: string | null;
+}
+
+export interface QuizQuestion {
+  id: string;
+  quiz_id: string;
+  question: string;
+  question_type: string;
+  options: string[];
+  correct_answer: number;
+  explanation: string | null;
+  order_index: number;
+}
+
+export interface LessonQuiz {
+  id: string;
+  lesson_id: string;
+  title: string;
+  passing_score: number;
+  questions: QuizQuestion[];
+}
+
+/** Published catalog with real lesson counts. */
+export const useCatalog = () =>
+  useQuery({
+    queryKey: ["academy", "catalog"],
+    queryFn: async () => {
+      const [{ data: courses, error }, { data: lessons, error: le }] = await Promise.all([
+        db.from("courses").select("*").eq("status", "published").order("subject").order("order_index"),
+        db.from("lessons").select("id, course_id, estimated_minutes, is_published"),
+      ]);
+      if (error) throw error;
+      if (le) throw le;
+      const byCourse = new Map<string, { lessons: number; minutes: number }>();
+      for (const l of (lessons ?? []) as any[]) {
+        if (!l.is_published) continue;
+        const cur = byCourse.get(l.course_id) ?? { lessons: 0, minutes: 0 };
+        cur.lessons += 1;
+        cur.minutes += l.estimated_minutes ?? 0;
+        byCourse.set(l.course_id, cur);
+      }
+      return ((courses ?? []) as AcademyCourse[])
+        .map((c) => ({
+          ...c,
+          lessonCount: byCourse.get(c.id)?.lessons ?? 0,
+          totalMinutes: byCourse.get(c.id)?.minutes ?? c.estimated_minutes ?? 0,
+        }))
+        .filter((c) => c.lessonCount > 0);
+    },
+    staleTime: 60 * 1000,
+  });
+
+/** Full course: modules, published lessons, quizzes, and the signed-in student's real progress. */
+export const useCourseDetail = (slugOrId?: string) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["academy", "course", slugOrId, user?.id],
+    enabled: !!slugOrId,
+    queryFn: async () => {
+      const isUuid = /^[0-9a-f-]{36}$/i.test(slugOrId!);
+      const { data: course, error } = await db
+        .from("courses")
+        .select("*")
+        .eq(isUuid ? "id" : "slug", slugOrId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!course) return null;
+
+      const [{ data: modules }, { data: lessons }] = await Promise.all([
+        db.from("modules").select("*").eq("course_id", course.id).order("order_index"),
+        db
+          .from("lessons")
+          .select("*")
+          .eq("course_id", course.id)
+          .eq("is_published", true)
+          .order("order_index"),
+      ]);
+
+      const lessonIds = ((lessons ?? []) as AcademyLesson[]).map((l) => l.id);
+      const { data: quizzes } = lessonIds.length
+        ? await db.from("quizzes").select("id, lesson_id, title, passing_score").in("lesson_id", lessonIds)
+        : { data: [] as any[] };
+
+      let enrollment: any = null;
+      let progress: any[] = [];
+      let attempts: any[] = [];
+      if (user) {
+        const [enrRes, progRes, attRes] = await Promise.all([
+          db.from("enrollments").select("*").eq("user_id", user.id).eq("course_id", course.id).maybeSingle(),
+          lessonIds.length
+            ? db.from("lesson_progress").select("*").eq("user_id", user.id).in("lesson_id", lessonIds)
+            : Promise.resolve({ data: [] }),
+          lessonIds.length
+            ? db.from("quiz_attempts").select("*").eq("user_id", user.id).in("lesson_id", lessonIds)
+            : Promise.resolve({ data: [] }),
+        ]);
+        enrollment = enrRes.data;
+        progress = progRes.data ?? [];
+        attempts = attRes.data ?? [];
+      }
+
+      const quizByLesson = new Map<string, any>();
+      for (const q of (quizzes ?? []) as any[]) quizByLesson.set(q.lesson_id, q);
+      const completedIds = new Set(progress.filter((p) => p.completed).map((p) => p.lesson_id));
+      const passedLessonIds = new Set(attempts.filter((a) => a.passed).map((a) => a.lesson_id));
+
+      const decorated = ((lessons ?? []) as AcademyLesson[]).map((l) => {
+        const quiz = quizByLesson.get(l.id);
+        const quizPassed = !quiz || passedLessonIds.has(l.id);
+        return {
+          ...l,
+          quiz: quiz ?? null,
+          markedComplete: completedIds.has(l.id),
+          requirementsMet: completedIds.has(l.id) && quizPassed,
+        };
+      });
+
+      const done = decorated.filter((l) => l.requirementsMet).length;
+      const progressPct = decorated.length ? Math.round((done / decorated.length) * 100) : 0;
+      const nextLesson = decorated.find((l) => !l.requirementsMet) ?? decorated[decorated.length - 1] ?? null;
+
+      return {
+        course: course as AcademyCourse,
+        modules: ((modules ?? []) as AcademyModule[]).map((m) => ({
+          ...m,
+          lessons: decorated.filter((l) => l.module_id === m.id),
+        })),
+        lessons: decorated,
+        enrollment,
+        progressPct,
+        completedCount: done,
+        nextLesson,
+      };
+    },
+  });
+};
+
+/** One lesson with its resources, quiz, questions and the student's attempts. */
+export const useLessonDetail = (lessonId?: string) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["academy", "lesson", lessonId, user?.id],
+    enabled: !!lessonId,
+    queryFn: async () => {
+      const { data: lesson, error } = await db.from("lessons").select("*").eq("id", lessonId).maybeSingle();
+      if (error) throw error;
+      if (!lesson) return null;
+
+      const [{ data: resources }, { data: quiz }, { data: module_ }] = await Promise.all([
+        db.from("lesson_resources").select("*").eq("lesson_id", lessonId).order("order_index"),
+        db.from("quizzes").select("*").eq("lesson_id", lessonId).maybeSingle(),
+        lesson.module_id
+          ? db.from("modules").select("*").eq("id", lesson.module_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+
+      let questions: QuizQuestion[] = [];
+      if (quiz) {
+        const { data } = await db
+          .from("quiz_questions")
+          .select("*")
+          .eq("quiz_id", quiz.id)
+          .order("order_index");
+        questions = ((data ?? []) as any[]).map((q) => ({
+          ...q,
+          options: Array.isArray(q.options) ? q.options : JSON.parse(q.options ?? "[]"),
+        }));
+      }
+
+      let attempts: any[] = [];
+      let progress: any = null;
+      if (user) {
+        const [attRes, progRes] = await Promise.all([
+          db
+            .from("quiz_attempts")
+            .select("*")
+            .eq("user_id", user.id)
+            .eq("lesson_id", lessonId)
+            .order("created_at", { ascending: false })
+            .limit(10),
+          db.from("lesson_progress").select("*").eq("user_id", user.id).eq("lesson_id", lessonId).maybeSingle(),
+        ]);
+        attempts = attRes.data ?? [];
+        progress = progRes.data;
+      }
+
+      return {
+        lesson: lesson as AcademyLesson,
+        module: module_ as AcademyModule | null,
+        resources: (resources ?? []) as LessonResource[],
+        quiz: quiz ? ({ ...quiz, questions } as LessonQuiz) : null,
+        attempts,
+        progress,
+        completed: !!progress?.completed,
+        quizPassed: attempts.some((a) => a.passed),
+      };
+    },
+  });
+};
+
+export const useEnrollInCourse = () => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (courseId: string) => {
+      if (!user) throw new Error("Sign in to enroll");
+      const { error } = await db
+        .from("enrollments")
+        .insert({ user_id: user.id, course_id: courseId })
+        .select()
+        .maybeSingle();
+      if (error && !error.message?.includes("duplicate")) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["academy"] });
+      qc.invalidateQueries({ queryKey: ["enrollments"] });
+    },
+  });
+};
+
+/** Records that the student opened a lesson (used by Continue Learning). */
+export const useTouchLesson = () => {
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ lessonId, courseId }: { lessonId: string; courseId: string }) => {
+      if (!user) return;
+      await db.from("lesson_progress").upsert(
+        { user_id: user.id, lesson_id: lessonId, last_opened_at: new Date().toISOString() },
+        { onConflict: "user_id,lesson_id", ignoreDuplicates: false },
+      );
+      await db
+        .from("enrollments")
+        .update({ last_lesson_id: lessonId })
+        .eq("user_id", user.id)
+        .eq("course_id", courseId);
+    },
+  });
+};
+
+export const useMarkLessonComplete = () => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ lessonId }: { lessonId: string; courseId: string }) => {
+      if (!user) throw new Error("Not signed in");
+      const { error } = await db.from("lesson_progress").upsert(
+        {
+          user_id: user.id,
+          lesson_id: lessonId,
+          completed: true,
+          progress_percent: 100,
+          completed_at: new Date().toISOString(),
+          last_opened_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,lesson_id" },
+      );
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
+  });
+};
+
+export const useSubmitQuizAttempt = () => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      quiz,
+      lessonId,
+      answers,
+    }: {
+      quiz: LessonQuiz;
+      lessonId: string;
+      answers: (number | null)[];
+    }) => {
+      if (!user) throw new Error("Not signed in");
+      const total = quiz.questions.length;
+      const score = quiz.questions.reduce(
+        (acc, q, i) => acc + (answers[i] === q.correct_answer ? 1 : 0),
+        0,
+      );
+      const percent = total ? Math.round((score / total) * 100) : 0;
+      const passed = percent >= (quiz.passing_score ?? 70);
+      const { error } = await db.from("quiz_attempts").insert({
+        user_id: user.id,
+        lesson_id: lessonId,
+        quiz_id: quiz.id,
+        answers,
+        score,
+        total,
+        percent,
+        passed,
+      });
+      if (error) throw error;
+      return { score, total, percent, passed };
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
+  });
+};
+
+/** Everything the dashboard needs, computed from real records. */
+export const useLearningOverview = () => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["academy", "overview", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data: enrollments, error } = await db
+        .from("enrollments")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("enrolled_at", { ascending: false });
+      if (error) throw error;
+      const courseIds = ((enrollments ?? []) as any[]).map((e) => e.course_id);
+      if (!courseIds.length) {
+        return { courses: [], continueItem: null, lessonsCompleted: 0, quizzesPassed: 0, minutesStudied: 0 };
+      }
+
+      const [{ data: courses }, { data: lessons }, { data: progress }, { data: attempts }, { data: modules }] =
+        await Promise.all([
+          db.from("courses").select("*").in("id", courseIds),
+          db.from("lessons").select("*").in("course_id", courseIds).eq("is_published", true).order("order_index"),
+          db.from("lesson_progress").select("*").eq("user_id", user!.id),
+          db.from("quiz_attempts").select("*").eq("user_id", user!.id),
+          db.from("modules").select("*").in("course_id", courseIds).order("order_index"),
+        ]);
+
+      const allLessons = (lessons ?? []) as AcademyLesson[];
+      const progressRows = (progress ?? []) as any[];
+      const attemptRows = (attempts ?? []) as any[];
+      const completed = new Set(progressRows.filter((p) => p.completed).map((p) => p.lesson_id));
+      const passedLessons = new Set(attemptRows.filter((a) => a.passed).map((a) => a.lesson_id));
+      const moduleById = new Map(((modules ?? []) as AcademyModule[]).map((m) => [m.id, m]));
+
+      const courseCards = ((courses ?? []) as AcademyCourse[]).map((c) => {
+        const enrollment = (enrollments as any[]).find((e) => e.course_id === c.id);
+        const courseLessons = allLessons.filter((l) => l.course_id === c.id);
+        const doneLessons = courseLessons.filter(
+          (l) => completed.has(l.id) && (!l.id || true),
+        );
+        const pct = enrollment?.progress ?? 0;
+        const next =
+          courseLessons.find((l) => !completed.has(l.id)) ??
+          courseLessons.find((l) => !passedLessons.has(l.id)) ??
+          null;
+        const lastOpened = progressRows
+          .filter((p) => courseLessons.some((l) => l.id === p.lesson_id))
+          .sort((a, b) => new Date(b.last_opened_at ?? 0).getTime() - new Date(a.last_opened_at ?? 0).getTime())[0];
+        const resumeLessonId = enrollment?.last_lesson_id ?? lastOpened?.lesson_id ?? next?.id ?? courseLessons[0]?.id;
+        const resumeLesson = courseLessons.find((l) => l.id === resumeLessonId) ?? next;
+        return {
+          course: c,
+          enrollment,
+          progress: pct,
+          completedLessons: doneLessons.length,
+          totalLessons: courseLessons.length,
+          resumeLesson,
+          resumeModule: resumeLesson?.module_id ? moduleById.get(resumeLesson.module_id) ?? null : null,
+          completedAt: enrollment?.completed_at ?? null,
+          lastActivity: lastOpened?.last_opened_at ?? enrollment?.enrolled_at ?? null,
+        };
+      });
+
+      const inProgress = courseCards
+        .filter((c) => !c.completedAt && c.resumeLesson)
+        .sort(
+          (a, b) =>
+            new Date(b.lastActivity ?? 0).getTime() - new Date(a.lastActivity ?? 0).getTime(),
+        );
+
+      const minutesStudied = allLessons
+        .filter((l) => completed.has(l.id))
+        .reduce((sum, l) => sum + (l.estimated_minutes ?? 0), 0);
+
+      return {
+        courses: courseCards,
+        continueItem: inProgress[0] ?? null,
+        lessonsCompleted: completed.size,
+        quizzesPassed: new Set(attemptRows.filter((a) => a.passed).map((a) => a.quiz_id ?? a.lesson_id)).size,
+        minutesStudied,
+      };
+    },
+  });
+};

@@ -25,7 +25,6 @@ for name, desc in DEPTS.items():
 def course(c):
     slug = c["slug"]
     SQL.append(f"""
-DELETE FROM public.courses WHERE slug = {q(slug)};
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
   instructor, instructor_name, content_source, license, source_url, duration, estimated_minutes, objectives, order_index, is_live)
 SELECT d.id, {q(c['title'])}, {q(slug)}, {q(c['description'])}, {q(c['subject'])}, {q(c['subject'])}, {q(c['level'])}, {arr(c['skills'])},
@@ -56,12 +55,18 @@ SELECT l.id, {q(quiz['title'])}, {quiz.get('pass', 70)}, '[]'::jsonb FROM public
                 opts = "jsonb_build_array(" + ",".join(q(o) for o in qq["options"]) + ")"
                 SQL.append(f"""
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, {q(qq['q'])}, 'single', {opts}, {qq['a']}, '{{}}'::text[], '{{}}'::text[], {q(qq['e'])}, {qi}
+SELECT l.id, z.id, {q(qq['q'])}, 'single', {opts}, {qq['a']}, '{{}}'::integer[], '{{}}'::text[], {q(qq['e'])}, {qi}
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = {q(l['slug'])};""")
 
 from content import COURSES  # noqa: E402
 
+import subprocess
+existing = subprocess.run(["psql", "-t", "-A", "-c", "select slug from public.courses"],
+                          capture_output=True, text=True).stdout.split()
 for c in COURSES:
+    if c["slug"] in existing:
+        print("skipping existing course", c["slug"])
+        continue
     course(c)
 
 sql = "BEGIN;\n" + "\n".join(SQL) + "\nCOMMIT;\n"

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award } from "lucide-react";
+import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award, PlayCircle, CheckCircle2, Clock } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { useProfile } from "@/hooks/useProfile";
 import { useCourses, useDepartments, useEnrollments } from "@/hooks/useCatalog";
+import { useLearningOverview } from "@/hooks/useAcademy";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+
 
 const SkeletonCard = () => (
   <div className="gradient-card animate-pulse rounded-xl border border-border/50 p-6 h-36" />
@@ -15,7 +17,9 @@ const SkeletonCard = () => (
 const Dashboard = () => {
   const { user } = useAuth();
   const { data: profile } = useProfile();
+  const overview = useLearningOverview();
   const { data: enrollments = [], isLoading: enrollLoading } = useEnrollments();
+
   const { data: courses = [] } = useCourses(false);
   const { data: departments = [] } = useDepartments();
   const [certificates, setCertificates] = useState<{ id: string; course_id: string; issued_at: string; certificate_number: string }[]>([]);
@@ -61,12 +65,47 @@ const Dashboard = () => {
           <p className="mt-2 text-muted-foreground">Pick up where you left off.</p>
         </motion.div>
 
-        {/* Stats */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        {/* Continue learning */}
+        {overview.data?.continueItem && (
+          <div className="gradient-card mt-6 rounded-xl border border-primary/30 p-5">
+            <div className="mb-1 flex items-center gap-2 font-heading text-sm font-semibold text-primary">
+              <PlayCircle size={16} /> Continue learning
+            </div>
+            <h3 className="font-heading text-base font-semibold text-foreground">
+              {overview.data.continueItem.course.title}
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {overview.data.continueItem.resumeModule?.title
+                ? `${overview.data.continueItem.resumeModule.title} • `
+                : ""}
+              {overview.data.continueItem.resumeLesson?.title} • {overview.data.continueItem.progress}% complete
+            </p>
+            <div className="mt-3 h-2 rounded-full bg-secondary">
+              <div
+                className="h-2 rounded-full bg-primary"
+                style={{ width: `${overview.data.continueItem.progress}%` }}
+              />
+            </div>
+            <Link
+              to={`/courses/${overview.data.continueItem.course.id}/lessons/${overview.data.continueItem.resumeLesson?.id}`}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground"
+            >
+              Continue <ChevronRight size={15} />
+            </Link>
+          </div>
+        )}
+
+        {/* Stats from real records */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: "Enrolled", value: enrollments.length, icon: BookOpen },
-            { label: "Completed", value: completed, icon: Trophy },
-            { label: "Avg progress", value: `${avgProgress}%`, icon: Sparkles },
+            { label: "Courses completed", value: completed, icon: Trophy },
+            { label: "Lessons completed", value: overview.data?.lessonsCompleted ?? 0, icon: CheckCircle2 },
+            {
+              label: "Study time",
+              value: `${Math.round(((overview.data?.minutesStudied ?? 0) / 60) * 10) / 10}h`,
+              icon: Clock,
+            },
           ].map((s) => (
             <div key={s.label} className="gradient-card rounded-xl border border-border/50 p-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -79,6 +118,7 @@ const Dashboard = () => {
             </div>
           ))}
         </div>
+
 
         {/* Quick Actions */}
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
