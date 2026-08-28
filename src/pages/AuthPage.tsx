@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
-import { lovable } from "@/integrations/lovable/index";
+
 
 const accountTypes: {
   value: AccountType;
@@ -426,30 +426,6 @@ const AuthPage = () => {
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </>
             )}
-          </button>
-
-          <div className="relative flex items-center gap-3">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-xs text-muted-foreground">OR</span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
-          <button
-            type="button"
-            onClick={async () => {
-              const result = await lovable.auth.signInWithOAuth("apple", {
-                redirect_uri: window.location.origin + "/dashboard",
-              });
-              if (result.error) {
-                toast.error(result.error.message || "Apple sign-in failed");
-              }
-            }}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-3 font-heading text-base font-semibold text-background transition-all hover:opacity-90"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M17.05 12.04c-.03-2.93 2.39-4.34 2.5-4.41-1.36-1.99-3.48-2.27-4.24-2.3-1.81-.18-3.53 1.07-4.45 1.07-.92 0-2.34-1.04-3.84-1.01-1.98.03-3.8 1.15-4.82 2.92-2.05 3.56-.52 8.83 1.48 11.72.98 1.41 2.15 3 3.69 2.94 1.48-.06 2.04-.96 3.84-.96s2.3.96 3.87.93c1.6-.03 2.61-1.43 3.59-2.85 1.13-1.63 1.6-3.21 1.62-3.29-.04-.02-3.11-1.19-3.14-4.76zM14.13 3.61c.81-.99 1.36-2.36 1.21-3.73-1.17.05-2.59.78-3.43 1.76-.75.87-1.41 2.27-1.23 3.61 1.31.1 2.64-.66 3.45-1.64z" />
-            </svg>
-            Continue with Apple
           </button>
 
           <p className="text-center text-sm text-muted-foreground">
