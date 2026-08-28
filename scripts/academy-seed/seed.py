@@ -55,7 +55,7 @@ SELECT l.id, {q(quiz['title'])}, {quiz.get('pass', 70)}, '[]'::jsonb FROM public
                 opts = "jsonb_build_array(" + ",".join(q(o) for o in qq["options"]) + ")"
                 SQL.append(f"""
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, {q(qq['q'])}, 'single', {opts}, {qq['a']}, '{{}}'::text[], '{{}}'::text[], {q(qq['e'])}, {qi}
+SELECT l.id, z.id, {q(qq['q'])}, 'single', {opts}, {qq['a']}, '{{}}'::integer[], '{{}}'::text[], {q(qq['e'])}, {qi}
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = {q(l['slug'])};""")
 
 from content import COURSES  # noqa: E402

@@ -95,15 +95,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Running Python', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What does it mean that Python is an interpreted language?', 'single', jsonb_build_array('Code must be compiled to an executable before running','An interpreter reads and executes the code directly, without a separate compile step','Python code only runs inside a web browser','Python translates code into Java before running'), 1, '{}'::text[], '{}'::text[], 'The interpreter executes your source directly; there is no separate build artifact you must produce first.', 1
+SELECT l.id, z.id, 'What does it mean that Python is an interpreted language?', 'single', jsonb_build_array('Code must be compiled to an executable before running','An interpreter reads and executes the code directly, without a separate compile step','Python code only runs inside a web browser','Python translates code into Java before running'), 1, '{}'::integer[], '{}'::text[], 'The interpreter executes your source directly; there is no separate build artifact you must produce first.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What does the `#` character do in Python?', 'single', jsonb_build_array('Starts a comment that Python ignores','Declares a variable','Prints text to the screen','Ends the program'), 0, '{}'::text[], '{}'::text[], 'Everything after `#` on that line is a comment intended for human readers.', 2
+SELECT l.id, z.id, 'What does the `#` character do in Python?', 'single', jsonb_build_array('Starts a comment that Python ignores','Declares a variable','Prints text to the screen','Ends the program'), 0, '{}'::integer[], '{}'::text[], 'Everything after `#` on that line is a comment intended for human readers.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'You run prnt("hi") and see NameError. What happened?', 'single', jsonb_build_array('Python cannot find a name (function) called prnt','The string is missing quotes','The file has the wrong extension','Python is not installed'), 0, '{}'::text[], '{}'::text[], 'A NameError means the identifier used is not defined - here it is a typo for print.', 3
+SELECT l.id, z.id, 'You run prnt("hi") and see NameError. What happened?', 'single', jsonb_build_array('Python cannot find a name (function) called prnt','The string is missing quotes','The file has the wrong extension','Python is not installed'), 0, '{}'::integer[], '{}'::text[], 'A NameError means the identifier used is not defined - here it is a typo for print.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l1';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -200,15 +200,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Types and operators', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What is the value and type of 7 // 2?', 'single', jsonb_build_array('3.5, a float','3, an int','1, an int','3.0, a float'), 1, '{}'::text[], '{}'::text[], '// is floor division on two ints, which discards the fractional part and yields an int.', 1
+SELECT l.id, z.id, 'What is the value and type of 7 // 2?', 'single', jsonb_build_array('3.5, a float','3, an int','1, an int','3.0, a float'), 1, '{}'::integer[], '{}'::text[], '// is floor division on two ints, which discards the fractional part and yields an int.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'input() always returns which type?', 'single', jsonb_build_array('int','str','float','whatever the user typed'), 1, '{}'::text[], '{}'::text[], 'input() returns a string; convert it with int() or float() before doing arithmetic.', 2
+SELECT l.id, z.id, 'input() always returns which type?', 'single', jsonb_build_array('int','str','float','whatever the user typed'), 1, '{}'::integer[], '{}'::text[], 'input() returns a string; convert it with int() or float() before doing arithmetic.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which line correctly builds the text ''Total: 69.57'' from a float total?', 'single', jsonb_build_array('print(''Total: '' + total)','print(f''Total: {total:.2f}'')','print(''Total: {total}'')','print(Total, total)'), 1, '{}'::text[], '{}'::text[], 'An f-string with the :.2f format spec renders the float with two decimal places.', 3
+SELECT l.id, z.id, 'Which line correctly builds the text ''Total: 69.57'' from a float total?', 'single', jsonb_build_array('print(''Total: '' + total)','print(f''Total: {total:.2f}'')','print(''Total: {total}'')','print(Total, total)'), 1, '{}'::integer[], '{}'::text[], 'An f-string with the :.2f format spec renders the float with two decimal places.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l2';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -297,15 +297,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Conditionals', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'In an if / elif / elif / else chain, how many branches execute?', 'single', jsonb_build_array('All branches whose condition is true','Exactly one - the first whose condition is true, otherwise else','Only the else branch','None unless you call them'), 1, '{}'::text[], '{}'::text[], 'Evaluation stops at the first true condition; else runs only if none matched.', 1
+SELECT l.id, z.id, 'In an if / elif / elif / else chain, how many branches execute?', 'single', jsonb_build_array('All branches whose condition is true','Exactly one - the first whose condition is true, otherwise else','Only the else branch','None unless you call them'), 1, '{}'::integer[], '{}'::text[], 'Evaluation stops at the first true condition; else runs only if none matched.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which value is FALSY in Python?', 'single', jsonb_build_array('"0"','[0]','[]','-1'), 2, '{}'::text[], '{}'::text[], 'An empty list is falsy. A non-empty string "0", a list containing 0, and -1 are all truthy.', 2
+SELECT l.id, z.id, 'Which value is FALSY in Python?', 'single', jsonb_build_array('"0"','[0]','[]','-1'), 2, '{}'::integer[], '{}'::text[], 'An empty list is falsy. A non-empty string "0", a list containing 0, and -1 are all truthy.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What replaces braces to define a block in Python?', 'single', jsonb_build_array('Semicolons','Indentation','The end keyword','Parentheses'), 1, '{}'::text[], '{}'::text[], 'Python uses consistent indentation (conventionally 4 spaces) to delimit blocks.', 3
+SELECT l.id, z.id, 'What replaces braces to define a block in Python?', 'single', jsonb_build_array('Semicolons','Indentation','The end keyword','Parentheses'), 1, '{}'::integer[], '{}'::text[], 'Python uses consistent indentation (conventionally 4 spaces) to delimit blocks.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l3';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -395,15 +395,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Loops', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'How many numbers does range(1, 10) produce?', 'single', jsonb_build_array('10','9','11','8'), 1, '{}'::text[], '{}'::text[], 'range excludes the stop value, so it yields 1 through 9 - nine numbers.', 1
+SELECT l.id, z.id, 'How many numbers does range(1, 10) produce?', 'single', jsonb_build_array('10','9','11','8'), 1, '{}'::integer[], '{}'::text[], 'range excludes the stop value, so it yields 1 through 9 - nine numbers.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What does continue do inside a loop?', 'single', jsonb_build_array('Exits the loop','Skips the rest of the current iteration and starts the next one','Restarts the loop from the beginning','Pauses execution'), 1, '{}'::text[], '{}'::text[], 'continue jumps to the next iteration; break exits the loop.', 2
+SELECT l.id, z.id, 'What does continue do inside a loop?', 'single', jsonb_build_array('Exits the loop','Skips the rest of the current iteration and starts the next one','Restarts the loop from the beginning','Pauses execution'), 1, '{}'::integer[], '{}'::text[], 'continue jumps to the next iteration; break exits the loop.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which loop is the right choice when the number of repetitions is unknown up front?', 'single', jsonb_build_array('for','while','range','if'), 1, '{}'::text[], '{}'::text[], 'while repeats until a condition becomes false, which suits an unknown number of iterations.', 3
+SELECT l.id, z.id, 'Which loop is the right choice when the number of repetitions is unknown up front?', 'single', jsonb_build_array('for','while','range','if'), 1, '{}'::integer[], '{}'::text[], 'while repeats until a condition becomes false, which suits an unknown number of iterations.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l4';
 
 INSERT INTO public.modules (course_id, title, description, order_index)
@@ -494,15 +494,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Collections', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l5';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What does nums[1:4] return for nums = [0,1,2,3,4,5]?', 'single', jsonb_build_array('[1,2,3,4]','[1,2,3]','[0,1,2,3]','[2,3,4]'), 1, '{}'::text[], '{}'::text[], 'Slices include the start index and exclude the stop index, so indexes 1, 2 and 3.', 1
+SELECT l.id, z.id, 'What does nums[1:4] return for nums = [0,1,2,3,4,5]?', 'single', jsonb_build_array('[1,2,3,4]','[1,2,3]','[0,1,2,3]','[2,3,4]'), 1, '{}'::integer[], '{}'::text[], 'Slices include the start index and exclude the stop index, so indexes 1, 2 and 3.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l5';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'You need a collection of unique values with fast membership tests. Which type?', 'single', jsonb_build_array('list','tuple','set','str'), 2, '{}'::text[], '{}'::text[], 'Sets store unique items and support fast average-time membership checks.', 2
+SELECT l.id, z.id, 'You need a collection of unique values with fast membership tests. Which type?', 'single', jsonb_build_array('list','tuple','set','str'), 2, '{}'::integer[], '{}'::text[], 'Sets store unique items and support fast average-time membership checks.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l5';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'After b = a where a is a list, b.append(4). What is a?', 'single', jsonb_build_array('Unchanged - b is a copy','Also changed - both names refer to the same list','An error','Empty'), 1, '{}'::text[], '{}'::text[], 'Assignment binds another name to the same object. Use a.copy() for an independent list.', 3
+SELECT l.id, z.id, 'After b = a where a is a list, b.append(4). What is a?', 'single', jsonb_build_array('Unchanged - b is a copy','Also changed - both names refer to the same list','An error','Empty'), 1, '{}'::integer[], '{}'::text[], 'Assignment binds another name to the same object. Use a.copy() for an independent list.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l5';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -583,15 +583,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Dictionaries', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l6';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What happens with d[''missing''] when the key does not exist?', 'single', jsonb_build_array('Returns None','Raises KeyError','Creates the key with value None','Returns an empty string'), 1, '{}'::text[], '{}'::text[], 'Square-bracket access raises KeyError; d.get(''missing'') returns None instead.', 1
+SELECT l.id, z.id, 'What happens with d[''missing''] when the key does not exist?', 'single', jsonb_build_array('Returns None','Raises KeyError','Creates the key with value None','Returns an empty string'), 1, '{}'::integer[], '{}'::text[], 'Square-bracket access raises KeyError; d.get(''missing'') returns None instead.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l6';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which expression iterates keys and values together?', 'single', jsonb_build_array('for k in d:','for v in d.values():','for k, v in d.items():','for k, v in d:'), 2, '{}'::text[], '{}'::text[], '.items() yields (key, value) tuples that can be unpacked in the loop header.', 2
+SELECT l.id, z.id, 'Which expression iterates keys and values together?', 'single', jsonb_build_array('for k in d:','for v in d.values():','for k, v in d.items():','for k, v in d:'), 2, '{}'::integer[], '{}'::text[], '.items() yields (key, value) tuples that can be unpacked in the loop header.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l6';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'counts[word] = counts.get(word, 0) + 1 implements what?', 'single', jsonb_build_array('Sorting words','Counting occurrences safely, including the first one','Removing duplicates','Reversing the text'), 1, '{}'::text[], '{}'::text[], 'get(word, 0) supplies 0 the first time a word is seen, so the increment always works.', 3
+SELECT l.id, z.id, 'counts[word] = counts.get(word, 0) + 1 implements what?', 'single', jsonb_build_array('Sorting words','Counting occurrences safely, including the first one','Removing duplicates','Reversing the text'), 1, '{}'::integer[], '{}'::text[], 'get(word, 0) supplies 0 the first time a word is seen, so the increment always works.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l6';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -685,15 +685,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Functions', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l7';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What does a function return when it has no return statement?', 'single', jsonb_build_array('0','An empty string','None','It raises an error'), 2, '{}'::text[], '{}'::text[], 'Python functions implicitly return None when execution falls off the end.', 1
+SELECT l.id, z.id, 'What does a function return when it has no return statement?', 'single', jsonb_build_array('0','An empty string','None','It raises an error'), 2, '{}'::integer[], '{}'::text[], 'Python functions implicitly return None when execution falls off the end.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l7';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Why is def f(items=[]) risky?', 'single', jsonb_build_array('Lists cannot be parameters','The same list object is reused across every call, accumulating data','It is a syntax error','It makes the function slower'), 1, '{}'::text[], '{}'::text[], 'Default values are evaluated once at definition time, so a mutable default is shared between calls.', 2
+SELECT l.id, z.id, 'Why is def f(items=[]) risky?', 'single', jsonb_build_array('Lists cannot be parameters','The same list object is reused across every call, accumulating data','It is a syntax error','It makes the function slower'), 1, '{}'::integer[], '{}'::text[], 'Default values are evaluated once at definition time, so a mutable default is shared between calls.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l7';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What is the purpose of if __name__ == ''__main__'':?', 'single', jsonb_build_array('It defines a required entry point','It runs the block only when the file is executed directly, not when imported','It marks the file as a module','It speeds up imports'), 1, '{}'::text[], '{}'::text[], 'When imported, __name__ is the module name, so the guarded demo code does not run.', 3
+SELECT l.id, z.id, 'What is the purpose of if __name__ == ''__main__'':?', 'single', jsonb_build_array('It defines a required entry point','It runs the block only when the file is executed directly, not when imported','It marks the file as a module','It speeds up imports'), 1, '{}'::integer[], '{}'::text[], 'When imported, __name__ is the module name, so the guarded demo code does not run.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l7';
 
 INSERT INTO public.modules (course_id, title, description, order_index)
@@ -842,19 +842,19 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Final assessment - Python fundamentals', 75, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'py-l8';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Why use with open(...) as f: instead of f = open(...)?', 'single', jsonb_build_array('It is faster','It closes the file automatically, even if an error occurs','It allows writing to read-only files','It is required for CSV files'), 1, '{}'::text[], '{}'::text[], 'The context manager guarantees the file handle is released on both normal and error exits.', 1
+SELECT l.id, z.id, 'Why use with open(...) as f: instead of f = open(...)?', 'single', jsonb_build_array('It is faster','It closes the file automatically, even if an error occurs','It allows writing to read-only files','It is required for CSV files'), 1, '{}'::integer[], '{}'::text[], 'The context manager guarantees the file handle is released on both normal and error exits.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l8';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Opening an existing file with mode ''w'' does what?', 'single', jsonb_build_array('Appends to the end','Raises an error','Truncates the file to empty before writing','Opens it read-only'), 2, '{}'::text[], '{}'::text[], '''w'' truncates. Use ''a'' to append and ''x'' to fail if the file already exists.', 2
+SELECT l.id, z.id, 'Opening an existing file with mode ''w'' does what?', 'single', jsonb_build_array('Appends to the end','Raises an error','Truncates the file to empty before writing','Opens it read-only'), 2, '{}'::integer[], '{}'::text[], '''w'' truncates. Use ''a'' to append and ''x'' to fail if the file already exists.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l8';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which is the better error-handling practice?', 'single', jsonb_build_array('A bare except: around the whole program','Catching specific exceptions like ValueError and FileNotFoundError','Never using try/except','Printing errors only'), 1, '{}'::text[], '{}'::text[], 'Specific handlers deal with expected failures while letting genuine bugs surface.', 3
+SELECT l.id, z.id, 'Which is the better error-handling practice?', 'single', jsonb_build_array('A bare except: around the whole program','Catching specific exceptions like ValueError and FileNotFoundError','Never using try/except','Printing errors only'), 1, '{}'::integer[], '{}'::text[], 'Specific handlers deal with expected failures while letting genuine bugs surface.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l8';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'json.dump(data, f) does what?', 'single', jsonb_build_array('Reads JSON from a file into a dict','Writes a Python object to a file as JSON text','Validates a JSON schema','Converts JSON to CSV'), 1, '{}'::text[], '{}'::text[], 'dump writes to a file object; load reads. The s variants work with strings.', 4
+SELECT l.id, z.id, 'json.dump(data, f) does what?', 'single', jsonb_build_array('Reads JSON from a file into a dict','Writes a Python object to a file as JSON text','Validates a JSON schema','Converts JSON to CSV'), 1, '{}'::integer[], '{}'::text[], 'dump writes to a file object; load reads. The s variants work with strings.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'py-l8';
 
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
@@ -950,15 +950,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Expressions', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'alg-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Evaluate 8 + 3 * (6 - 2)^2 / 4.', 'single', jsonb_build_array('20','44','56','11'), 0, '{}'::text[], '{}'::text[], 'Parentheses give 4, squared is 16, 3*16 = 48, divided by 4 = 12, plus 8 = 20.', 1
+SELECT l.id, z.id, 'Evaluate 8 + 3 * (6 - 2)^2 / 4.', 'single', jsonb_build_array('20','44','56','11'), 0, '{}'::integer[], '{}'::text[], 'Parentheses give 4, squared is 16, 3*16 = 48, divided by 4 = 12, plus 8 = 20.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Simplify -3(2x - 5) + 4x.', 'single', jsonb_build_array('-2x - 15','-2x + 15','-10x + 15','2x + 15'), 1, '{}'::text[], '{}'::text[], '-3*2x = -6x and -3*(-5) = +15; -6x + 4x = -2x.', 2
+SELECT l.id, z.id, 'Simplify -3(2x - 5) + 4x.', 'single', jsonb_build_array('-2x - 15','-2x + 15','-10x + 15','2x + 15'), 1, '{}'::integer[], '{}'::text[], '-3*2x = -6x and -3*(-5) = +15; -6x + 4x = -2x.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which equals x^5?', 'single', jsonb_build_array('x^2 * x^3','x^2 + x^3','(x^2)^3','x^7 / x^3'), 0, '{}'::text[], '{}'::text[], 'Multiplying powers of the same base adds exponents: 2 + 3 = 5.', 3
+SELECT l.id, z.id, 'Which equals x^5?', 'single', jsonb_build_array('x^2 * x^3','x^2 + x^3','(x^2)^3','x^7 / x^3'), 0, '{}'::integer[], '{}'::text[], 'Multiplying powers of the same base adds exponents: 2 + 3 = 5.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l1';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -1052,15 +1052,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Linear equations', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'alg-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Solve 5x - 4 = 2x + 11.', 'single', jsonb_build_array('x = 3','x = 5','x = 7','x = -5'), 1, '{}'::text[], '{}'::text[], 'Subtract 2x giving 3x - 4 = 11; add 4 giving 3x = 15; divide, x = 5.', 1
+SELECT l.id, z.id, 'Solve 5x - 4 = 2x + 11.', 'single', jsonb_build_array('x = 3','x = 5','x = 7','x = -5'), 1, '{}'::integer[], '{}'::text[], 'Subtract 2x giving 3x - 4 = 11; add 4 giving 3x = 15; divide, x = 5.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Solving -2x > 8 gives what?', 'single', jsonb_build_array('x > -4','x < -4','x > 4','x < 4'), 1, '{}'::text[], '{}'::text[], 'Dividing both sides by -2 reverses the inequality, giving x < -4.', 2
+SELECT l.id, z.id, 'Solving -2x > 8 gives what?', 'single', jsonb_build_array('x > -4','x < -4','x > 4','x < 4'), 1, '{}'::integer[], '{}'::text[], 'Dividing both sides by -2 reverses the inequality, giving x < -4.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'x + 1 = x + 4 has how many solutions?', 'single', jsonb_build_array('One','Infinitely many','None','Two'), 2, '{}'::text[], '{}'::text[], 'The variable cancels leaving 1 = 4, a contradiction, so there is no solution.', 3
+SELECT l.id, z.id, 'x + 1 = x + 4 has how many solutions?', 'single', jsonb_build_array('One','Infinitely many','None','Two'), 2, '{}'::integer[], '{}'::text[], 'The variable cancels leaving 1 = 4, a contradiction, so there is no solution.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l2';
 
 INSERT INTO public.modules (course_id, title, description, order_index)
@@ -1143,15 +1143,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Functions', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'alg-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'For f(x) = 3x^2 - x, what is f(-2)?', 'single', jsonb_build_array('10','14','-14','11'), 1, '{}'::text[], '{}'::text[], '3(-2)^2 = 12 and -(-2) = +2, so 12 + 2 = 14.', 1
+SELECT l.id, z.id, 'For f(x) = 3x^2 - x, what is f(-2)?', 'single', jsonb_build_array('10','14','-14','11'), 1, '{}'::integer[], '{}'::text[], '3(-2)^2 = 12 and -(-2) = +2, so 12 + 2 = 14.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'The slope through (-3, 4) and (2, -6) is:', 'single', jsonb_build_array('2','-2','-0.5','10'), 1, '{}'::text[], '{}'::text[], '(-6 - 4) / (2 - (-3)) = -10/5 = -2.', 2
+SELECT l.id, z.id, 'The slope through (-3, 4) and (2, -6) is:', 'single', jsonb_build_array('2','-2','-0.5','10'), 1, '{}'::integer[], '{}'::text[], '(-6 - 4) / (2 - (-3)) = -10/5 = -2.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which line is perpendicular to y = 2x - 1?', 'single', jsonb_build_array('y = 2x + 5','y = -2x + 5','y = -0.5x + 5','y = 0.5x + 5'), 2, '{}'::text[], '{}'::text[], 'Perpendicular slopes are negative reciprocals; the negative reciprocal of 2 is -0.5.', 3
+SELECT l.id, z.id, 'Which line is perpendicular to y = 2x - 1?', 'single', jsonb_build_array('y = 2x + 5','y = -2x + 5','y = -0.5x + 5','y = 0.5x + 5'), 2, '{}'::integer[], '{}'::text[], 'Perpendicular slopes are negative reciprocals; the negative reciprocal of 2 is -0.5.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l3';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -1243,19 +1243,19 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Final assessment - Algebra', 75, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'alg-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Solve x^2 - 5x + 6 = 0.', 'single', jsonb_build_array('x = 2 or 3','x = -2 or -3','x = 1 or 6','x = 5 or 6'), 0, '{}'::text[], '{}'::text[], 'It factors as (x - 2)(x - 3) = 0, so the roots are 2 and 3.', 1
+SELECT l.id, z.id, 'Solve x^2 - 5x + 6 = 0.', 'single', jsonb_build_array('x = 2 or 3','x = -2 or -3','x = 1 or 6','x = 5 or 6'), 0, '{}'::integer[], '{}'::text[], 'It factors as (x - 2)(x - 3) = 0, so the roots are 2 and 3.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'The discriminant of x^2 + x + 5 is -19. What does that mean?', 'single', jsonb_build_array('Two real roots','One repeated real root','No real roots','The equation is not quadratic'), 2, '{}'::text[], '{}'::text[], 'A negative discriminant means the parabola never crosses the x-axis, so there are no real solutions.', 2
+SELECT l.id, z.id, 'The discriminant of x^2 + x + 5 is -19. What does that mean?', 'single', jsonb_build_array('Two real roots','One repeated real root','No real roots','The equation is not quadratic'), 2, '{}'::integer[], '{}'::text[], 'A negative discriminant means the parabola never crosses the x-axis, so there are no real solutions.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'For h(t) = -5t^2 + 20t, when does the maximum occur?', 'single', jsonb_build_array('t = 4','t = 2','t = 20','t = 0'), 1, '{}'::text[], '{}'::text[], 'The vertex is at t = -b/(2a) = -20/(-10) = 2 seconds.', 3
+SELECT l.id, z.id, 'For h(t) = -5t^2 + 20t, when does the maximum occur?', 'single', jsonb_build_array('t = 4','t = 2','t = 20','t = 0'), 1, '{}'::integer[], '{}'::text[], 'The vertex is at t = -b/(2a) = -20/(-10) = 2 seconds.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l4';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Completing the square on x^2 + 6x requires adding:', 'single', jsonb_build_array('3','6','9','36'), 2, '{}'::text[], '{}'::text[], 'Add (b/2)^2 = (6/2)^2 = 9 to form the perfect square (x + 3)^2.', 4
+SELECT l.id, z.id, 'Completing the square on x^2 + 6x requires adding:', 'single', jsonb_build_array('3','6','9','36'), 2, '{}'::integer[], '{}'::text[], 'Add (b/2)^2 = (6/2)^2 = 9 to form the perfect square (x + 3)^2.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'alg-l4';
 
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
@@ -1317,15 +1317,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Business fundamentals', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'bus-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What is the main advantage of a limited company over a sole proprietorship?', 'single', jsonb_build_array('It pays no tax','The owner''s personal assets are separated from business debts','It needs no accounting','It is always cheaper to run'), 1, '{}'::text[], '{}'::text[], 'Limited liability shields the owners'' personal assets from the company''s obligations.', 1
+SELECT l.id, z.id, 'What is the main advantage of a limited company over a sole proprietorship?', 'single', jsonb_build_array('It pays no tax','The owner''s personal assets are separated from business debts','It needs no accounting','It is always cheaper to run'), 1, '{}'::integer[], '{}'::text[], 'Limited liability shields the owners'' personal assets from the company''s obligations.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which best describes a business model?', 'single', jsonb_build_array('The company''s logo and branding','How a business creates, delivers and captures value','The legal registration documents','The number of employees'), 1, '{}'::text[], '{}'::text[], 'A business model covers value proposition, customers, channels, revenue and cost structure.', 2
+SELECT l.id, z.id, 'Which best describes a business model?', 'single', jsonb_build_array('The company''s logo and branding','How a business creates, delivers and captures value','The legal registration documents','The number of employees'), 1, '{}'::integer[], '{}'::text[], 'A business model covers value proposition, customers, channels, revenue and cost structure.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'A venture serves customers but its costs permanently exceed its revenue. It is:', 'single', jsonb_build_array('A profitable business','Not yet a viable business','A corporation','A cooperative'), 1, '{}'::text[], '{}'::text[], 'Capturing less value than it consumes means the model is not yet viable, whatever its legal form.', 3
+SELECT l.id, z.id, 'A venture serves customers but its costs permanently exceed its revenue. It is:', 'single', jsonb_build_array('A profitable business','Not yet a viable business','A corporation','A cooperative'), 1, '{}'::integer[], '{}'::text[], 'Capturing less value than it consumes means the model is not yet viable, whatever its legal form.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l1';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -1381,15 +1381,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Markets', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'bus-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Demand for a product barely changes when its price rises. Demand is:', 'single', jsonb_build_array('Elastic','Inelastic','Negative','Segmented'), 1, '{}'::text[], '{}'::text[], 'Inelastic demand is insensitive to price, typical of necessities.', 1
+SELECT l.id, z.id, 'Demand for a product barely changes when its price rises. Demand is:', 'single', jsonb_build_array('Elastic','Inelastic','Negative','Segmented'), 1, '{}'::integer[], '{}'::text[], 'Inelastic demand is insensitive to price, typical of necessities.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which is NOT one of Porter''s five forces?', 'single', jsonb_build_array('Threat of substitutes','Bargaining power of buyers','Employee satisfaction','Threat of new entrants'), 2, '{}'::text[], '{}'::text[], 'Employee satisfaction matters greatly but is not one of the five competitive forces.', 2
+SELECT l.id, z.id, 'Which is NOT one of Porter''s five forces?', 'single', jsonb_build_array('Threat of substitutes','Bargaining power of buyers','Employee satisfaction','Threat of new entrants'), 2, '{}'::integer[], '{}'::text[], 'Employee satisfaction matters greatly but is not one of the five competitive forces.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'The main purpose of segmentation is to:', 'single', jsonb_build_array('Serve every customer identically','Identify groups you can serve distinctly better','Reduce production costs','Set the legal structure'), 1, '{}'::text[], '{}'::text[], 'Segmentation lets a business focus its offer where it can genuinely win.', 3
+SELECT l.id, z.id, 'The main purpose of segmentation is to:', 'single', jsonb_build_array('Serve every customer identically','Identify groups you can serve distinctly better','Reduce production costs','Set the legal structure'), 1, '{}'::integer[], '{}'::text[], 'Segmentation lets a business focus its offer where it can genuinely win.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l2';
 
 INSERT INTO public.modules (course_id, title, description, order_index)
@@ -1459,19 +1459,19 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Final assessment - Business', 75, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'bus-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Fixed costs are $9,000, price $200, variable cost $50. Break-even units?', 'single', jsonb_build_array('45','60','180','90'), 1, '{}'::text[], '{}'::text[], 'Contribution is 200 - 50 = 150; 9,000 / 150 = 60 units.', 1
+SELECT l.id, z.id, 'Fixed costs are $9,000, price $200, variable cost $50. Break-even units?', 'single', jsonb_build_array('45','60','180','90'), 1, '{}'::integer[], '{}'::text[], 'Contribution is 200 - 50 = 150; 9,000 / 150 = 60 units.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which statement shows performance over a period rather than position at a point in time?', 'single', jsonb_build_array('Balance sheet','Income statement','Share register','Asset register'), 1, '{}'::text[], '{}'::text[], 'The income statement covers a period; the balance sheet is a snapshot.', 2
+SELECT l.id, z.id, 'Which statement shows performance over a period rather than position at a point in time?', 'single', jsonb_build_array('Balance sheet','Income statement','Share register','Asset register'), 1, '{}'::integer[], '{}'::text[], 'The income statement covers a period; the balance sheet is a snapshot.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Why can a profitable business still fail?', 'single', jsonb_build_array('Profit is taxed','It can run out of cash when receipts arrive later than payments','Profit is not real','Balance sheets are optional'), 1, '{}'::text[], '{}'::text[], 'Timing differences between cash in and cash out cause insolvency even with accounting profit.', 3
+SELECT l.id, z.id, 'Why can a profitable business still fail?', 'single', jsonb_build_array('Profit is taxed','It can run out of cash when receipts arrive later than payments','Profit is not real','Balance sheets are optional'), 1, '{}'::integer[], '{}'::text[], 'Timing differences between cash in and cash out cause insolvency even with accounting profit.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Gross profit 72,000 on revenue 120,000 is a gross margin of:', 'single', jsonb_build_array('13.3%','40%','60%','72%'), 2, '{}'::text[], '{}'::text[], '72,000 / 120,000 = 0.60, i.e. a 60% gross margin.', 4
+SELECT l.id, z.id, 'Gross profit 72,000 on revenue 120,000 is a gross margin of:', 'single', jsonb_build_array('13.3%','40%','60%','72%'), 2, '{}'::integer[], '{}'::text[], '72,000 / 120,000 = 0.60, i.e. a 60% gross margin.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bus-l3';
 
 INSERT INTO public.courses (department_id, title, slug, description, subject, category, level, skills, icon, published, status,
@@ -1524,15 +1524,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Scientific method', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'bio-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'In an experiment on fertiliser and leaf colour, the independent variable is:', 'single', jsonb_build_array('Leaf colour','The fertiliser applied','Amount of water','The species of plant'), 1, '{}'::text[], '{}'::text[], 'The independent variable is what the experimenter deliberately changes.', 1
+SELECT l.id, z.id, 'In an experiment on fertiliser and leaf colour, the independent variable is:', 'single', jsonb_build_array('Leaf colour','The fertiliser applied','Amount of water','The species of plant'), 1, '{}'::integer[], '{}'::text[], 'The independent variable is what the experimenter deliberately changes.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'What is the purpose of a control group?', 'single', jsonb_build_array('To increase the sample size','To provide a baseline for comparison without the treatment','To speed up the experiment','To prove the hypothesis'), 1, '{}'::text[], '{}'::text[], 'Without an untreated baseline you cannot attribute changes to the treatment.', 2
+SELECT l.id, z.id, 'What is the purpose of a control group?', 'single', jsonb_build_array('To increase the sample size','To provide a baseline for comparison without the treatment','To speed up the experiment','To prove the hypothesis'), 1, '{}'::integer[], '{}'::text[], 'Without an untreated baseline you cannot attribute changes to the treatment.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l1';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'In science, a ''theory'' means:', 'single', jsonb_build_array('An untested guess','A well-substantiated explanation supported by extensive evidence','A mathematical proof','An opinion'), 1, '{}'::text[], '{}'::text[], 'Scientific theories are explanatory frameworks backed by large bodies of evidence.', 3
+SELECT l.id, z.id, 'In science, a ''theory'' means:', 'single', jsonb_build_array('An untested guess','A well-substantiated explanation supported by extensive evidence','A mathematical proof','An opinion'), 1, '{}'::integer[], '{}'::text[], 'Scientific theories are explanatory frameworks backed by large bodies of evidence.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l1';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -1589,15 +1589,15 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Knowledge check - Cells', 70, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'bio-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Which structure generates most of a eukaryotic cell''s ATP?', 'single', jsonb_build_array('Golgi apparatus','Mitochondrion','Ribosome','Lysosome'), 1, '{}'::text[], '{}'::text[], 'Mitochondria carry out cellular respiration, producing ATP.', 1
+SELECT l.id, z.id, 'Which structure generates most of a eukaryotic cell''s ATP?', 'single', jsonb_build_array('Golgi apparatus','Mitochondrion','Ribosome','Lysosome'), 1, '{}'::integer[], '{}'::text[], 'Mitochondria carry out cellular respiration, producing ATP.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'A prokaryotic cell is distinguished by:', 'single', jsonb_build_array('Having no DNA','Having no nucleus or membrane-bound organelles','Being larger than eukaryotic cells','Lacking a cell membrane'), 1, '{}'::text[], '{}'::text[], 'Prokaryotes keep their DNA in a nucleoid region with no surrounding membrane.', 2
+SELECT l.id, z.id, 'A prokaryotic cell is distinguished by:', 'single', jsonb_build_array('Having no DNA','Having no nucleus or membrane-bound organelles','Being larger than eukaryotic cells','Lacking a cell membrane'), 1, '{}'::integer[], '{}'::text[], 'Prokaryotes keep their DNA in a nucleoid region with no surrounding membrane.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l2';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'A red blood cell placed in pure water will:', 'single', jsonb_build_array('Shrink','Swell and may burst','Stay the same','Divide'), 1, '{}'::text[], '{}'::text[], 'Water moves by osmosis into the more concentrated cell interior, swelling it; animal cells lack a wall to resist this.', 3
+SELECT l.id, z.id, 'A red blood cell placed in pure water will:', 'single', jsonb_build_array('Shrink','Swell and may burst','Stay the same','Divide'), 1, '{}'::integer[], '{}'::text[], 'Water moves by osmosis into the more concentrated cell interior, swelling it; animal cells lack a wall to resist this.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l2';
 
 INSERT INTO public.lessons (course_id, module_id, title, slug, description, objective, content, estimated_minutes, order_index, is_published, resources)
@@ -1645,18 +1645,18 @@ INSERT INTO public.quizzes (lesson_id, title, passing_score, questions)
 SELECT l.id, 'Final assessment - Biology', 75, '[]'::jsonb FROM public.lessons l WHERE l.slug = 'bio-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'In DNA, adenine pairs with:', 'single', jsonb_build_array('Guanine','Cytosine','Thymine','Uracil'), 2, '{}'::text[], '{}'::text[], 'A pairs with T in DNA; in RNA, adenine pairs with uracil.', 1
+SELECT l.id, z.id, 'In DNA, adenine pairs with:', 'single', jsonb_build_array('Guanine','Cytosine','Thymine','Uracil'), 2, '{}'::integer[], '{}'::text[], 'A pairs with T in DNA; in RNA, adenine pairs with uracil.', 1
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'The central dogma describes information flowing:', 'single', jsonb_build_array('Protein -> RNA -> DNA','DNA -> RNA -> protein','RNA -> DNA -> protein','DNA -> protein -> RNA'), 1, '{}'::text[], '{}'::text[], 'DNA is transcribed into mRNA, which is translated into protein.', 2
+SELECT l.id, z.id, 'The central dogma describes information flowing:', 'single', jsonb_build_array('Protein -> RNA -> DNA','DNA -> RNA -> protein','RNA -> DNA -> protein','DNA -> protein -> RNA'), 1, '{}'::integer[], '{}'::text[], 'DNA is transcribed into mRNA, which is translated into protein.', 2
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Crossing Aa x Aa gives which phenotype ratio?', 'single', jsonb_build_array('1:1','3:1','1:2:1','9:3:3:1'), 1, '{}'::text[], '{}'::text[], 'Three offspring show the dominant phenotype for every one showing the recessive phenotype.', 3
+SELECT l.id, z.id, 'Crossing Aa x Aa gives which phenotype ratio?', 'single', jsonb_build_array('1:1','3:1','1:2:1','9:3:3:1'), 1, '{}'::integer[], '{}'::text[], 'Three offspring show the dominant phenotype for every one showing the recessive phenotype.', 3
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l3';
 
 INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, question_type, options, correct_answer, correct_answers, accepted_answers, explanation, order_index)
-SELECT l.id, z.id, 'Why is a frameshift mutation usually severe?', 'single', jsonb_build_array('It changes one amino acid','It shifts the reading frame so every subsequent codon is misread','It always creates a silent mutation','It only affects non-coding DNA'), 1, '{}'::text[], '{}'::text[], 'Insertions or deletions that are not multiples of three garble every codon downstream.', 4
+SELECT l.id, z.id, 'Why is a frameshift mutation usually severe?', 'single', jsonb_build_array('It changes one amino acid','It shifts the reading frame so every subsequent codon is misread','It always creates a silent mutation','It only affects non-coding DNA'), 1, '{}'::integer[], '{}'::text[], 'Insertions or deletions that are not multiples of three garble every codon downstream.', 4
 FROM public.lessons l JOIN public.quizzes z ON z.lesson_id = l.id WHERE l.slug = 'bio-l3';
 COMMIT;
