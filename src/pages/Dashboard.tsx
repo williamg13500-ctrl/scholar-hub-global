@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award } from "lucide-react";
+import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award, PlayCircle, CheckCircle2, Clock } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { useProfile } from "@/hooks/useProfile";
 import { useCourses, useDepartments, useEnrollments } from "@/hooks/useCatalog";
+import { useLearningOverview } from "@/hooks/useAcademy";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+
 
 const SkeletonCard = () => (
   <div className="gradient-card animate-pulse rounded-xl border border-border/50 p-6 h-36" />
