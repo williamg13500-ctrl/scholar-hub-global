@@ -17,7 +17,9 @@ const SkeletonCard = () => (
 const Dashboard = () => {
   const { user } = useAuth();
   const { data: profile } = useProfile();
+  const overview = useLearningOverview();
   const { data: enrollments = [], isLoading: enrollLoading } = useEnrollments();
+
   const { data: courses = [] } = useCourses(false);
   const { data: departments = [] } = useDepartments();
   const [certificates, setCertificates] = useState<{ id: string; course_id: string; issued_at: string; certificate_number: string }[]>([]);
