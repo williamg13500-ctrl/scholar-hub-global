@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
-import { lovable } from "@/integrations/lovable/index";
+
 
 const accountTypes: {
   value: AccountType;
