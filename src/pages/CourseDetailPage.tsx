@@ -162,12 +162,29 @@ const CourseDetailPage = () => {
                   </Link>
                 )}
                 {data.progressPct >= 100 && (
-                  <p className="mt-4 flex items-center gap-2 font-heading text-sm text-primary">
-                    <Award size={16} /> Course completed
-                    {data.enrollment?.completed_at &&
-                      ` on ${new Date(data.enrollment.completed_at).toLocaleDateString()}`}
-                  </p>
+                  <div className="mt-4 space-y-3">
+                    <p className="flex items-center gap-2 font-heading text-sm text-primary">
+                      <Award size={16} /> Course completed
+                      {data.enrollment?.completed_at &&
+                        ` on ${new Date(data.enrollment.completed_at).toLocaleDateString()}`}
+                    </p>
+                    {certificateQuery.data ? (
+                      <Link
+                        to={`/certificates/${certificateQuery.data.id}`}
+                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground"
+                      >
+                        <Award size={16} /> View your certificate
+                      </Link>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        {issueCertificate.isPending
+                          ? "Issuing your certificate…"
+                          : "Your certificate will be issued shortly."}
+                      </p>
+                    )}
+                  </div>
                 )}
+
               </div>
             ) : (
               <div className="gradient-card mt-6 rounded-xl border border-border/50 p-6 text-center">
