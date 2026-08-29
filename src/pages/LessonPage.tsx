@@ -66,13 +66,24 @@ const LessonPage = () => {
     }
     try {
       await markComplete.mutateAsync({ lessonId, courseId: courseData.course.id });
-      await Promise.all([courseQuery.refetch(), lessonQuery.refetch()]);
-      toast.success(next ? "Lesson complete — next lesson unlocked" : "Final lesson complete!");
+      const [refreshed] = await Promise.all([courseQuery.refetch(), lessonQuery.refetch()]);
+      const finished = (refreshed.data?.progressPct ?? 0) >= 100;
+      if (finished) {
+        try {
+          const cert = await issueCertificate.mutateAsync(courseData.course.id);
+          if (cert) toast.success("Course complete — certificate issued!");
+        } catch {
+          toast.message("Course complete. Your certificate will appear shortly.");
+        }
+      } else {
+        toast.success(next ? "Lesson complete — next lesson unlocked" : "Lesson complete!");
+      }
       if (!next) navigate(`/courses/${courseId}`);
     } catch (e: any) {
       toast.error(e.message || "Could not save your progress");
     }
   };
+
 
   const isLoading = courseQuery.isLoading || lessonQuery.isLoading;
   const failed = courseQuery.isError || lessonQuery.isError;
