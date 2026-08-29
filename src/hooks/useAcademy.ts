@@ -357,6 +357,81 @@ export const useSubmitQuizAttempt = () => {
   });
 };
 
+/** The signed-in student's certificate for a course, if issued. */
+export const useCourseCertificate = (courseId?: string) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["academy", "certificate", courseId, user?.id],
+    enabled: !!courseId && !!user,
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("certificates")
+        .select("*")
+        .eq("user_id", user!.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+};
+
+const makeCertificateNumber = () =>
+  `AIS-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+/**
+ * Issues the course certificate once the enrollment really is at 100%.
+ * Safe to call repeatedly — returns the existing certificate if there is one.
+ */
+export const useIssueCertificate = () => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (courseId: string) => {
+      if (!user) return null;
+      const { data: existing } = await db
+        .from("certificates")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+      if (existing) return existing;
+
+      const { data: enrollment } = await db
+        .from("enrollments")
+        .select("progress")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+      if (!enrollment || (enrollment.progress ?? 0) < 100) return null;
+
+      const { data, error } = await db
+        .from("certificates")
+        .insert({
+          user_id: user.id,
+          course_id: courseId,
+          certificate_number: makeCertificateNumber(),
+        })
+        .select()
+        .maybeSingle();
+      if (error) {
+        // A concurrent insert (or a race with the progress trigger) — re-read.
+        const { data: retry } = await db
+          .from("certificates")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("course_id", courseId)
+          .maybeSingle();
+        if (retry) return retry;
+        throw error;
+      }
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
+  });
+};
+
+
 /** Everything the dashboard needs, computed from real records. */
 export const useLearningOverview = () => {
   const { user } = useAuth();
