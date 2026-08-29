@@ -35,6 +35,8 @@ const LessonPage = () => {
   const courseQuery = useCourseDetail(courseId);
   const lessonQuery = useLessonDetail(lessonId);
   const markComplete = useMarkLessonComplete();
+  const issueCertificate = useIssueCertificate();
+
   const touch = useTouchLesson();
 
   const lessonData = lessonQuery.data;

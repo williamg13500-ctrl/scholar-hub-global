@@ -19,7 +19,12 @@ import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseAssignments } from "@/hooks/useAssignments";
-import { useCourseDetail, useEnrollInCourse } from "@/hooks/useAcademy";
+import {
+  useCourseDetail,
+  useEnrollInCourse,
+  useCourseCertificate,
+  useIssueCertificate,
+} from "@/hooks/useAcademy";
 
 const CourseDetailPage = () => {
   const { courseId } = useParams<{ courseId: string }>();
