@@ -22,6 +22,8 @@ import {
   useCourseDetail,
   useLessonDetail,
   useMarkLessonComplete,
+  useIssueCertificate,
+
   useTouchLesson,
 } from "@/hooks/useAcademy";
 
