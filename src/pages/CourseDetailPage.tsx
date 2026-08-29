@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -19,7 +20,12 @@ import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseAssignments } from "@/hooks/useAssignments";
-import { useCourseDetail, useEnrollInCourse } from "@/hooks/useAcademy";
+import {
+  useCourseDetail,
+  useEnrollInCourse,
+  useCourseCertificate,
+  useIssueCertificate,
+} from "@/hooks/useAcademy";
 
 const CourseDetailPage = () => {
   const { courseId } = useParams<{ courseId: string }>();
@@ -27,9 +33,28 @@ const CourseDetailPage = () => {
   const query = useCourseDetail(courseId);
   const enroll = useEnrollInCourse();
   const { data: assignments = [] } = useCourseAssignments(query.data?.course.id);
+  const certificateQuery = useCourseCertificate(query.data?.course.id);
+  const issueCertificate = useIssueCertificate();
+
+  const finishedCourseId =
+    query.data && query.data.progressPct >= 100 ? query.data.course.id : null;
+  const hasCertificate = !!certificateQuery.data;
+  const certificateChecked = certificateQuery.isFetched;
+
+  useEffect(() => {
+    if (!finishedCourseId || !certificateChecked || hasCertificate) return;
+    if (issueCertificate.isPending) return;
+    issueCertificate.mutate(finishedCourseId, {
+      onSuccess: (cert) => {
+        if (cert) certificateQuery.refetch();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishedCourseId, certificateChecked, hasCertificate]);
 
   if (loading) return null;
   if (!user) return <Navigate to="/auth" replace />;
+
 
   const data = query.data;
   const isEnrolled = !!data?.enrollment;
@@ -137,12 +162,29 @@ const CourseDetailPage = () => {
                   </Link>
                 )}
                 {data.progressPct >= 100 && (
-                  <p className="mt-4 flex items-center gap-2 font-heading text-sm text-primary">
-                    <Award size={16} /> Course completed
-                    {data.enrollment?.completed_at &&
-                      ` on ${new Date(data.enrollment.completed_at).toLocaleDateString()}`}
-                  </p>
+                  <div className="mt-4 space-y-3">
+                    <p className="flex items-center gap-2 font-heading text-sm text-primary">
+                      <Award size={16} /> Course completed
+                      {data.enrollment?.completed_at &&
+                        ` on ${new Date(data.enrollment.completed_at).toLocaleDateString()}`}
+                    </p>
+                    {certificateQuery.data ? (
+                      <Link
+                        to={`/certificates/${certificateQuery.data.id}`}
+                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground"
+                      >
+                        <Award size={16} /> View your certificate
+                      </Link>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        {issueCertificate.isPending
+                          ? "Issuing your certificate…"
+                          : "Your certificate will be issued shortly."}
+                      </p>
+                    )}
+                  </div>
                 )}
+
               </div>
             ) : (
               <div className="gradient-card mt-6 rounded-xl border border-border/50 p-6 text-center">
