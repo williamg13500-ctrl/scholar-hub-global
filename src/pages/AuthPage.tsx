@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Seo from "@/components/Seo";
 
 const MAX_OTP_ATTEMPTS = 5;
 const LOCK_MS = 5 * 60 * 1000;
@@ -226,6 +227,12 @@ const AuthPage = () => {
     const attemptsLeft = Math.max(0, MAX_OTP_ATTEMPTS - otpAttempts);
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+        <Seo
+          title="Verify your email — AI Scholar"
+          description="Enter the six-digit verification code sent to your email to finish creating your AI Scholar account."
+          path="/auth"
+          noIndex
+        />
         <div className="w-full max-w-md">
           <div className="mb-8 text-center">
             <a href="/" className="mb-4 inline-flex items-center gap-3">
@@ -246,6 +253,8 @@ const AuthPage = () => {
               <ShieldCheck size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
+                id="otp-code"
+                aria-label="Six-digit verification code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
@@ -298,6 +307,11 @@ const AuthPage = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <Seo
+        title="Sign In or Create an Account — AI Scholar"
+        description="Sign in or create an AI Scholar account to take courses, submit assignments and request software projects."
+        path="/auth"
+      />
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <a href="/" className="inline-flex items-center gap-3 mb-4">
@@ -356,6 +370,8 @@ const AuthPage = () => {
               <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
+                id="signup-full-name"
+                aria-label="Full name"
                 placeholder="Full Name"
                 autoComplete="name"
                 value={fullName}
@@ -371,6 +387,8 @@ const AuthPage = () => {
                 <Building2 size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
+                  id="signup-organization"
+                  aria-label={accountType === "client" ? "Company name" : "Department or school"}
                   placeholder={accountType === "client" ? "Company Name" : "Department / School"}
                   autoComplete="organization"
                   value={company}
@@ -382,6 +400,8 @@ const AuthPage = () => {
                 <Briefcase size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
+                  id="signup-job-title"
+                  aria-label="Job title (optional)"
                   placeholder="Job Title (optional)"
                   autoComplete="organization-title"
                   value={jobTitle}
@@ -396,6 +416,8 @@ const AuthPage = () => {
             <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="email"
+              id="auth-email"
+              aria-label="Email address"
               placeholder="Email Address"
               autoComplete="email"
               value={email}
@@ -407,6 +429,8 @@ const AuthPage = () => {
             <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="password"
+              id="auth-password"
+              aria-label="Password"
               placeholder="Password"
               autoComplete={isLogin ? "current-password" : "new-password"}
               value={password}

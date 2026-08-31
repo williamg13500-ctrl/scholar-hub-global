@@ -9,10 +9,26 @@ import WhyEnrollSection from "@/components/WhyEnrollSection";
 import FinalCTASection from "@/components/FinalCTASection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import Seo from "@/components/Seo";
 
 const Index = () => {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
+      <Seo
+        title="AI Scholar — Software Studio & Technology School"
+        description="AI Scholar builds custom software, AI systems and internal business tools, and trains teams through a practical technology academy."
+        path="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "AI Scholar",
+          url: "https://aischolarhub.online",
+          email: "kscholar796@gmail.com",
+          telephone: "+13327773936",
+          description:
+            "AI Scholar builds custom software, AI systems and internal business tools, and trains teams through a practical technology academy.",
+        }}
+      />
       <Navbar />
       <main>
         <HeroSection />
