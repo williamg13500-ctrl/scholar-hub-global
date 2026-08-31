@@ -1,9 +1,56 @@
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
-import { useState } from "react";
+import { Mail, Phone, MapPin, Send, Loader2 } from "lucide-react";
+import { FormEvent, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const ContactSection = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", message: "" });
+
+  const update = (key: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const name = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
+    if (!name || !form.email.trim() || !form.message.trim()) {
+      setError("Please complete every field before sending.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const { error: insertError } = await supabase.from("contact_messages").insert({
+        intent: "general",
+        name,
+        email: form.email.trim(),
+        message: form.message.trim(),
+        user_id: sessionData.session?.user.id ?? null,
+      });
+      if (insertError) throw insertError;
+      setSubmitted(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `We could not send your message: ${err.message}`
+          : "We could not send your message. Please try again or email us directly.",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const fieldClass =
+    "w-full rounded-lg border border-border bg-secondary/50 px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none";
 
   return (
     <section id="contact" className="relative py-20 sm:py-24">
@@ -50,10 +97,7 @@ const ContactSection = () => {
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSubmitted(true);
-            }}
+            onSubmit={handleSubmit}
             className="gradient-card rounded-2xl border border-border/50 p-8 space-y-5"
           >
             {submitted ? (
@@ -67,36 +111,82 @@ const ContactSection = () => {
             ) : (
               <>
                 <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="contact-first-name" className="mb-1 block font-heading text-xs text-muted-foreground">
+                      First name
+                    </label>
+                    <input
+                      id="contact-first-name"
+                      name="firstName"
+                      type="text"
+                      autoComplete="given-name"
+                      placeholder="First Name"
+                      required
+                      value={form.firstName}
+                      onChange={update("firstName")}
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="contact-last-name" className="mb-1 block font-heading text-xs text-muted-foreground">
+                      Last name
+                    </label>
+                    <input
+                      id="contact-last-name"
+                      name="lastName"
+                      type="text"
+                      autoComplete="family-name"
+                      placeholder="Last Name"
+                      required
+                      value={form.lastName}
+                      onChange={update("lastName")}
+                      className={fieldClass}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="mb-1 block font-heading text-xs text-muted-foreground">
+                    Email address
+                  </label>
                   <input
-                    type="text"
-                    placeholder="First Name"
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Email Address"
                     required
-                    className="rounded-lg border border-border bg-secondary/50 px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Last Name"
-                    required
-                    className="rounded-lg border border-border bg-secondary/50 px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    value={form.email}
+                    onChange={update("email")}
+                    className={fieldClass}
                   />
                 </div>
-                <input
-                  type="email"
-                  placeholder="Email Address"
-                  required
-                  className="w-full rounded-lg border border-border bg-secondary/50 px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
-                <textarea
-                  placeholder="Your Message"
-                  rows={4}
-                  required
-                  className="w-full rounded-lg border border-border bg-secondary/50 px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none resize-none"
-                />
+                <div>
+                  <label htmlFor="contact-message" className="mb-1 block font-heading text-xs text-muted-foreground">
+                    Your message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    placeholder="Your Message"
+                    rows={4}
+                    required
+                    value={form.message}
+                    onChange={update("message")}
+                    className={`${fieldClass} resize-none`}
+                  />
+                </div>
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25"
+                  disabled={sending}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-60"
                 >
-                  Send Message
+                  {sending && <Loader2 size={16} className="animate-spin" />}
+                  {sending ? "Sending…" : "Send Message"}
                 </button>
               </>
             )}
