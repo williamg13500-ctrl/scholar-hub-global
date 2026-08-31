@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import AppHeader from "@/components/AppHeader";
 import { useCatalog, useEnrollInCourse } from "@/hooks/useAcademy";
 import { useEnrollments } from "@/hooks/useCatalog";
+import Seo from "@/components/Seo";
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
@@ -57,6 +58,31 @@ const CoursesPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title="Course Catalog — AI Scholar Academy"
+        description="Browse AI Scholar Academy courses in programming, data, mathematics, business and science, each with real lessons, exercises and graded knowledge checks."
+        path="/courses"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "AI Scholar Academy course catalog",
+          itemListElement: (catalog.data ?? []).slice(0, 25).map((course: any, i: number) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            item: {
+              "@type": "Course",
+              name: course.title,
+              description: course.description ?? undefined,
+              url: `https://aischolarhub.online/courses/${course.id}`,
+              provider: {
+                "@type": "Organization",
+                name: "AI Scholar Academy",
+                url: "https://aischolarhub.online",
+              },
+            },
+          })),
+        }}
+      />
       <AppHeader />
 
       <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">
@@ -71,6 +97,8 @@ const CoursesPage = () => {
         <div className="relative mt-6 max-w-md">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
+            id="course-search"
+            aria-label="Search courses and skills"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search courses and skills…"
