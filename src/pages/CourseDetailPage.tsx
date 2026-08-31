@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
+import Seo from "@/components/Seo";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseAssignments } from "@/hooks/useAssignments";
 import {
@@ -72,6 +73,25 @@ const CourseDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {data && (
+        <Seo
+          title={`${data.course.title} — AI Scholar Academy`}
+          description={(data.course.description ?? `Learn ${data.course.title} with real lessons, exercises and graded knowledge checks at AI Scholar Academy.`).slice(0, 155)}
+          path={`/courses/${data.course.id}`}
+          jsonLd={{
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: data.course.title,
+            description: data.course.description ?? undefined,
+            url: `https://aischolarhub.online/courses/${data.course.id}`,
+            provider: {
+              "@type": "Organization",
+              name: "AI Scholar Academy",
+              url: "https://aischolarhub.online",
+            },
+          }}
+        />
+      )}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
           <Link to="/courses" className="flex items-center gap-3">
