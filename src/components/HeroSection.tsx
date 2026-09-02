@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import heroBg from "@/assets/hero-bg.jpg";
 import mascotLogo from "@/assets/mascot-logo.png";
 
@@ -29,30 +30,31 @@ const HeroSection = () => {
           >
             <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-primary sm:text-xs">
               <Sparkles size={12} />
-              Software Studio &amp; School
+              Global Technology Institution &amp; Software Studio
             </span>
 
             <h1 className="font-display text-[2.35rem] font-bold leading-[1.06] tracking-[-0.03em] text-foreground xs:text-[2.6rem] sm:text-6xl lg:text-[4.1rem]">
-              WE BUILD<br />
-              <span className="text-primary text-glow">SOFTWARE</span><br />
-              THAT RUNS<br />
-              YOUR<br />
-              BUSINESS.
+              WE TRAIN<br />
+              <span className="text-primary text-glow">BUILDERS</span><br />
+              AND BUILD<br />
+              REAL<br />
+              SOFTWARE.
             </h1>
 
             <p className="mt-5 max-w-md font-body text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
-              We design and ship custom apps, AI systems and internal tools for
-              companies — and train the teams behind them.
+              AI SCHOLAR is a global technology education institution and software studio
+              developing practical skills in artificial intelligence, software engineering, web and
+              app development, robotics, data and digital innovation.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href="#contact" className="btn-primary group">
-                Build With Us
+              <Link to="/schools" className="btn-primary group">
+                Explore Programs
                 <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
-              </a>
-              <a href="#academy" className="btn-ghost">
-                Explore AI Scholar
-              </a>
+              </Link>
+              <Link to="/admissions" className="btn-ghost">
+                Apply / Enquire
+              </Link>
             </div>
           </motion.div>
 

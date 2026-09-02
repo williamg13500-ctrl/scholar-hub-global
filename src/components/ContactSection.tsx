@@ -81,8 +81,8 @@ const ContactSection = () => {
               { icon: Mail, label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
               { icon: Phone, label: "Phone", value: CONTACT_PHONE, href: "tel:+13327773936" },
               { icon: MessageCircle, label: "WhatsApp", value: CONTACT_PHONE, href: WHATSAPP_URL },
-              { icon: Send, label: "Delivery", value: "Global — Online" },
-            ].map((item) => (
+              { icon: Send, label: "Delivery", value: "Global — Online", href: undefined },
+            ] as { icon: typeof Mail; label: string; value: string; href?: string }[].map((item) => (
               <div key={item.label} className="flex items-center gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <item.icon size={22} />
