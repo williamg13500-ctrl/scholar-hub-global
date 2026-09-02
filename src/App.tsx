@@ -6,6 +6,13 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
+import AboutPage from "./pages/AboutPage";
+import SchoolsPage from "./pages/SchoolsPage";
+import AdmissionsPage from "./pages/AdmissionsPage";
+import ExperiencePage from "./pages/ExperiencePage";
+import LabsPage from "./pages/LabsPage";
+import StudioPage from "./pages/StudioPage";
+import ContactPage from "./pages/ContactPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import CoursesPage from "./pages/CoursesPage";
@@ -39,6 +46,13 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/schools" element={<SchoolsPage />} />
+            <Route path="/admissions" element={<AdmissionsPage />} />
+            <Route path="/experience" element={<ExperiencePage />} />
+            <Route path="/labs" element={<LabsPage />} />
+            <Route path="/studio" element={<StudioPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route
               path="/dashboard"
