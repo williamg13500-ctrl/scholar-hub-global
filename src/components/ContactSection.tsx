@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, Loader2 } from "lucide-react";
+import { Mail, Phone, MessageCircle, Send, Loader2 } from "lucide-react";
+import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_URL } from "@/data/schools";
 import { FormEvent, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -77,9 +78,10 @@ const ContactSection = () => {
             className="space-y-8"
           >
             {[
-              { icon: Mail, label: "Email", value: "kscholar796@gmail.com" },
-              { icon: Phone, label: "Phone", value: "+13327773936" },
-              { icon: MapPin, label: "Headquarters", value: "Global — Online & On-Campus" },
+              { icon: Mail, label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+              { icon: Phone, label: "Phone", value: CONTACT_PHONE, href: "tel:+13327773936" },
+              { icon: MessageCircle, label: "WhatsApp", value: CONTACT_PHONE, href: WHATSAPP_URL },
+              { icon: Send, label: "Delivery", value: "Global — Online" },
             ].map((item) => (
               <div key={item.label} className="flex items-center gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -87,7 +89,18 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <div className="font-heading text-sm text-muted-foreground">{item.label}</div>
-                  <div className="font-heading text-lg font-semibold text-foreground">{item.value}</div>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target={item.href.startsWith("http") ? "_blank" : undefined}
+                      rel="noreferrer noopener"
+                      className="font-heading text-lg font-semibold text-foreground transition-colors hover:text-primary"
+                    >
+                      {item.value}
+                    </a>
+                  ) : (
+                    <div className="font-heading text-lg font-semibold text-foreground">{item.value}</div>
+                  )}
                 </div>
               </div>
             ))}
