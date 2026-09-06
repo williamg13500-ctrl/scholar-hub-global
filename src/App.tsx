@@ -8,7 +8,12 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import AboutPage from "./pages/AboutPage";
 import SchoolsPage from "./pages/SchoolsPage";
+import ProgramsPage from "./pages/ProgramsPage";
+import ProgramDetailPage from "./pages/ProgramDetailPage";
+import CatalogPage from "./pages/CatalogPage";
+import CatalogCoursePage from "./pages/CatalogCoursePage";
 import AdmissionsPage from "./pages/AdmissionsPage";
+
 import ExperiencePage from "./pages/ExperiencePage";
 import LabsPage from "./pages/LabsPage";
 import StudioPage from "./pages/StudioPage";
@@ -47,7 +52,12 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/programs" element={<ProgramsPage />} />
+            <Route path="/programs/:programSlug" element={<ProgramDetailPage />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/catalog/:courseSlug" element={<CatalogCoursePage />} />
             <Route path="/schools" element={<SchoolsPage />} />
+
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/experience" element={<ExperiencePage />} />
             <Route path="/labs" element={<LabsPage />} />
