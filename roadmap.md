@@ -28,3 +28,12 @@ Rules: no fake accreditation/degrees/rankings/campuses/faculty/stats/testimonial
 
 
 Status: complete. Founder credited: Engineer Adediwura Adewale. No accreditation claims, stats or testimonials published (nothing verified to publish).
+
+## Academic platform (in progress)
+1. [x] src/data/academy.ts — 7 schools, 20 programs with pathways/prerequisites, 39 courses with modules/lessons/projects/assessment.
+2. [x] Public /programs + /programs/:slug (pathway, stages, outcomes, courses).
+3. [x] Public /catalog + /catalog/:slug (search/filters; outcomes, modules, prerequisites, assessment, Course JSON-LD).
+4. [x] /schools rebuilt on academy data; navbar + sitemap (70 entries) updated.
+5. [ ] Student campus: transcript, academic calendar, assessments dashboard.
+6. [ ] Admissions application flow saved to the backend.
+7. [ ] Publish more catalog courses into the live LMS database.
