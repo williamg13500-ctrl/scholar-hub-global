@@ -7,14 +7,16 @@ import mascotLogo from "@/assets/mascot-logo.png";
 const navLinks = [
   { label: "Home", to: "/" },
   { label: "About", to: "/about" },
-  { label: "Schools & Programs", to: "/schools" },
-  { label: "Courses", to: "/courses" },
+  { label: "Schools", to: "/schools" },
+  { label: "Programs", to: "/programs" },
+  { label: "Courses", to: "/catalog" },
   { label: "Admissions", to: "/admissions" },
   { label: "Learning Experience", to: "/experience" },
   { label: "Projects & Labs", to: "/labs" },
   { label: "Studio", to: "/studio" },
   { label: "Contact", to: "/contact" },
 ];
+
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);

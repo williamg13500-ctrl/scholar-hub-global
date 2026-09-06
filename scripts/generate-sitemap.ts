@@ -1,6 +1,8 @@
 // Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes public/sitemap.xml.
 import { writeFileSync } from "fs";
 import { resolve } from "path";
+import { programs, courses } from "../src/data/academy";
+
 
 const BASE_URL = "https://aischolarhub.online";
 
@@ -14,13 +16,26 @@ const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/about", changefreq: "monthly", priority: "0.8" },
   { path: "/schools", changefreq: "weekly", priority: "0.9" },
+  { path: "/programs", changefreq: "weekly", priority: "0.9" },
+  { path: "/catalog", changefreq: "weekly", priority: "0.9" },
   { path: "/admissions", changefreq: "monthly", priority: "0.9" },
   { path: "/experience", changefreq: "monthly", priority: "0.7" },
   { path: "/labs", changefreq: "monthly", priority: "0.7" },
   { path: "/studio", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.6" },
   { path: "/auth", changefreq: "monthly", priority: "0.5" },
+  ...programs.map((p) => ({
+    path: `/programs/${p.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
+  ...courses.map((c) => ({
+    path: `/catalog/${c.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.6",
+  })),
 ];
+
 
 function generateSitemap(items: SitemapEntry[]) {
   const urls = items.map((e) =>
