@@ -4,7 +4,7 @@
  * IMPORTANT: Everyone listed here is a publicly recognised scholar included as a
  * REFERENCE / DISTINGUISHED SCHOLAR entry. Inclusion does NOT imply employment,
  * endorsement, partnership or any appointment at SCHOLARS UNIVERSITY. Only records with
- * relationshipStatus === "SCHOLARS UNIVERSITY Faculty" represent an actual appointment,
+ * relationshipStatus === "Scholars University Faculty" represent an actual appointment,
  * and none exist yet. All details come from the linked official public profile.
  */
 
@@ -12,7 +12,7 @@ export type RelationshipStatus =
   | "Reference Faculty"
   | "Distinguished Scholar"
   | "Guest Lecturer Candidate"
-  | "SCHOLARS UNIVERSITY Faculty";
+  | "Scholars University Faculty";
 
 export interface FacultyProfile {
   id: string;
