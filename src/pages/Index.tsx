@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import WolfWelcome from "@/components/WolfWelcome";
 import HeroSection from "@/components/HeroSection";
 import SchoolsPreview from "@/components/SchoolsPreview";
 import ServicesSection from "@/components/ServicesSection";
@@ -34,6 +35,7 @@ const Index = () => {
       />
       <Navbar />
       <main>
+        <WolfWelcome />
         <HeroSection />
         <SchoolsPreview />
         <ServicesSection />

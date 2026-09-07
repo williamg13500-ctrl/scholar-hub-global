@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Volume2, VolumeX, RotateCcw, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import wolfPoster from "@/assets/wolf-welcome-poster.jpg";
+import wolfVideoAsset from "@/assets/media/wolf-welcome.mp4.asset.json";
 
 /**
  * Cinematic welcome sequence for Scholars University.
@@ -13,8 +14,8 @@ import wolfPoster from "@/assets/wolf-welcome-poster.jpg";
  * pretends a video exists.
  */
 export const WELCOME_VIDEO = {
-  mp4: "/media/wolf-welcome.mp4",
-  webm: "/media/wolf-welcome.webm",
+  mp4: (wolfVideoAsset as { url: string }).url,
+  webm: "",
   poster: wolfPoster,
   /** Optional howl audio track; only ever played after a user gesture. */
   audio: "/media/wolf-howl.mp3",
@@ -84,7 +85,6 @@ const WolfWelcome = () => {
             aria-hidden="true"
             onError={() => setHasVideo(false)}
           >
-            <source src={WELCOME_VIDEO.webm} type="video/webm" />
             <source src={WELCOME_VIDEO.mp4} type="video/mp4" />
           </video>
         ) : (
