@@ -13,13 +13,13 @@ const values = [
 const AboutPage = () => (
   <PageLayout>
     <Seo
-      title="About AI Scholar — Technology Institution & Software Studio"
-      description="AI Scholar is a global technology education institution and software studio. Learn our mission, vision, values and how our academy and studio work together."
+      title="About Scholars University — Technology Institution & Software Studio"
+      description="Scholars University is a global technology education institution and software studio. Learn our mission, vision, values and how our academy and studio work together."
       path="/about"
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "EducationalOrganization",
-        name: "AI Scholar",
+        name: "Scholars University",
         url: "https://aischolarhub.online",
         description: POSITIONING,
         founder: { "@type": "Person", name: FOUNDER },
@@ -53,7 +53,7 @@ const AboutPage = () => (
       <div className="container mx-auto px-5 sm:px-6">
         <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">Academy and Studio</h2>
         <p className="mt-4 max-w-3xl font-body text-sm leading-relaxed text-muted-foreground sm:text-base">
-          AI Scholar operates two connected sides. The academy trains learners through structured
+          Scholars University operates two connected sides. The academy trains learners through structured
           programs, lessons, assessments and mentorship. The software studio designs and delivers
           custom applications, AI systems and internal tools for businesses. The studio keeps our
           teaching grounded in current engineering practice, and the academy supplies the disciplined
@@ -87,7 +87,7 @@ const AboutPage = () => (
           <p className="font-heading text-lg font-semibold text-foreground">{FOUNDER}</p>
           <p className="font-heading text-sm text-primary">Founder</p>
           <p className="mt-3 font-body text-sm leading-relaxed text-muted-foreground">
-            AI Scholar was founded by {FOUNDER}, who leads the direction of both the academy
+            Scholars University was founded by {FOUNDER}, who leads the direction of both the academy
             curriculum and the software studio's engineering work.
           </p>
         </div>

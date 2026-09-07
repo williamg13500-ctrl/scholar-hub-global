@@ -12,8 +12,8 @@ const NotFound = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted">
       <Seo
-        title="Page not found — AI Scholar"
-        description="This AI Scholar page could not be found. Head back to the homepage to explore our software studio and academy."
+        title="Page not found — Scholars University"
+        description="This Scholars University page could not be found. Head back to the homepage to explore our software studio and academy."
         path={location.pathname}
         noIndex
       />

@@ -96,8 +96,8 @@ const CertificatePage = () => {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl print:hidden">
         <div className="container mx-auto flex items-center justify-between gap-3 px-6 py-4">
           <Link to="/dashboard" className="flex items-center gap-3">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
-            <span className="hidden sm:inline font-display text-base font-bold tracking-wider text-primary">AI SCHOLAR</span>
+            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
+            <span className="hidden sm:inline font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             <Link to="/dashboard" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
@@ -171,13 +171,13 @@ const CertificatePage = () => {
                   <div className="flex items-center gap-4">
                     <img
                       src={mascotLogo}
-                      alt="AI Scholar"
+                      alt="Scholars University"
                       className="h-16 w-16 rounded-full ring-2 ring-[#22d3ee]/60"
                       crossOrigin="anonymous"
                     />
                     <div className="text-left">
                       <div className="font-display text-xl font-bold tracking-[0.35em] text-[#22d3ee]">
-                        AI SCHOLAR
+                        SCHOLARS UNIVERSITY
                       </div>
                       <div className="text-[10px] tracking-[0.3em] text-white/60">
                         INTERNATIONAL UNIVERSITY
@@ -252,7 +252,7 @@ const CertificatePage = () => {
 
                   <div className="text-right">
                     <div className="border-b border-white/40 pb-1 font-heading text-sm text-white">
-                      AI Scholar Faculty
+                      Scholars University Faculty
                     </div>
                     <div className="mt-1 text-[10px] uppercase tracking-widest text-white/50">
                       Authorized Signature

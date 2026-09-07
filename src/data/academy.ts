@@ -1,5 +1,5 @@
 /**
- * AI SCHOLAR academic model.
+ * SCHOLARS UNIVERSITY academic model.
  *
  * Hierarchy: School -> Program -> Level (Year) -> Course -> Module -> Lesson.
  * This file is the single source of truth for the public catalog and for the
@@ -2115,5 +2115,5 @@ export const lessonCount = (course: CatalogCourse) =>
 export const levels: Level[] = ["Foundation", "Intermediate", "Advanced", "Professional"];
 
 export const POSITIONING =
-  "AI SCHOLAR is a global technology education institution and software studio dedicated to developing practical skills in artificial intelligence, software engineering, web and app development, robotics, data, and digital innovation.";
+  "SCHOLARS UNIVERSITY is a global technology education institution and software studio dedicated to developing practical skills in artificial intelligence, software engineering, web and app development, robotics, data, and digital innovation.";
 export const FOUNDER = "Engineer Adediwura Adewale";

@@ -6,8 +6,8 @@ import { WHATSAPP_URL, CONTACT_EMAIL } from "@/data/schools";
 const ContactPage = () => (
   <PageLayout>
     <Seo
-      title="Contact AI Scholar — Admissions & Studio Enquiries"
-      description="Contact AI Scholar for admissions, custom team training or software studio projects. Reach us by email or WhatsApp."
+      title="Contact Scholars University — Admissions & Studio Enquiries"
+      description="Contact Scholars University for admissions, custom team training or software studio projects. Reach us by email or WhatsApp."
       path="/contact"
     />
     <PageHero

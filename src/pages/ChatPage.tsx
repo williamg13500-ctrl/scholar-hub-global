@@ -111,10 +111,10 @@ const ChatPage = () => {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
+            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
             <div>
               <span className="font-display text-base font-bold tracking-wider text-primary">AI Tutor</span>
-              <p className="text-xs text-muted-foreground">Ask me anything about AI Scholar</p>
+              <p className="text-xs text-muted-foreground">Ask me anything about Scholars University</p>
             </div>
           </div>
           <Link to="/dashboard" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
@@ -128,7 +128,7 @@ const ChatPage = () => {
           {messages.length === 0 && (
             <div className="text-center py-20">
               <Bot size={48} className="mx-auto mb-4 text-primary/50" />
-              <h2 className="font-display text-xl font-bold text-foreground mb-2">AI Scholar Tutor</h2>
+              <h2 className="font-display text-xl font-bold text-foreground mb-2">Scholars University Tutor</h2>
               <p className="text-muted-foreground">Ask about courses, get study help, or career guidance!</p>
             </div>
           )}

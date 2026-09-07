@@ -97,8 +97,8 @@ const LessonPage = () => {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
           <Link to={`/courses/${courseId}`} className="flex items-center gap-3">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
-            <span className="font-display text-base font-bold tracking-wider text-primary">AI SCHOLAR</span>
+            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
+            <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </Link>
           <Link
             to={`/courses/${courseId}`}

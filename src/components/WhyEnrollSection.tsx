@@ -12,7 +12,7 @@ const WhyEnrollSection = () => (
   <section id="why" className="relative py-20 sm:py-24">
     <div className="container mx-auto">
       <Reveal className="mb-12 max-w-2xl">
-        <p className="eyebrow">Why AI Scholar</p>
+        <p className="eyebrow">Why Scholars University</p>
         <h2 className="section-title">A PARTNER, NOT A VENDOR</h2>
       </Reveal>
 

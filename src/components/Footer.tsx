@@ -36,9 +36,9 @@ const Footer = () => (
       <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
+            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
             <span className="font-display text-base font-bold tracking-[0.14em] text-primary">
-              AI SCHOLAR
+              SCHOLARS UNIVERSITY
             </span>
           </div>
           <p className="mt-2 font-heading text-sm text-muted-foreground">
@@ -109,11 +109,11 @@ const Footer = () => (
       </div>
 
       <p className="mt-8 text-center font-body text-xs leading-relaxed text-muted-foreground">
-        AI Scholar issues certificates of completion for its programs. It is not a
+        Scholars University issues certificates of completion for its programs. It is not a
         degree-awarding or government-accredited university.
       </p>
       <p className="mt-3 text-center font-body text-xs text-muted-foreground">
-        © {new Date().getFullYear()} AI Scholar. All rights reserved.
+        © {new Date().getFullYear()} Scholars University. All rights reserved.
       </p>
     </div>
   </footer>

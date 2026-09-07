@@ -3,8 +3,8 @@
  *
  * IMPORTANT: Everyone listed here is a publicly recognised scholar included as a
  * REFERENCE / DISTINGUISHED SCHOLAR entry. Inclusion does NOT imply employment,
- * endorsement, partnership or any appointment at AI SCHOLAR. Only records with
- * relationshipStatus === "AI SCHOLAR Faculty" represent an actual appointment,
+ * endorsement, partnership or any appointment at SCHOLARS UNIVERSITY. Only records with
+ * relationshipStatus === "SCHOLARS UNIVERSITY Faculty" represent an actual appointment,
  * and none exist yet. All details come from the linked official public profile.
  */
 
@@ -12,7 +12,7 @@ export type RelationshipStatus =
   | "Reference Faculty"
   | "Distinguished Scholar"
   | "Guest Lecturer Candidate"
-  | "AI SCHOLAR Faculty";
+  | "SCHOLARS UNIVERSITY Faculty";
 
 export interface FacultyProfile {
   id: string;
@@ -32,7 +32,7 @@ export interface FacultyProfile {
 }
 
 export const FACULTY_NOTICE =
-  "Profiles shown here are distinguished scholars and reference / guest-lecture candidates unless explicitly marked as AI SCHOLAR faculty. Inclusion does not imply employment, endorsement or partnership. Every entry links to the scholar's official public profile.";
+  "Profiles shown here are distinguished scholars and reference / guest-lecture candidates unless explicitly marked as SCHOLARS UNIVERSITY faculty. Inclusion does not imply employment, endorsement or partnership. Every entry links to the scholar's official public profile.";
 
 export const faculty: FacultyProfile[] = [
   {

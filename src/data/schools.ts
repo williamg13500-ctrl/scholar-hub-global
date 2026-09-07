@@ -16,7 +16,7 @@ export interface School {
 }
 
 export const POSITIONING =
-  "AI SCHOLAR is a global technology education institution and software studio dedicated to developing practical skills in artificial intelligence, software engineering, web and app development, robotics, data, and digital innovation.";
+  "SCHOLARS UNIVERSITY is a global technology education institution and software studio dedicated to developing practical skills in artificial intelligence, software engineering, web and app development, robotics, data, and digital innovation.";
 
 export const FOUNDER = "Engineer Adediwura Adewale";
 export const CONTACT_PHONE = "+1 332 777 3936";

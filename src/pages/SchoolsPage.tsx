@@ -6,7 +6,7 @@ import { schools, programsBySchool, coursesBySchool } from "@/data/academy";
 const SchoolsPage = () => (
   <PageLayout>
     <Seo
-      title="Schools & Programs — AI Scholar"
+      title="Schools & Programs — Scholars University"
       description="Seven schools covering artificial intelligence, software engineering, web and product, mobile apps, robotics, data and cybersecurity, and digital business — with structured programs and courses."
       path="/schools"
       jsonLd={{

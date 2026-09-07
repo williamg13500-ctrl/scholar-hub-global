@@ -18,13 +18,13 @@ const Index = () => {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
       <Seo
-        title="AI Scholar — Global Technology Institution & Software Studio"
-        description="AI Scholar is a global technology education institution and software studio developing practical skills in AI, software engineering, web and app development, robotics, data and digital innovation."
+        title="Scholars University — Global Technology Institution & Software Studio"
+        description="Scholars University is a global technology education institution and software studio developing practical skills in AI, software engineering, web and app development, robotics, data and digital innovation."
         path="/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOrganization",
-          name: "AI Scholar",
+          name: "Scholars University",
           url: "https://aischolarhub.online",
           email: "kscholar796@gmail.com",
           telephone: "+13327773936",
@@ -50,7 +50,7 @@ const Index = () => {
             </h2>
             <p className="mx-auto mt-4 max-w-2xl font-body text-sm leading-relaxed text-muted-foreground sm:text-base">
               Admissions are open year-round. Tell us your background and goals, and we will place
-              you at the right level. Programs conclude with an AI Scholar certificate of completion.
+              you at the right level. Programs conclude with an Scholars University certificate of completion.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/admissions" className="btn-primary">Apply / Enquire</Link>

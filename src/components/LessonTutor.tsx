@@ -103,7 +103,7 @@ const LessonTutor = ({ context }: Props) => {
   return (
     <div className="gradient-card mb-8 rounded-xl border border-border/50 p-5 sm:p-6">
       <h3 className="mb-1 flex items-center gap-2 font-display text-lg font-bold text-foreground">
-        <Sparkles size={18} className="text-primary" /> AI Scholar tutor
+        <Sparkles size={18} className="text-primary" /> Scholars University tutor
       </h3>
       <p className="mb-4 text-xs text-muted-foreground">
         Knows this lesson: {context.courseTitle} → {context.lessonTitle}

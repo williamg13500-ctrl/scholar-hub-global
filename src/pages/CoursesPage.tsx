@@ -59,13 +59,13 @@ const CoursesPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Course Catalog — AI Scholar Academy"
-        description="Browse AI Scholar Academy courses in programming, data, mathematics, business and science, each with real lessons, exercises and graded knowledge checks."
+        title="Course Catalog — Scholars University Academy"
+        description="Browse Scholars University Academy courses in programming, data, mathematics, business and science, each with real lessons, exercises and graded knowledge checks."
         path="/courses"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "AI Scholar Academy course catalog",
+          name: "Scholars University Academy course catalog",
           itemListElement: (catalog.data ?? []).slice(0, 25).map((course: any, i: number) => ({
             "@type": "ListItem",
             position: i + 1,
@@ -76,7 +76,7 @@ const CoursesPage = () => {
               url: `https://aischolarhub.online/courses/${course.id}`,
               provider: {
                 "@type": "Organization",
-                name: "AI Scholar Academy",
+                name: "Scholars University Academy",
                 url: "https://aischolarhub.online",
               },
             },
@@ -87,7 +87,7 @@ const CoursesPage = () => {
 
       <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">AI Scholar Academy</h1>
+          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">Scholars University Academy</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
             Every published course here has real modules, lessons, practice activities and graded knowledge
             checks. Your progress is saved to your account.

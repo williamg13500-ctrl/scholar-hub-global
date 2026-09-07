@@ -48,9 +48,9 @@ const AppHeader = () => {
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
         <Link to="/dashboard" className="flex items-center gap-2 sm:gap-3">
-          <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
+          <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
           <span className="font-display text-base font-bold tracking-wider text-primary">
-            AI SCHOLAR
+            SCHOLARS UNIVERSITY
           </span>
         </Link>
 

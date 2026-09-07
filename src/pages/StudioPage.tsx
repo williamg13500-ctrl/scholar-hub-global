@@ -9,14 +9,14 @@ import { WHATSAPP_URL } from "@/data/schools";
 const StudioPage = () => (
   <PageLayout>
     <Seo
-      title="Software Studio — Custom Software & AI Systems | AI Scholar"
-      description="The AI Scholar software studio designs and delivers custom applications, AI systems, automation and internal business tools for companies and organisations."
+      title="Software Studio — Custom Software & AI Systems | Scholars University"
+      description="The Scholars University software studio designs and delivers custom applications, AI systems, automation and internal business tools for companies and organisations."
       path="/studio"
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "Service",
         serviceType: "Custom software and AI systems development",
-        provider: { "@type": "Organization", name: "AI Scholar", url: "https://aischolarhub.online" },
+        provider: { "@type": "Organization", name: "Scholars University", url: "https://aischolarhub.online" },
       }}
     />
     <PageHero
