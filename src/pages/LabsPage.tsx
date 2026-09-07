@@ -17,8 +17,8 @@ const areas = [
 const LabsPage = () => (
   <PageLayout>
     <Seo
-      title="Projects & Labs — AI Scholar"
-      description="Example project areas AI Scholar learners and studio teams work in: AI agents, SaaS products, websites, mobile apps, automation, dashboards and robotics prototypes."
+      title="Projects & Labs — Scholars University"
+      description="Example project areas Scholars University learners and studio teams work in: AI agents, SaaS products, websites, mobile apps, automation, dashboards and robotics prototypes."
       path="/labs"
     />
     <PageHero

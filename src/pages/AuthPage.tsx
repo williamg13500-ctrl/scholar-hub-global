@@ -228,16 +228,16 @@ const AuthPage = () => {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
         <Seo
-          title="Verify your email — AI Scholar"
-          description="Enter the six-digit verification code sent to your email to finish creating your AI Scholar account."
+          title="Verify your email — Scholars University"
+          description="Enter the six-digit verification code sent to your email to finish creating your Scholars University account."
           path="/auth"
           noIndex
         />
         <div className="w-full max-w-md">
           <div className="mb-8 text-center">
             <a href="/" className="mb-4 inline-flex items-center gap-3">
-              <img src={mascotLogo} alt="AI Scholar" className="h-12 w-12 rounded-full" />
-              <span className="font-display text-xl font-bold tracking-wider text-primary">AI SCHOLAR</span>
+              <img src={mascotLogo} alt="Scholars University" className="h-12 w-12 rounded-full" />
+              <span className="font-display text-xl font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
             </a>
             <h1 className="font-display text-2xl font-bold text-foreground">Verify your email</h1>
             <p className="mt-2 text-muted-foreground">
@@ -308,15 +308,15 @@ const AuthPage = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <Seo
-        title="Sign In or Create an Account — AI Scholar"
-        description="Sign in or create an AI Scholar account to take courses, submit assignments and request software projects."
+        title="Sign In or Create an Account — Scholars University"
+        description="Sign in or create an Scholars University account to take courses, submit assignments and request software projects."
         path="/auth"
       />
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <a href="/" className="inline-flex items-center gap-3 mb-4">
-            <img src={mascotLogo} alt="AI Scholar" className="h-12 w-12 rounded-full" />
-            <span className="font-display text-xl font-bold tracking-wider text-primary">AI SCHOLAR</span>
+            <img src={mascotLogo} alt="Scholars University" className="h-12 w-12 rounded-full" />
+            <span className="font-display text-xl font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </a>
           <h1 className="font-display text-2xl font-bold text-foreground">
             {isLogin ? "Welcome Back" : "Create Account"}

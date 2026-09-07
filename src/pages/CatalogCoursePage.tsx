@@ -11,7 +11,7 @@ const CatalogCoursePage = () => {
     return (
       <PageLayout>
         <Seo
-          title="Course not found — AI Scholar"
+          title="Course not found — Scholars University"
           description="This course could not be found."
           path={`/catalog/${courseSlug}`}
           noIndex
@@ -33,7 +33,7 @@ const CatalogCoursePage = () => {
   return (
     <PageLayout>
       <Seo
-        title={`${course.title} (${course.code}) — AI Scholar`}
+        title={`${course.title} (${course.code}) — Scholars University`}
         description={course.summary}
         path={`/catalog/${course.slug}`}
         jsonLd={{
@@ -44,7 +44,7 @@ const CatalogCoursePage = () => {
           description: course.summary,
           educationalLevel: course.level,
           teaches: course.skills,
-          provider: { "@type": "EducationalOrganization", name: "AI Scholar" },
+          provider: { "@type": "EducationalOrganization", name: "Scholars University" },
           hasCourseInstance: {
             "@type": "CourseInstance",
             courseMode: "online",

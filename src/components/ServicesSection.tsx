@@ -32,7 +32,7 @@ const ServicesSection = () => (
         <p className="eyebrow">What We Do</p>
         <h2 className="section-title">TECHNOLOGY BUILT FOR THE REAL WORLD</h2>
         <p className="mt-4 max-w-xl font-body text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
-          AI Scholar is a software studio and a technology school under one roof — we
+          Scholars University is a software studio and a technology school under one roof — we
           build the systems businesses run on, then train the people who use them.
         </p>
       </Reveal>

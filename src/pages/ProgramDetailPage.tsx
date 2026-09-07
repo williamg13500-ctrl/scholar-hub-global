@@ -11,7 +11,7 @@ const ProgramDetailPage = () => {
     return (
       <PageLayout>
         <Seo
-          title="Program not found — AI Scholar"
+          title="Program not found — Scholars University"
           description="This program could not be found."
           path={`/programs/${programSlug}`}
           noIndex
@@ -33,7 +33,7 @@ const ProgramDetailPage = () => {
   return (
     <PageLayout>
       <Seo
-        title={`${program.name} — ${program.level} Program | AI Scholar`}
+        title={`${program.name} — ${program.level} Program | Scholars University`}
         description={program.summary}
         path={`/programs/${program.slug}`}
         jsonLd={{
@@ -43,7 +43,7 @@ const ProgramDetailPage = () => {
           description: program.summary,
           timeToComplete: program.duration,
           educationalProgramMode: "online",
-          provider: { "@type": "EducationalOrganization", name: "AI Scholar" },
+          provider: { "@type": "EducationalOrganization", name: "Scholars University" },
         }}
       />
       <PageHero eyebrow={school?.name || "Program"} title={program.name} intro={program.summary}>
@@ -117,7 +117,7 @@ const ProgramDetailPage = () => {
           <div className="mt-14 rounded-2xl border border-primary/30 bg-card/40 p-6">
             <h2 className="font-heading text-lg font-semibold text-foreground">Completion</h2>
             <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground">
-              Finishing every course in this pathway earns an AI Scholar certificate of completion. AI Scholar is
+              Finishing every course in this pathway earns an Scholars University certificate of completion. Scholars University is
               not a degree-awarding or government-accredited university.
             </p>
           </div>

@@ -1,7 +1,7 @@
 {
-  "name": "AI Scholar",
-  "short_name": "AI Scholar",
-  "description": "AI Scholar Hub builds software solutions for businesses and trains the next generation of engineers.",
+  "name": "Scholars University",
+  "short_name": "Scholars University",
+  "description": "Scholars University — learn today, lead tomorrow. Technology education, research and a working software studio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

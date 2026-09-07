@@ -27,9 +27,9 @@ const Navbar = () => {
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55">
       <div className="container mx-auto flex items-center justify-between px-5 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
-          <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
+          <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
           <span className="font-display text-base font-bold tracking-[0.14em] text-primary">
-            AI SCHOLAR
+            SCHOLARS UNIVERSITY
           </span>
         </Link>
 

@@ -16,7 +16,7 @@ const faqs = [
   { q: "What levels do you offer?", a: "Programs run at Foundation, Intermediate, Advanced and Professional levels. Foundation programs assume no prior experience." },
   { q: "Is everything online?", a: "Yes. Programs are delivered online with self-paced lessons, structured assessments and mentor support." },
   { q: "Are there prerequisites?", a: "Foundation programs have none beyond basic computer literacy. Intermediate and advanced programs assume comfort with programming fundamentals." },
-  { q: "What certificate do I receive?", a: "AI Scholar issues a certificate of completion for each program you finish. We are not a degree-awarding or government-accredited university, and we do not issue academic degrees." },
+  { q: "What certificate do I receive?", a: "Scholars University issues a certificate of completion for each program you finish. We are not a degree-awarding or government-accredited university, and we do not issue academic degrees." },
   { q: "Do you offer custom training for teams?", a: "Yes. We build tailored training tracks for companies around their stack and workflow. Contact us with your requirements." },
   { q: "Do you also build software?", a: "Yes. Our software studio designs and delivers custom applications, AI systems and internal business tools." },
 ];
@@ -24,8 +24,8 @@ const faqs = [
 const AdmissionsPage = () => (
   <PageLayout>
     <Seo
-      title="Admissions — Apply or Enquire | AI Scholar"
-      description="How to join AI Scholar: who can apply, learning pathways, the enquiry and enrolment process, requirements, certificates of completion and frequently asked questions."
+      title="Admissions — Apply or Enquire | Scholars University"
+      description="How to join Scholars University: who can apply, learning pathways, the enquiry and enrolment process, requirements, certificates of completion and frequently asked questions."
       path="/admissions"
       jsonLd={{
         "@context": "https://schema.org",
@@ -40,7 +40,7 @@ const AdmissionsPage = () => (
     <PageHero
       eyebrow="Admissions"
       title="Apply or enquire — start where you actually are"
-      intro="AI Scholar is open to beginners, working professionals, career changers and organisations training their teams. There is no entrance exam; we place you at the level that fits your experience."
+      intro="Scholars University is open to beginners, working professionals, career changers and organisations training their teams. There is no entrance exam; we place you at the level that fits your experience."
     >
       <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener" className="btn-primary">
         Enquire on WhatsApp
@@ -76,9 +76,9 @@ const AdmissionsPage = () => (
         <div className="gradient-card rounded-2xl border border-border/50 p-7">
           <h2 className="font-display text-xl font-bold text-foreground">About our certificates</h2>
           <p className="mt-3 font-body text-sm leading-relaxed text-muted-foreground">
-            On finishing a program's completion criteria you receive an AI Scholar certificate of
+            On finishing a program's completion criteria you receive an Scholars University certificate of
             completion, verifiable through your student account. These certificates record the
-            training you completed. They are not academic degrees, and AI Scholar does not claim
+            training you completed. They are not academic degrees, and Scholars University does not claim
             government accreditation or university charter status.
           </p>
         </div>

@@ -14,14 +14,14 @@ const pillars = [
 const ExperiencePage = () => (
   <PageLayout>
     <Seo
-      title="Learning Experience — AI Scholar"
-      description="How learning works at AI Scholar: project-based programs, structured lessons, mentorship, an in-lesson AI tutor, portfolio building and career readiness."
+      title="Learning Experience — Scholars University"
+      description="How learning works at Scholars University: project-based programs, structured lessons, mentorship, an in-lesson AI tutor, portfolio building and career readiness."
       path="/experience"
     />
     <PageHero
       eyebrow="Learning Experience"
       title="You learn by building, then you can prove it"
-      intro="AI Scholar programs are designed around practice. Lessons introduce the concept, activities apply it, assessments verify it, and projects turn it into something you can show."
+      intro="Scholars University programs are designed around practice. Lessons introduce the concept, activities apply it, assessments verify it, and projects turn it into something you can show."
     >
       <Link to="/schools" className="btn-primary">Explore Programs</Link>
       <Link to="/labs" className="btn-ghost">See Project Areas</Link>

@@ -1,0 +1,169 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Volume2, VolumeX, RotateCcw, ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import wolfPoster from "@/assets/wolf-welcome-poster.jpg";
+import wolfVideoAsset from "@/assets/media/wolf-welcome.mp4.asset.json";
+
+/**
+ * Cinematic welcome sequence for Scholars University.
+ *
+ * Real HTML5 <video> architecture: drop an MP4 (and optional WebM) at the paths
+ * in WELCOME_VIDEO below and it plays automatically. When no file is present the
+ * component gracefully degrades to the cinematic poster artwork — it never
+ * pretends a video exists.
+ */
+export const WELCOME_VIDEO = {
+  mp4: (wolfVideoAsset as { url: string }).url,
+  webm: "",
+  poster: wolfPoster,
+  /** Optional howl audio track; only ever played after a user gesture. */
+  audio: "/media/wolf-howl.mp3",
+};
+
+const PILLARS = ["LEARN", "BUILD", "PROVE", "RESEARCH", "INNOVATE"];
+
+const WolfWelcome = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasVideo, setHasVideo] = useState(true);
+  const [muted, setMuted] = useState(true);
+  const [cinematic, setCinematic] = useState(true);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) {
+      setReduced(true);
+      setCinematic(false);
+    }
+  }, []);
+
+  const endIntro = () => setCinematic(false);
+
+  const replay = () => {
+    setCinematic(true);
+    const v = videoRef.current;
+    if (v) {
+      v.currentTime = 0;
+      void v.play().catch(() => undefined);
+    }
+  };
+
+  const toggleSound = () => {
+    const v = videoRef.current;
+    const next = !muted;
+    setMuted(next);
+    if (v) {
+      v.muted = next;
+      if (!next) void v.play().catch(() => undefined);
+    }
+  };
+
+  return (
+    <section
+      aria-label="Welcome to Scholars University"
+      className="relative w-full overflow-hidden bg-background"
+    >
+      <motion.div
+        animate={{ height: cinematic ? "100svh" : "min(56.25vw, 78svh)" }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        initial={false}
+        className="relative w-full"
+        style={{ minHeight: "22rem" }}
+      >
+        {/* Video / poster layer */}
+        {hasVideo ? (
+          <video
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover"
+            poster={wolfPoster}
+            autoPlay={!reduced}
+            muted={muted}
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            onError={() => setHasVideo(false)}
+          >
+            <source src={WELCOME_VIDEO.mp4} type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            src={wolfPoster}
+            alt="A wolf walking through the illuminated Scholars University gateway at night"
+            className="absolute inset-0 h-full w-full object-cover"
+            width={1920}
+            height={1080}
+          />
+        )}
+
+        {/* Atmosphere */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/20 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-background/60" />
+
+        {/* Overlay copy */}
+        <div className="absolute inset-0 flex items-center">
+          <div className="container mx-auto px-5 sm:px-6">
+            <AnimatePresence>
+              <motion.div
+                key="copy"
+                initial={{ opacity: 0, y: 26 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, ease: "easeOut", delay: 0.15 }}
+                className="max-w-2xl"
+              >
+                <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.34em] text-primary sm:text-xs">
+                  {PILLARS.join(" · ")}
+                </p>
+                <h1 className="mt-4 font-display text-[2.1rem] font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.9rem]">
+                  WELCOME TO<br />
+                  <span className="text-primary text-glow">SCHOLARS UNIVERSITY</span>
+                </h1>
+                <p className="mt-4 font-heading text-base tracking-[0.18em] text-muted-foreground sm:text-lg">
+                  LEARN TODAY. LEAD TOMORROW.
+                </p>
+
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  <Link to="/programs" className="btn-primary">Explore Programs</Link>
+                  <Link to="/admissions" className="btn-ghost">Apply / Enquire</Link>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Accessible controls */}
+        <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? "Unmute welcome video" : "Mute welcome video"}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+          >
+            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          </button>
+          <button
+            type="button"
+            onClick={replay}
+            aria-label="Replay the welcome sequence"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+          >
+            <RotateCcw size={16} />
+          </button>
+          {cinematic && (
+            <button
+              type="button"
+              onClick={endIntro}
+              className="flex h-10 items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-4 font-heading text-xs font-semibold uppercase tracking-[0.16em] text-foreground backdrop-blur transition-colors hover:text-primary"
+            >
+              Skip Intro <ChevronDown size={14} />
+            </button>
+          )}
+        </div>
+      </motion.div>
+      <div className="circuit-line" />
+    </section>
+  );
+};
+
+export default WolfWelcome;

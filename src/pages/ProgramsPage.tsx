@@ -21,7 +21,7 @@ const ProgramsPage = () => {
   return (
     <PageLayout>
       <Seo
-        title="Programs — Structured Pathways | AI Scholar"
+        title="Programs — Structured Pathways | Scholars University"
         description="Structured technology programs across artificial intelligence, software engineering, web, mobile, robotics, data, cybersecurity and digital business, each with defined levels, courses and outcomes."
         path="/programs"
         jsonLd={{

@@ -78,8 +78,8 @@ const AssignmentPage = () => {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-3">
-            <img src={mascotLogo} alt="AI Scholar" className="h-9 w-9 rounded-full" />
-            <span className="font-display text-base font-bold tracking-wider text-primary">AI SCHOLAR</span>
+            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
+            <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </Link>
           <Link to={`/courses/${courseId}`} className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
             <ArrowLeft size={16} /> Back to course

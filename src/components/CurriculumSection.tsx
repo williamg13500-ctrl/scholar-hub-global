@@ -15,7 +15,7 @@ const CurriculumSection = () => (
   <section id="academy" className="relative py-20 sm:py-24">
     <div className="container mx-auto">
       <Reveal className="mb-12 max-w-3xl">
-        <p className="eyebrow">AI Scholar Academy</p>
+        <p className="eyebrow">Scholars University Academy</p>
         <h2 className="section-title">LEARN THE TECHNOLOGY WE BUILD WITH</h2>
         <p className="mt-4 font-body text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
           Our academy trains students and company teams in practical software development,

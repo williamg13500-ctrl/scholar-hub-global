@@ -29,8 +29,8 @@ const CatalogPage = () => {
   return (
     <PageLayout>
       <Seo
-        title="Course Catalog — AI Scholar"
-        description="Browse the full AI Scholar course catalog: artificial intelligence, software engineering, web and product, mobile, robotics, data, cybersecurity and digital business courses with levels, hours, outcomes and modules."
+        title="Course Catalog — Scholars University"
+        description="Browse the full Scholars University course catalog: artificial intelligence, software engineering, web and product, mobile, robotics, data, cybersecurity and digital business courses with levels, hours, outcomes and modules."
         path="/catalog"
         jsonLd={{
           "@context": "https://schema.org",

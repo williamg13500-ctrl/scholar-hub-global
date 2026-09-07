@@ -42,7 +42,7 @@ const HeroSection = () => {
             </h1>
 
             <p className="mt-5 max-w-md font-body text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
-              AI SCHOLAR is a global technology education institution and software studio
+              SCHOLARS UNIVERSITY is a global technology education institution and software studio
               developing practical skills in artificial intelligence, software engineering, web and
               app development, robotics, data and digital innovation.
             </p>
@@ -68,7 +68,7 @@ const HeroSection = () => {
               <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl animate-pulse-glow" />
               <img
                 src={mascotLogo}
-                alt="AI Scholar"
+                alt="Scholars University"
                 className="relative z-10 h-80 w-80 animate-float drop-shadow-2xl"
               />
             </div>
