@@ -41,7 +41,7 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
     // First check if questions already exist
     const { data: existing } = await (supabase as any)
       .from("quiz_questions")
-      .select("*")
+      .select("id, lesson_id, question, options, order_index")
       .eq("lesson_id", lessonId);
 
     if (existing && existing.length > 0) {
