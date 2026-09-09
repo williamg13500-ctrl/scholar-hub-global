@@ -61,7 +61,7 @@ const CoursesPage = () => {
       <Seo
         title="Course Catalog — Scholars University Academy"
         description="Browse Scholars University Academy courses in programming, data, mathematics, business and science, each with real lessons, exercises and graded knowledge checks."
-        path="/courses"
+        path="/portal/courses"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",
@@ -213,7 +213,7 @@ const CoursesPage = () => {
 
                   <div className="flex gap-2">
                     <Link
-                      to={`/courses/${course.id}`}
+                      to={`/portal/courses/${course.id}`}
                       className="flex-1 rounded-lg border border-border px-4 py-2 text-center font-heading text-sm text-foreground transition-colors hover:border-primary/40"
                     >
                       {enrollment ? "Continue" : "View course"}

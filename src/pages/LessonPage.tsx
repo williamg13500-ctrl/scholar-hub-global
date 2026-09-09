@@ -82,7 +82,7 @@ const LessonPage = () => {
       } else {
         toast.success(next ? "Lesson complete — next lesson unlocked" : "Lesson complete!");
       }
-      if (!next) navigate(`/courses/${courseId}`);
+      if (!next) navigate(`/portal/courses/${courseId}`);
     } catch (e: any) {
       toast.error(e.message || "Could not save your progress");
     }
@@ -96,12 +96,12 @@ const LessonPage = () => {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
-          <Link to={`/courses/${courseId}`} className="flex items-center gap-3">
+          <Link to={`/portal/courses/${courseId}`} className="flex items-center gap-3">
             <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
             <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </Link>
           <Link
-            to={`/courses/${courseId}`}
+            to={`/portal/courses/${courseId}`}
             className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary"
           >
             <ArrowLeft size={16} /> Back to course
@@ -236,7 +236,7 @@ const LessonPage = () => {
               <div>
                 {prev && (
                   <Link
-                    to={`/courses/${courseId}/lessons/${prev.id}`}
+                    to={`/portal/courses/${courseId}/lessons/${prev.id}`}
                     className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary"
                   >
                     <ArrowLeft size={16} /> Previous lesson
@@ -262,7 +262,7 @@ const LessonPage = () => {
               <div>
                 {next && (
                   <Link
-                    to={`/courses/${courseId}/lessons/${next.id}`}
+                    to={`/portal/courses/${courseId}/lessons/${next.id}`}
                     className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary"
                   >
                     Next lesson <ArrowRight size={16} />

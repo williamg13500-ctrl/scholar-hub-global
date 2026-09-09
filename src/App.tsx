@@ -2,21 +2,25 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import AboutPage from "./pages/AboutPage";
 import SchoolsPage from "./pages/SchoolsPage";
+import SchoolDetailPage from "./pages/SchoolDetailPage";
 import ProgramsPage from "./pages/ProgramsPage";
 import ProgramDetailPage from "./pages/ProgramDetailPage";
-import CatalogPage from "./pages/CatalogPage";
-import CatalogCoursePage from "./pages/CatalogCoursePage";
+import CoursesCatalogPage from "./pages/CoursesCatalogPage";
+import CourseCatalogDetailPage from "./pages/CourseCatalogDetailPage";
 import DepartmentsPage from "./pages/DepartmentsPage";
 import DepartmentDetailPage from "./pages/DepartmentDetailPage";
 import InterdisciplinaryPage from "./pages/InterdisciplinaryPage";
+import InterdisciplinaryDetailPage from "./pages/InterdisciplinaryDetailPage";
+import FacultyPage from "./pages/FacultyPage";
+import FacultyDetailPage from "./pages/FacultyDetailPage";
+import SearchPage from "./pages/SearchPage";
 import AdmissionsPage from "./pages/AdmissionsPage";
-
 import ExperiencePage from "./pages/ExperiencePage";
 import LabsPage from "./pages/LabsPage";
 import StudioPage from "./pages/StudioPage";
@@ -45,6 +49,12 @@ const queryClient = new QueryClient({
   },
 });
 
+/** Legacy /catalog/:courseSlug links now resolve on the unified course catalog. */
+const LegacyCatalogCourse = () => {
+  const { courseSlug = "" } = useParams();
+  return <Navigate to={`/courses/${courseSlug}`} replace />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -53,16 +63,27 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <Routes>
+            {/* Public university site */}
             <Route path="/" element={<Index />} />
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/programs" element={<ProgramsPage />} />
-            <Route path="/programs/:programSlug" element={<ProgramDetailPage />} />
-            <Route path="/catalog" element={<CatalogPage />} />
-            <Route path="/catalog/:courseSlug" element={<CatalogCoursePage />} />
+            <Route path="/search" element={<SearchPage />} />
+
             <Route path="/schools" element={<SchoolsPage />} />
+            <Route path="/schools/:schoolSlug" element={<SchoolDetailPage />} />
             <Route path="/departments" element={<DepartmentsPage />} />
             <Route path="/departments/:departmentSlug" element={<DepartmentDetailPage />} />
+            <Route path="/programs" element={<ProgramsPage />} />
+            <Route path="/programs/:programSlug" element={<ProgramDetailPage />} />
+            <Route path="/courses" element={<CoursesCatalogPage />} />
+            <Route path="/courses/:courseKey" element={<CourseCatalogDetailPage />} />
             <Route path="/interdisciplinary" element={<InterdisciplinaryPage />} />
+            <Route path="/interdisciplinary/:programSlug" element={<InterdisciplinaryDetailPage />} />
+            <Route path="/faculty" element={<FacultyPage />} />
+            <Route path="/faculty/:slug" element={<FacultyDetailPage />} />
+
+            {/* Legacy catalog routes */}
+            <Route path="/catalog" element={<Navigate to="/courses" replace />} />
+            <Route path="/catalog/:courseSlug" element={<LegacyCatalogCourse />} />
 
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/experience" element={<ExperiencePage />} />
@@ -70,6 +91,8 @@ const App = () => (
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/auth" element={<AuthPage />} />
+
+            {/* Student portal */}
             <Route
               path="/dashboard"
               element={
@@ -79,7 +102,7 @@ const App = () => (
               }
             />
             <Route
-              path="/courses"
+              path="/portal/courses"
               element={
                 <ProtectedRoute>
                   <CoursesPage />
@@ -87,7 +110,7 @@ const App = () => (
               }
             />
             <Route
-              path="/courses/:courseId"
+              path="/portal/courses/:courseId"
               element={
                 <ProtectedRoute>
                   <CourseDetailPage />
@@ -95,7 +118,7 @@ const App = () => (
               }
             />
             <Route
-              path="/courses/:courseId/assignments/:assignmentId"
+              path="/portal/courses/:courseId/assignments/:assignmentId"
               element={
                 <ProtectedRoute>
                   <AssignmentPage />
@@ -103,7 +126,7 @@ const App = () => (
               }
             />
             <Route
-              path="/courses/:courseId/lessons/:lessonId"
+              path="/portal/courses/:courseId/lessons/:lessonId"
               element={
                 <ProtectedRoute>
                   <LessonPage />
@@ -153,7 +176,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
-      </BrowserRouter>
+      </Toaster>
     </TooltipProvider>
   </QueryClientProvider>
 );

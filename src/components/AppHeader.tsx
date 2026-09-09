@@ -10,8 +10,18 @@ import { useQueryClient } from "@tanstack/react-query";
 
 const baseNavItems = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/courses", label: "Courses" },
+  { to: "/portal/courses", label: "Courses" },
   { to: "/chat", label: "AI Tutor" },
+];
+
+/** Secondary academic-portal navigation shown under the header on every portal page. */
+const portalSections = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/portal/courses", label: "My courses" },
+  { to: "/projects", label: "Projects" },
+  { to: "/chat", label: "AI Tutor" },
+  { to: "/profile", label: "Academic record" },
+  { to: "/courses", label: "Course catalog" },
 ];
 
 const AppHeader = () => {
@@ -26,7 +36,7 @@ const AppHeader = () => {
 
   const navItems =
     profile?.account_type === "client"
-      ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/projects", label: "Projects" }, { to: "/courses", label: "Courses" }, { to: "/chat", label: "AI Tutor" }]
+      ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/projects", label: "Projects" }, { to: "/portal/courses", label: "Courses" }, { to: "/chat", label: "AI Tutor" }]
       : [...baseNavItems, { to: "/projects", label: "Projects" }];
 
   const handleSignOut = async () => {
@@ -172,6 +182,31 @@ const AppHeader = () => {
           </div>
         </div>
       )}
+
+      <div className="border-t border-border/40 bg-background/60">
+        <nav
+          aria-label="Portal sections"
+          className="container mx-auto flex gap-1 overflow-x-auto px-4 py-1.5 sm:px-6"
+        >
+          {portalSections.map((s) => {
+            const active =
+              s.to === "/portal/courses"
+                ? location.pathname.startsWith("/portal/courses")
+                : location.pathname === s.to;
+            return (
+              <Link
+                key={s.to}
+                to={s.to}
+                className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-heading text-[13px] transition-colors ${
+                  active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {s.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 };

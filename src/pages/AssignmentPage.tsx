@@ -81,7 +81,7 @@ const AssignmentPage = () => {
             <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
             <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </Link>
-          <Link to={`/courses/${courseId}`} className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
+          <Link to={`/portal/courses/${courseId}`} className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
             <ArrowLeft size={16} /> Back to course
           </Link>
         </div>
