@@ -166,8 +166,8 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
                     </div>
                   ))}
                 </div>
-                {q.explanation && (
-                  <p className="mt-2 ml-6 text-xs text-muted-foreground italic">{q.explanation}</p>
+                {g?.explanation && (
+                  <p className="mt-2 ml-6 text-xs text-muted-foreground italic">{g.explanation}</p>
                 )}
               </div>
             );
