@@ -39,7 +39,7 @@ const CurriculumSection = () => (
       </div>
 
       <Reveal delay={0.1} className="mt-12">
-        <Link to="/portal/courses" className="btn-ghost group">
+        <Link to="/courses" className="btn-ghost group">
           Browse courses
           <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
         </Link>
