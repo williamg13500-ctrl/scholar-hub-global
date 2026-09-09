@@ -37,3 +37,14 @@ Status: complete. Founder credited: Engineer Adediwura Adewale. No accreditation
 5. [ ] Student campus: transcript, academic calendar, assessments dashboard.
 6. [ ] Admissions application flow saved to the backend.
 7. [ ] Publish more catalog courses into the live LMS database.
+
+## University expansion (done this turn)
+- [x] src/data/university.ts — School → Department → Program → Specialization → Course model; 4 extra schools, 30 departments, 151 courses, 10 interdisciplinary programs.
+- [x] /departments, /departments/:slug, /interdisciplinary pages with search + school filters, SEO, JSON-LD.
+- [x] LearningLayers component (Simple → Visual → Real-world → Technical → Worked example → Practice → Challenge) on /experience and department pages.
+- [x] Schools page rebuilt around departments; navbar + sitemap updated (102 URLs).
+- [x] Security: quiz answer keys no longer readable by clients; grading moved server-side (grade_quiz RPC).
+
+## Open
+- [ ] Faculty + lectures layer (/faculty, /lectures) — data file exists, pages pending.
+- [ ] Connect expanded department courses to enrollment/LMS records (currently catalog-level only).
