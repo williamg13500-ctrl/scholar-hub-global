@@ -12,6 +12,9 @@ import ProgramsPage from "./pages/ProgramsPage";
 import ProgramDetailPage from "./pages/ProgramDetailPage";
 import CatalogPage from "./pages/CatalogPage";
 import CatalogCoursePage from "./pages/CatalogCoursePage";
+import DepartmentsPage from "./pages/DepartmentsPage";
+import DepartmentDetailPage from "./pages/DepartmentDetailPage";
+import InterdisciplinaryPage from "./pages/InterdisciplinaryPage";
 import AdmissionsPage from "./pages/AdmissionsPage";
 
 import ExperiencePage from "./pages/ExperiencePage";
@@ -57,6 +60,9 @@ const App = () => (
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/catalog/:courseSlug" element={<CatalogCoursePage />} />
             <Route path="/schools" element={<SchoolsPage />} />
+            <Route path="/departments" element={<DepartmentsPage />} />
+            <Route path="/departments/:departmentSlug" element={<DepartmentDetailPage />} />
+            <Route path="/interdisciplinary" element={<InterdisciplinaryPage />} />
 
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/experience" element={<ExperiencePage />} />

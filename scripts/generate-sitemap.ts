@@ -2,6 +2,7 @@
 import { writeFileSync } from "fs";
 import { resolve } from "path";
 import { programs, courses } from "../src/data/academy";
+import { departments } from "../src/data/university";
 
 
 const BASE_URL = "https://aischolarhub.online";
@@ -18,6 +19,13 @@ const entries: SitemapEntry[] = [
   { path: "/schools", changefreq: "weekly", priority: "0.9" },
   { path: "/programs", changefreq: "weekly", priority: "0.9" },
   { path: "/catalog", changefreq: "weekly", priority: "0.9" },
+  { path: "/departments", changefreq: "weekly", priority: "0.9" },
+  { path: "/interdisciplinary", changefreq: "weekly", priority: "0.9" },
+  ...departments.map((d) => ({
+    path: `/departments/${d.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
   { path: "/admissions", changefreq: "monthly", priority: "0.9" },
   { path: "/experience", changefreq: "monthly", priority: "0.7" },
   { path: "/labs", changefreq: "monthly", priority: "0.7" },

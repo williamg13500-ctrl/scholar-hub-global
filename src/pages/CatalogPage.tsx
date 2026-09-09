@@ -45,11 +45,11 @@ const CatalogPage = () => {
       />
       <PageHero
         eyebrow="Course Catalog"
-        title={`${courses.length} courses across seven schools.`}
-        intro="Every course lists its level, length, prerequisites, outcomes, module structure and final project before you commit to it."
+        title={`${courses.length} courses with published syllabi.`}
+        intro="These courses have full module and lesson breakdowns. The wider university catalog — 30 departments and every listed course — lives under Departments."
       >
         <Link to="/auth" className="btn-primary">Create a student account</Link>
-        <Link to="/programs" className="btn-ghost">See full programs</Link>
+        <Link to="/departments" className="btn-ghost">Full university catalog</Link>
       </PageHero>
 
       <section className="py-12 sm:py-16">

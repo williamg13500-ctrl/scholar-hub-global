@@ -1,5 +1,6 @@
 import Seo from "@/components/Seo";
 import PageLayout, { PageHero } from "@/components/PageLayout";
+import LearningLayers from "@/components/LearningLayers";
 import { Link } from "react-router-dom";
 
 const pillars = [
@@ -39,6 +40,10 @@ const ExperiencePage = () => (
         </div>
       </div>
     </section>
+
+    <div className="border-t border-border/40">
+      <LearningLayers />
+    </div>
 
     <section className="border-t border-border/40 py-14 sm:py-20">
       <div className="container mx-auto px-5 sm:px-6">
