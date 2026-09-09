@@ -77,7 +77,7 @@ const CourseDetailPage = () => {
         <Seo
           title={`${data.course.title} — Scholars University Academy`}
           description={(data.course.description ?? `Learn ${data.course.title} with real lessons, exercises and graded knowledge checks at Scholars University Academy.`).slice(0, 155)}
-          path={`/courses/${data.course.id}`}
+          path={`/portal/courses/${data.course.id}`}
           jsonLd={{
             "@context": "https://schema.org",
             "@type": "Course",
@@ -94,11 +94,11 @@ const CourseDetailPage = () => {
       )}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
-          <Link to="/courses" className="flex items-center gap-3">
+          <Link to="/portal/courses" className="flex items-center gap-3">
             <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
             <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
           </Link>
-          <Link to="/courses" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
+          <Link to="/portal/courses" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
             <ArrowLeft size={16} /> Catalog
           </Link>
         </div>
@@ -175,7 +175,7 @@ const CourseDetailPage = () => {
                 </p>
                 {data.nextLesson && data.progressPct < 100 && (
                   <Link
-                    to={`/courses/${data.course.id}/lessons/${data.nextLesson.id}`}
+                    to={`/portal/courses/${data.course.id}/lessons/${data.nextLesson.id}`}
                     className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground"
                   >
                     <PlayCircle size={16} /> {data.completedCount === 0 ? "Start learning" : "Continue learning"}
@@ -240,7 +240,7 @@ const CourseDetailPage = () => {
                         return accessible ? (
                           <Link
                             key={lesson.id}
-                            to={`/courses/${data.course.id}/lessons/${lesson.id}`}
+                            to={`/portal/courses/${data.course.id}/lessons/${lesson.id}`}
                             className="group flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-all hover:border-primary/40"
                           >
                             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -296,7 +296,7 @@ const CourseDetailPage = () => {
                   {assignments.map((a: any) => (
                     <Link
                       key={a.id}
-                      to={`/courses/${data.course.id}/assignments/${a.id}`}
+                      to={`/portal/courses/${data.course.id}/assignments/${a.id}`}
                       className="gradient-card block rounded-xl border border-border/50 p-4 transition-colors hover:border-primary/40"
                     >
                       <div className="font-heading text-sm font-semibold text-foreground">{a.title}</div>

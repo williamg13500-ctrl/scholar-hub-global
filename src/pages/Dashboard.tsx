@@ -87,7 +87,7 @@ const Dashboard = () => {
               />
             </div>
             <Link
-              to={`/courses/${overview.data.continueItem.course.id}/lessons/${overview.data.continueItem.resumeLesson?.id}`}
+              to={`/portal/courses/${overview.data.continueItem.course.id}/lessons/${overview.data.continueItem.resumeLesson?.id}`}
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground"
             >
               Continue <ChevronRight size={15} />
@@ -123,7 +123,7 @@ const Dashboard = () => {
         {/* Quick Actions */}
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {[
-            { icon: BookOpen, label: "Browse Courses", to: "/courses", desc: "Explore all departments" },
+            { icon: BookOpen, label: "Browse Courses", to: "/portal/courses", desc: "Explore all departments" },
             { icon: MessageCircle, label: "AI Tutor", to: "/chat", desc: "Ask anything" },
             { icon: GraduationCap, label: "My Courses", to: "#enrollments", desc: `${enrollments.length} enrolled` },
           ].map((action) => (
@@ -155,7 +155,7 @@ const Dashboard = () => {
             <div className="gradient-card rounded-xl border border-border/50 p-10 text-center">
               <Trophy size={40} className="mx-auto mb-4 text-muted-foreground" />
               <p className="text-muted-foreground">You haven't enrolled in any courses yet.</p>
-              <Link to="/courses" className="mt-4 inline-block rounded-lg bg-primary px-6 py-2 font-heading text-sm font-semibold text-primary-foreground">
+              <Link to="/portal/courses" className="mt-4 inline-block rounded-lg bg-primary px-6 py-2 font-heading text-sm font-semibold text-primary-foreground">
                 Browse Courses
               </Link>
             </div>
@@ -163,7 +163,7 @@ const Dashboard = () => {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {enriched.map((enroll) => (
                 <Link
-                  to={`/courses/${enroll.course_id}`}
+                  to={`/portal/courses/${enroll.course_id}`}
                   key={enroll.id}
                   className="gradient-card rounded-xl border border-border/50 p-6 transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
                 >

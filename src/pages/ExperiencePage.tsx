@@ -56,7 +56,7 @@ const ExperiencePage = () => (
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/admissions" className="btn-primary">Apply / Enquire</Link>
-          <Link to="/courses" className="btn-ghost">Browse Courses</Link>
+          <Link to="/portal/courses" className="btn-ghost">Browse Courses</Link>
         </div>
       </div>
     </section>
