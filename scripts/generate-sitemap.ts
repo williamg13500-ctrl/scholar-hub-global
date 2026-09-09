@@ -1,9 +1,14 @@
 // Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes public/sitemap.xml.
 import { writeFileSync } from "fs";
 import { resolve } from "path";
-import { programs, courses } from "../src/data/academy";
-import { departments } from "../src/data/university";
-
+import {
+  allSchools,
+  departments,
+  allPrograms,
+  interdisciplinaryAsPrograms,
+  allCourses,
+} from "../src/data/catalog";
+import { faculty } from "../src/data/faculty";
 
 const BASE_URL = "https://aischolarhub.online";
 
@@ -17,33 +22,48 @@ const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/about", changefreq: "monthly", priority: "0.8" },
   { path: "/schools", changefreq: "weekly", priority: "0.9" },
-  { path: "/programs", changefreq: "weekly", priority: "0.9" },
-  { path: "/catalog", changefreq: "weekly", priority: "0.9" },
   { path: "/departments", changefreq: "weekly", priority: "0.9" },
+  { path: "/programs", changefreq: "weekly", priority: "0.9" },
+  { path: "/courses", changefreq: "weekly", priority: "0.9" },
   { path: "/interdisciplinary", changefreq: "weekly", priority: "0.9" },
-  ...departments.map((d) => ({
-    path: `/departments/${d.slug}`,
-    changefreq: "monthly" as const,
-    priority: "0.7",
-  })),
+  { path: "/faculty", changefreq: "monthly", priority: "0.8" },
   { path: "/admissions", changefreq: "monthly", priority: "0.9" },
   { path: "/experience", changefreq: "monthly", priority: "0.7" },
   { path: "/labs", changefreq: "monthly", priority: "0.7" },
   { path: "/studio", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.6" },
   { path: "/auth", changefreq: "monthly", priority: "0.5" },
-  ...programs.map((p) => ({
+  ...allSchools.map((s) => ({
+    path: `/schools/${s.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.8",
+  })),
+  ...departments.map((d) => ({
+    path: `/departments/${d.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
+  ...allPrograms.map((p) => ({
     path: `/programs/${p.slug}`,
     changefreq: "monthly" as const,
     priority: "0.7",
   })),
-  ...courses.map((c) => ({
-    path: `/catalog/${c.slug}`,
+  ...interdisciplinaryAsPrograms.map((p) => ({
+    path: `/interdisciplinary/${p.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.7",
+  })),
+  ...allCourses.map((c) => ({
+    path: `/courses/${c.key}`,
     changefreq: "monthly" as const,
     priority: "0.6",
   })),
+  ...faculty.map((f) => ({
+    path: `/faculty/${f.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.5",
+  })),
 ];
-
 
 function generateSitemap(items: SitemapEntry[]) {
   const urls = items.map((e) =>
