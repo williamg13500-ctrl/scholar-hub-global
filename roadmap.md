@@ -48,3 +48,17 @@ Status: complete. Founder credited: Engineer Adediwura Adewale. No accreditation
 ## Open
 - [ ] Faculty + lectures layer (/faculty, /lectures) — data file exists, pages pending.
 - [ ] Connect expanded department courses to enrollment/LMS records (currently catalog-level only).
+
+## Information architecture refactor (done)
+- Public site split into directory + detail pages: /schools(/:slug), /departments(/:slug),
+  /programs(/:slug), /courses(/:codeOrSlug), /interdisciplinary(/:slug), /faculty(/:slug), /search.
+- `src/data/catalog.ts` merges academy.ts + university.ts into one unified model.
+- Shared shell: compact PageHeader, Breadcrumbs, SectionTabs, DirectoryControls, compact Footer,
+  grouped sticky Navbar with search.
+- Student LMS moved to /portal/courses/*; legacy /catalog and UUID /courses links redirect.
+- Homepage reduced to wolf welcome + hero + explore grid + studio + CTA.
+
+## Open
+- /lectures and /lectures/:slug library with 12 substantive lectures + lecture progress.
+- Faculty/lecture administration screens in /admin.
+- Connect expanded department-level catalog courses to enrollment/LMS records.
