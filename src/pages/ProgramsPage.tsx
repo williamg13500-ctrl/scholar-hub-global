@@ -44,10 +44,10 @@ const ProgramsPage = () => {
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const reset = <T,>(setter: (v: T) => void) => (v: T) => {
-    setter(v);
-    setPage(1);
-  };
+  const onQuery = (v: string) => { setQuery(v); setPage(1); };
+  const onSchool = (v: string) => { setSchool(v); setPage(1); };
+  const onLevel = (v: Level | "all") => { setLevel(v); setPage(1); };
+  const onKind = (v: Kind | "all") => { setKind(v); setPage(1); };
 
   return (
     <PageLayout>
@@ -73,7 +73,7 @@ const ProgramsPage = () => {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <SearchInput
                 value={query}
-                onChange={reset(setQuery)}
+                onChange={onQuery}
                 label="Search programs"
                 placeholder="Search programs and outcomes"
               />
@@ -82,20 +82,20 @@ const ProgramsPage = () => {
             <FilterChips
               label="School"
               value={school}
-              onChange={reset(setSchool)}
+              onChange={onSchool}
               options={allSchools.map((s) => ({ value: s.slug, label: s.name.replace("School of ", "") }))}
             />
             <div className="flex flex-wrap gap-x-8 gap-y-3">
               <FilterChips
                 label="Level"
                 value={level}
-                onChange={reset(setLevel)}
+                onChange={onLevel}
                 options={levels.map((l) => ({ value: l, label: l }))}
               />
               <FilterChips
                 label="Type"
                 value={kind}
-                onChange={reset(setKind)}
+                onChange={onKind}
                 options={(Object.keys(kindLabel) as Kind[]).map((k) => ({ value: k, label: kindLabel[k] }))}
               />
             </div>
