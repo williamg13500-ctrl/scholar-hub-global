@@ -17,9 +17,13 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
     new Array(quiz.questions.length).fill(null),
   );
   const [current, setCurrent] = useState(0);
-  const [result, setResult] = useState<{ score: number; total: number; percent: number; passed: boolean } | null>(
-    null,
-  );
+  const [result, setResult] = useState<{
+    score: number;
+    total: number;
+    percent: number;
+    passed: boolean;
+    questions: { id: string; correct_answer: number; explanation: string | null; is_correct: boolean }[];
+  } | null>(null);
 
   const best = attempts.reduce((m, a) => Math.max(m, a.percent ?? 0), 0);
 
@@ -64,7 +68,8 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
 
         <div className="space-y-4">
           {quiz.questions.map((q, i) => {
-            const correct = answers[i] === q.correct_answer;
+            const graded = result.questions?.find((g) => g.id === q.id);
+            const correct = graded?.is_correct ?? false;
             return (
               <div key={q.id} className="rounded-lg border border-border/50 p-4">
                 <div className="mb-2 flex items-start gap-2">
@@ -80,7 +85,7 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
                     <div
                       key={j}
                       className={`rounded px-2 py-1 text-xs ${
-                        j === q.correct_answer
+                        j === graded?.correct_answer
                           ? "bg-primary/10 text-primary"
                           : j === answers[i]
                             ? "bg-destructive/10 text-destructive"
@@ -91,8 +96,8 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
                     </div>
                   ))}
                 </div>
-                {q.explanation && (
-                  <p className="ml-6 mt-2 text-xs italic text-muted-foreground">{q.explanation}</p>
+                {graded?.explanation && (
+                  <p className="ml-6 mt-2 text-xs italic text-muted-foreground">{graded.explanation}</p>
                 )}
               </div>
             );
