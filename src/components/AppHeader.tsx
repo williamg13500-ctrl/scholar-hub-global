@@ -10,8 +10,18 @@ import { useQueryClient } from "@tanstack/react-query";
 
 const baseNavItems = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/courses", label: "Courses" },
+  { to: "/portal/courses", label: "Courses" },
   { to: "/chat", label: "AI Tutor" },
+];
+
+/** Secondary academic-portal navigation shown under the header on every portal page. */
+const portalSections = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/portal/courses", label: "My courses" },
+  { to: "/projects", label: "Projects" },
+  { to: "/chat", label: "AI Tutor" },
+  { to: "/profile", label: "Academic record" },
+  { to: "/courses", label: "Course catalog" },
 ];
 
 const AppHeader = () => {
@@ -26,7 +36,7 @@ const AppHeader = () => {
 
   const navItems =
     profile?.account_type === "client"
-      ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/projects", label: "Projects" }, { to: "/courses", label: "Courses" }, { to: "/chat", label: "AI Tutor" }]
+      ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/projects", label: "Projects" }, { to: "/portal/courses", label: "Courses" }, { to: "/chat", label: "AI Tutor" }]
       : [...baseNavItems, { to: "/projects", label: "Projects" }];
 
   const handleSignOut = async () => {
