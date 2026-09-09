@@ -182,6 +182,31 @@ const AppHeader = () => {
           </div>
         </div>
       )}
+
+      <div className="border-t border-border/40 bg-background/60">
+        <nav
+          aria-label="Portal sections"
+          className="container mx-auto flex gap-1 overflow-x-auto px-4 py-1.5 sm:px-6"
+        >
+          {portalSections.map((s) => {
+            const active =
+              s.to === "/portal/courses"
+                ? location.pathname.startsWith("/portal/courses")
+                : location.pathname === s.to;
+            return (
+              <Link
+                key={s.to}
+                to={s.to}
+                className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-heading text-[13px] transition-colors ${
+                  active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {s.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 };
