@@ -66,8 +66,8 @@ export interface QuizQuestion {
   question: string;
   question_type: string;
   options: string[];
-  correct_answer: number;
-  explanation: string | null;
+  correct_answer?: number;
+  explanation?: string | null;
   order_index: number;
 }
 
@@ -217,7 +217,7 @@ export const useLessonDetail = (lessonId?: string) => {
       if (quiz) {
         const { data } = await db
           .from("quiz_questions")
-          .select("*")
+          .select("id, quiz_id, lesson_id, question, question_type, options, order_index")
           .eq("quiz_id", quiz.id)
           .order("order_index");
         questions = ((data ?? []) as any[]).map((q) => ({
@@ -333,25 +333,20 @@ export const useSubmitQuizAttempt = () => {
       answers: (number | null)[];
     }) => {
       if (!user) throw new Error("Not signed in");
-      const total = quiz.questions.length;
-      const score = quiz.questions.reduce(
-        (acc, q, i) => acc + (answers[i] === q.correct_answer ? 1 : 0),
-        0,
-      );
-      const percent = total ? Math.round((score / total) * 100) : 0;
-      const passed = percent >= (quiz.passing_score ?? 70);
-      const { error } = await db.from("quiz_attempts").insert({
-        user_id: user.id,
-        lesson_id: lessonId,
-        quiz_id: quiz.id,
-        answers,
-        score,
-        total,
-        percent,
-        passed,
+      const { data, error } = await (db as any).rpc("grade_quiz", {
+        _lesson_id: lessonId,
+        _answers: answers,
+        _quiz_id: quiz.id,
       });
       if (error) throw error;
-      return { score, total, percent, passed };
+      const r = data as {
+        score: number;
+        total: number;
+        percent: number;
+        passed: boolean;
+        questions: { id: string; correct_answer: number; explanation: string | null; is_correct: boolean }[];
+      };
+      return r;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
   });

@@ -16,8 +16,13 @@ interface Question {
   id: string;
   question: string;
   options: string[];
+}
+
+interface Graded {
+  id: string;
   correct_answer: number;
   explanation: string | null;
+  is_correct: boolean;
 }
 
 const QUIZ_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-quiz`;
@@ -30,6 +35,8 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
   const [selectedAnswers, setSelectedAnswers] = useState<(number | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [graded, setGraded] = useState<Graded[]>([]);
+  const [score, setScore] = useState(0);
 
   const fetchQuestions = async () => {
     setLoading(true);
@@ -41,7 +48,7 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
     // First check if questions already exist
     const { data: existing } = await (supabase as any)
       .from("quiz_questions")
-      .select("*")
+      .select("id, lesson_id, question, options, order_index")
       .eq("lesson_id", lessonId);
 
     if (existing && existing.length > 0) {
@@ -95,26 +102,22 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
 
   const submitQuiz = async () => {
     if (!user) return;
-    const score = questions.reduce((acc, q, i) => {
-      return acc + (selectedAnswers[i] === q.correct_answer ? 1 : 0);
-    }, 0);
-
-    const { error } = await (supabase as any).from("quiz_attempts").insert({
-      user_id: user.id,
-      lesson_id: lessonId,
-      answers: selectedAnswers,
-      score,
-      total: questions.length,
+    const { data, error } = await (supabase as any).rpc("grade_quiz", {
+      _lesson_id: lessonId,
+      _answers: selectedAnswers,
     });
 
-    if (error) toast.error("Failed to save quiz results");
+    if (error || !data) {
+      toast.error("Failed to save quiz results");
+      return;
+    }
 
+    setGraded(data.questions ?? []);
+    setScore(data.score ?? 0);
     setSubmitted(true);
     setShowResults(true);
-    toast.success(`You scored ${score}/${questions.length}!`);
+    toast.success(`You scored ${data.score}/${data.total}!`);
   };
-
-  const score = questions.reduce((acc, q, i) => acc + (selectedAnswers[i] === q.correct_answer ? 1 : 0), 0);
 
   if (loading) {
     return (
@@ -148,7 +151,8 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
 
         <div className="space-y-4">
           {questions.map((q, i) => {
-            const isCorrect = selectedAnswers[i] === q.correct_answer;
+            const g = graded.find((x) => x.id === q.id);
+            const isCorrect = g?.is_correct ?? false;
             return (
               <div key={q.id || i} className="rounded-lg border border-border/50 p-4">
                 <div className="flex items-start gap-2 mb-2">
@@ -157,13 +161,13 @@ const QuizSection = ({ lessonId, lessonTitle, lessonContent, onClose }: QuizSect
                 </div>
                 <div className="ml-6 space-y-1">
                   {q.options.map((opt, j) => (
-                    <div key={j} className={`text-xs rounded px-2 py-1 ${j === q.correct_answer ? "text-primary bg-primary/10" : j === selectedAnswers[i] && j !== q.correct_answer ? "text-destructive bg-destructive/10" : "text-muted-foreground"}`}>
+                    <div key={j} className={`text-xs rounded px-2 py-1 ${j === g?.correct_answer ? "text-primary bg-primary/10" : j === selectedAnswers[i] && j !== g?.correct_answer ? "text-destructive bg-destructive/10" : "text-muted-foreground"}`}>
                       {opt}
                     </div>
                   ))}
                 </div>
-                {q.explanation && (
-                  <p className="mt-2 ml-6 text-xs text-muted-foreground italic">{q.explanation}</p>
+                {g?.explanation && (
+                  <p className="mt-2 ml-6 text-xs text-muted-foreground italic">{g.explanation}</p>
                 )}
               </div>
             );
