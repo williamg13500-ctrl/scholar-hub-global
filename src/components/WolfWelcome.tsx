@@ -23,8 +23,13 @@ export const WELCOME_VIDEO = {
 
 const PILLARS = ["LEARN", "BUILD", "PROVE", "RESEARCH", "INNOVATE"];
 
+/** Fraction of the video at which the wolf raises its head and howls. */
+const HOWL_AT = 0.72;
+
 const WolfWelcome = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const howlPlayedRef = useRef(false);
   const [hasVideo, setHasVideo] = useState(true);
   const [muted, setMuted] = useState(true);
   const [cinematic, setCinematic] = useState(true);
@@ -40,8 +45,30 @@ const WolfWelcome = () => {
 
   const endIntro = () => setCinematic(false);
 
+  const playHowl = () => {
+    const a = audioRef.current;
+    if (!a || howlPlayedRef.current) return;
+    howlPlayedRef.current = true;
+    a.currentTime = 0;
+    a.volume = 0.9;
+    void a.play().catch(() => undefined);
+  };
+
+  /** Fires the howl at the moment the wolf lifts its head, only with sound on. */
+  const syncHowl = () => {
+    const v = videoRef.current;
+    if (!v || muted || !v.duration) return;
+    if (v.currentTime / v.duration >= HOWL_AT) playHowl();
+  };
+
   const replay = () => {
     setCinematic(true);
+    howlPlayedRef.current = false;
+    const a = audioRef.current;
+    if (a) {
+      a.pause();
+      a.currentTime = 0;
+    }
     const v = videoRef.current;
     if (v) {
       v.currentTime = 0;
@@ -56,6 +83,17 @@ const WolfWelcome = () => {
     if (v) {
       v.muted = next;
       if (!next) void v.play().catch(() => undefined);
+    }
+    if (next) {
+      // Muting: stop the howl immediately.
+      const a = audioRef.current;
+      if (a) a.pause();
+    } else {
+      // Unmuting: if the howl moment already passed, let the visitor hear it now.
+      if (v && v.duration && v.currentTime / v.duration >= HOWL_AT) {
+        howlPlayedRef.current = false;
+      }
+      playHowl();
     }
   };
 
@@ -83,6 +121,7 @@ const WolfWelcome = () => {
             playsInline
             preload="metadata"
             aria-hidden="true"
+            onTimeUpdate={syncHowl}
             onError={() => setHasVideo(false)}
           >
             <source src={WELCOME_VIDEO.mp4} type="video/mp4" />
@@ -96,6 +135,9 @@ const WolfWelcome = () => {
             height={1080}
           />
         )}
+
+        {/* Real wolf howl — public-domain recording, plays only after sound is enabled */}
+        <audio ref={audioRef} src={WELCOME_VIDEO.audio} preload="auto" aria-hidden="true" />
 
         {/* Atmosphere */}
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/20 to-background" />
@@ -137,10 +179,21 @@ const WolfWelcome = () => {
           <button
             type="button"
             onClick={toggleSound}
-            aria-label={muted ? "Unmute welcome video" : "Mute welcome video"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+            aria-label={muted ? "Turn sound on and hear the wolf howl" : "Mute welcome video"}
+            aria-pressed={!muted}
+            className={
+              muted
+                ? "flex h-10 items-center gap-2 rounded-full border border-primary/60 bg-primary/20 px-4 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-primary backdrop-blur transition-colors hover:bg-primary/30 animate-pulse-glow"
+                : "flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+            }
           >
-            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            {muted ? (
+              <>
+                <VolumeX size={16} /> Hear the howl
+              </>
+            ) : (
+              <Volume2 size={17} />
+            )}
           </button>
           <button
             type="button"
