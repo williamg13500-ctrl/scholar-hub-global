@@ -179,10 +179,21 @@ const WolfWelcome = () => {
           <button
             type="button"
             onClick={toggleSound}
-            aria-label={muted ? "Unmute welcome video" : "Mute welcome video"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+            aria-label={muted ? "Turn sound on and hear the wolf howl" : "Mute welcome video"}
+            aria-pressed={!muted}
+            className={
+              muted
+                ? "flex h-10 items-center gap-2 rounded-full border border-primary/60 bg-primary/20 px-4 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-primary backdrop-blur transition-colors hover:bg-primary/30 animate-pulse-glow"
+                : "flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+            }
           >
-            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            {muted ? (
+              <>
+                <VolumeX size={16} /> Hear the howl
+              </>
+            ) : (
+              <Volume2 size={17} />
+            )}
           </button>
           <button
             type="button"
