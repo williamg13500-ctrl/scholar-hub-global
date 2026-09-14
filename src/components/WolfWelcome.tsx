@@ -121,6 +121,7 @@ const WolfWelcome = () => {
             playsInline
             preload="metadata"
             aria-hidden="true"
+            onTimeUpdate={syncHowl}
             onError={() => setHasVideo(false)}
           >
             <source src={WELCOME_VIDEO.mp4} type="video/mp4" />
