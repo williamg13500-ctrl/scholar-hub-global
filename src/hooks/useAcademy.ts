@@ -216,7 +216,7 @@ export const useLessonDetail = (lessonId?: string) => {
       let questions: QuizQuestion[] = [];
       if (quiz) {
         const { data } = await db
-          .from("quiz_questions")
+          .from("quiz_questions_public")
           .select("id, quiz_id, lesson_id, question, question_type, options, order_index")
           .eq("quiz_id", quiz.id)
           .order("order_index");
