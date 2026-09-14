@@ -136,6 +136,9 @@ const WolfWelcome = () => {
           />
         )}
 
+        {/* Real wolf howl — public-domain recording, plays only after sound is enabled */}
+        <audio ref={audioRef} src={WELCOME_VIDEO.audio} preload="auto" aria-hidden="true" />
+
         {/* Atmosphere */}
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/20 to-background" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-background/60" />
