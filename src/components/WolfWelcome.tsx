@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, VolumeX, RotateCcw, ChevronDown } from "lucide-react";
+import { Volume2, RotateCcw, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import wolfPoster from "@/assets/wolf-welcome-poster.jpg";
 import wolfVideoAsset from "@/assets/media/wolf-welcome.mp4.asset.json";
@@ -31,7 +31,7 @@ const WolfWelcome = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const howlPlayedRef = useRef(false);
   const [hasVideo, setHasVideo] = useState(true);
-  const [muted, setMuted] = useState(true);
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const [cinematic, setCinematic] = useState(true);
   const [reduced, setReduced] = useState(false);
 
@@ -48,18 +48,46 @@ const WolfWelcome = () => {
   const playHowl = () => {
     const a = audioRef.current;
     if (!a || howlPlayedRef.current) return;
-    howlPlayedRef.current = true;
     a.currentTime = 0;
-    a.volume = 0.9;
-    void a.play().catch(() => undefined);
+    a.volume = 1;
+    void a
+      .play()
+      .then(() => {
+        howlPlayedRef.current = true;
+        setSoundBlocked(false);
+      })
+      .catch(() => setSoundBlocked(true));
   };
 
-  /** Fires the howl at the moment the wolf lifts its head, only with sound on. */
+  /** Fires the howl at the moment the wolf lifts its head. */
   const syncHowl = () => {
     const v = videoRef.current;
-    if (!v || muted || !v.duration) return;
+    if (!v || !v.duration) return;
     if (v.currentTime / v.duration >= HOWL_AT) playHowl();
   };
+
+  /** Sound is mandatory: try immediately, and again on the first user gesture. */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v) {
+      v.muted = false;
+      v.volume = 1;
+      void v.play().catch(() => setSoundBlocked(true));
+    }
+    const unlock = () => {
+      const vid = videoRef.current;
+      if (vid) {
+        vid.muted = false;
+        void vid.play().catch(() => undefined);
+      }
+      const a = audioRef.current;
+      if (a && a.paused && !howlPlayedRef.current) playHowl();
+      setSoundBlocked(false);
+    };
+    const events = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+    events.forEach((e) => window.addEventListener(e, unlock, { once: true, passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, unlock));
+  }, []);
 
   const replay = () => {
     setCinematic(true);
@@ -72,28 +100,8 @@ const WolfWelcome = () => {
     const v = videoRef.current;
     if (v) {
       v.currentTime = 0;
+      v.muted = false;
       void v.play().catch(() => undefined);
-    }
-  };
-
-  const toggleSound = () => {
-    const v = videoRef.current;
-    const next = !muted;
-    setMuted(next);
-    if (v) {
-      v.muted = next;
-      if (!next) void v.play().catch(() => undefined);
-    }
-    if (next) {
-      // Muting: stop the howl immediately.
-      const a = audioRef.current;
-      if (a) a.pause();
-    } else {
-      // Unmuting: if the howl moment already passed, let the visitor hear it now.
-      if (v && v.duration && v.currentTime / v.duration >= HOWL_AT) {
-        howlPlayedRef.current = false;
-      }
-      playHowl();
     }
   };
 
