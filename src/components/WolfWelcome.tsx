@@ -24,7 +24,7 @@ export const WELCOME_VIDEO = {
 const PILLARS = ["LEARN", "BUILD", "PROVE", "RESEARCH", "INNOVATE"];
 
 /** Fraction of the video at which the wolf raises its head and howls. */
-const HOWL_AT = 0.52;
+const HOWL_AT = 0.72;
 
 const WolfWelcome = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
