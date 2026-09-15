@@ -124,7 +124,7 @@ const WolfWelcome = () => {
             className="absolute inset-0 h-full w-full object-cover"
             poster={wolfPoster}
             autoPlay={!reduced}
-            muted={muted}
+            muted={false}
             loop
             playsInline
             preload="metadata"
@@ -184,25 +184,23 @@ const WolfWelcome = () => {
 
         {/* Accessible controls */}
         <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={muted ? "Turn sound on and hear the wolf howl" : "Mute welcome video"}
-            aria-pressed={!muted}
-            className={
-              muted
-                ? "flex h-10 items-center gap-2 rounded-full border border-primary/60 bg-primary/20 px-4 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-primary backdrop-blur transition-colors hover:bg-primary/30 animate-pulse-glow"
-                : "flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
-            }
-          >
-            {muted ? (
-              <>
-                <VolumeX size={16} /> Hear the howl
-              </>
-            ) : (
-              <Volume2 size={17} />
-            )}
-          </button>
+          {soundBlocked && (
+            <button
+              type="button"
+              onClick={() => {
+                const v = videoRef.current;
+                if (v) {
+                  v.muted = false;
+                  void v.play().catch(() => undefined);
+                }
+                playHowl();
+              }}
+              aria-label="Enable sound and hear the wolf howl"
+              className="flex h-10 items-center gap-2 rounded-full border border-primary/60 bg-primary/20 px-4 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-primary backdrop-blur transition-colors hover:bg-primary/30 animate-pulse-glow"
+            >
+              <Volume2 size={16} /> Hear the howl
+            </button>
+          )}
           <button
             type="button"
             onClick={replay}
