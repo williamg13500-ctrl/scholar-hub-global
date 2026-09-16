@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PortalLayout from "@/components/PortalLayout";
+
 import Index from "./pages/Index";
 import AboutPage from "./pages/AboutPage";
 import SchoolsPage from "./pages/SchoolsPage";
@@ -36,7 +38,11 @@ import ProfilePage from "./pages/ProfilePage";
 import ProjectsPage from "./pages/ProjectsPage";
 import AdminPage from "./pages/AdminPage";
 import CertificatePage from "./pages/CertificatePage";
+import AcademicRecordPage from "./pages/AcademicRecordPage";
+import CredentialsPage from "./pages/CredentialsPage";
+import MyAssignmentsPage from "./pages/MyAssignmentsPage";
 import NotFound from "./pages/NotFound";
+
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +60,14 @@ const LegacyCatalogCourse = () => {
   const { courseSlug = "" } = useParams();
   return <Navigate to={`/courses/${courseSlug}`} replace />;
 };
+
+/** Every authenticated page shares the portal shell: sidebar, top bar and mobile tab bar. */
+const Portal = ({ children, adminOnly }: { children: React.ReactNode; adminOnly?: boolean }) => (
+  <ProtectedRoute adminOnly={adminOnly}>
+    <PortalLayout>{children}</PortalLayout>
+  </ProtectedRoute>
+);
+
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -93,86 +107,29 @@ const App = () => (
             <Route path="/auth" element={<AuthPage />} />
 
             {/* Student portal */}
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/courses"
-              element={
-                <ProtectedRoute>
-                  <CoursesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/courses/:courseId"
-              element={
-                <ProtectedRoute>
-                  <CourseDetailPage />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/dashboard" element={<Portal><Dashboard /></Portal>} />
+            <Route path="/portal/courses" element={<Portal><CoursesPage /></Portal>} />
+            <Route path="/portal/courses/:courseId" element={<Portal><CourseDetailPage /></Portal>} />
             <Route
               path="/portal/courses/:courseId/assignments/:assignmentId"
-              element={
-                <ProtectedRoute>
-                  <AssignmentPage />
-                </ProtectedRoute>
-              }
+              element={<Portal><AssignmentPage /></Portal>}
             />
             <Route
               path="/portal/courses/:courseId/lessons/:lessonId"
-              element={
-                <ProtectedRoute>
-                  <LessonPage />
-                </ProtectedRoute>
-              }
+              element={<Portal><LessonPage /></Portal>}
             />
-            <Route
-              path="/chat"
-              element={
-                <ProtectedRoute>
-                  <ChatPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/projects"
-              element={
-                <ProtectedRoute>
-                  <ProjectsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute adminOnly>
-                  <AdminPage />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/portal/assignments" element={<Portal><MyAssignmentsPage /></Portal>} />
+            <Route path="/portal/record" element={<Portal><AcademicRecordPage /></Portal>} />
+            <Route path="/portal/credentials" element={<Portal><CredentialsPage /></Portal>} />
+            <Route path="/chat" element={<Portal><ChatPage /></Portal>} />
+            <Route path="/profile" element={<Portal><ProfilePage /></Portal>} />
+            <Route path="/projects" element={<Portal><ProjectsPage /></Portal>} />
+            <Route path="/admin" element={<Portal adminOnly><AdminPage /></Portal>} />
             <Route
               path="/certificates/:certificateId"
-              element={
-                <ProtectedRoute>
-                  <CertificatePage />
-                </ProtectedRoute>
-              }
+              element={<Portal><CertificatePage /></Portal>}
             />
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

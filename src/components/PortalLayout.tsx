@@ -210,7 +210,7 @@ const PortalLayout = ({ children }: { children: ReactNode }) => {
           </div>
         </header>
 
-        <main className="pb-24 lg:pb-0">{children}</main>
+        <div className="pb-24 lg:pb-0">{children}</div>
       </div>
 
       {/* Mobile bottom navigation */}

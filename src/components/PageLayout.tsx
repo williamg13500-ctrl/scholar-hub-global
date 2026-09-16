@@ -43,9 +43,9 @@ export const PageHeader = ({
   stats?: { label: string; value: string }[];
   children?: ReactNode;
 }) => (
-  <section className="relative overflow-hidden border-b border-border/40 py-7 sm:py-9">
-    <div className="aurora aurora-a" />
-    <div className="container relative z-10 mx-auto px-5 sm:px-6">
+  <section className="border-b border-border py-7 sm:py-9">
+    <div className="container mx-auto px-5 sm:px-6">
+
       {crumbs && <Breadcrumbs items={crumbs} />}
       <p className="mb-2 font-heading text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
         {eyebrow}

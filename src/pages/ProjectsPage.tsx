@@ -1,5 +1,4 @@
 import { useState } from "react";
-import AppHeader from "@/components/AppHeader";
 import { useMyProjectRequests, useCreateProjectRequest } from "@/hooks/useProjectRequests";
 import { Loader2, Plus, Rocket } from "lucide-react";
 import { toast } from "sonner";
@@ -54,7 +53,6 @@ const ProjectsPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
       <main className="container mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
