@@ -15,13 +15,17 @@ export const programCourseCodes = (program: Program): string[] => {
   return codes;
 };
 
-/** Catalog slugs for a program's courses — used to create real enrolments on acceptance. */
+/**
+ * Course keys (catalog codes plus slugs) for a program's pathway — used to create
+ * real enrolments on acceptance. The backend matches a course by either key.
+ */
 export const programCourseSlugs = (programSlug: string): string[] => {
   const program = programs.find((p) => p.slug === programSlug);
   if (!program) return [];
-  return programCourseCodes(program)
-    .map((code) => getCourseByCode(code)?.slug)
-    .filter((s): s is string => !!s);
+  const codes = programCourseCodes(program);
+  const slugs = codes.map((code) => getCourseByCode(code)?.slug).filter((s): s is string => !!s);
+  return Array.from(new Set([...codes, ...slugs]));
 };
+
 
 export const admissionsPrograms = programs;
