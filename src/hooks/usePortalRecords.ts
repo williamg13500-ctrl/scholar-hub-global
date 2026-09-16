@@ -63,7 +63,9 @@ export const useAcademicRecord = () => {
         return {
           courseId: e.course_id,
           title: course?.title ?? "Course",
-          level: course?.level ?? null,
+          catalogCode: course?.catalog_code ?? null,
+          slug: course?.slug ?? null,
+
           subject: course?.subject ?? course?.category ?? null,
           progress: e.progress ?? 0,
           completed: (e.progress ?? 0) >= 100,
