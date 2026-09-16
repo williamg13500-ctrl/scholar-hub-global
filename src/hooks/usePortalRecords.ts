@@ -170,3 +170,64 @@ export const useMyAssignments = () => {
     },
   });
 };
+
+export interface LectureRow {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  moduleTitle: string | null;
+  title: string;
+  objective: string | null;
+  minutes: number;
+  completed: boolean;
+  lastOpenedAt: string | null;
+}
+
+/** The lecture library: every published lesson across the student's enrolled courses. */
+export const useMyLectures = () => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["portal", "lectures", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<LectureRow[]> => {
+      const { data: enrollments, error } = await db
+        .from("enrollments")
+        .select("course_id")
+        .eq("user_id", user!.id);
+      if (error) throw error;
+      const courseIds = ((enrollments ?? []) as any[]).map((e) => e.course_id);
+      if (!courseIds.length) return [];
+
+      const [{ data: lessons }, { data: courses }, { data: modules }, { data: progress }] = await Promise.all([
+        db
+          .from("lessons")
+          .select("*")
+          .in("course_id", courseIds)
+          .eq("is_published", true)
+          .order("order_index"),
+        db.from("courses").select("id, title").in("id", courseIds),
+        db.from("modules").select("id, title").in("course_id", courseIds),
+        db.from("lesson_progress").select("*").eq("user_id", user!.id),
+      ]);
+
+      const courseTitle = new Map(((courses ?? []) as any[]).map((c) => [c.id, c.title]));
+      const moduleTitle = new Map(((modules ?? []) as any[]).map((m) => [m.id, m.title]));
+      const progressByLesson = new Map(((progress ?? []) as any[]).map((p) => [p.lesson_id, p]));
+
+      return ((lessons ?? []) as any[]).map((l) => {
+        const p = progressByLesson.get(l.id);
+        return {
+          id: l.id,
+          courseId: l.course_id,
+          courseTitle: courseTitle.get(l.course_id) ?? "Course",
+          moduleTitle: l.module_id ? (moduleTitle.get(l.module_id) ?? null) : null,
+          title: l.title,
+          objective: l.objective ?? null,
+          minutes: l.estimated_minutes ?? 0,
+          completed: !!p?.completed,
+          lastOpenedAt: p?.last_opened_at ?? null,
+        };
+      });
+    },
+  });
+};
