@@ -14,7 +14,7 @@ const AcademicRecordPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 sm:px-6">
-      <Seo title="Academic record — Scholars University" description="Your enrolled courses, progress and recorded grades." path="/portal/record" noindex />
+      <Seo title="Academic record — Scholars University" description="Your enrolled courses, progress and recorded grades." path="/portal/record" noIndex />
       <PortalPageHeader
         title="Academic record"
         description="Every course you are enrolled in, with recorded progress and any grades released by your instructor."

@@ -30,7 +30,7 @@ const MyAssignmentsPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 sm:px-6">
-      <Seo title="Assignments — Scholars University" description="Assignments across your enrolled courses." path="/portal/assignments" noindex />
+      <Seo title="Assignments — Scholars University" description="Assignments across your enrolled courses." path="/portal/assignments" noIndex />
       <PortalPageHeader
         title="Assignments"
         description="Every published assignment across the courses you are enrolled in."
