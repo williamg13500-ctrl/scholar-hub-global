@@ -61,6 +61,14 @@ const LegacyCatalogCourse = () => {
   return <Navigate to={`/courses/${courseSlug}`} replace />;
 };
 
+/** Every authenticated page shares the portal shell: sidebar, top bar and mobile tab bar. */
+const Portal = ({ children, adminOnly }: { children: React.ReactNode; adminOnly?: boolean }) => (
+  <ProtectedRoute adminOnly={adminOnly}>
+    <PortalLayout>{children}</PortalLayout>
+  </ProtectedRoute>
+);
+
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
