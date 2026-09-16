@@ -45,14 +45,17 @@ const WolfWelcome = () => {
 
   const endIntro = () => setCinematic(false);
 
+  /** One lone wolf, once: never layer the howl over itself. */
   const playHowl = () => {
     const a = audioRef.current;
     if (!a || howlPlayedRef.current) return;
+    if (!a.paused && !a.ended) return;
     howlPlayedRef.current = true;
     a.currentTime = 0;
-    a.volume = 0.9;
+    a.volume = 0.85;
     void a.play().catch(() => undefined);
   };
+
 
   /** Fires the howl at the moment the wolf lifts its head, only with sound on. */
   const syncHowl = () => {
