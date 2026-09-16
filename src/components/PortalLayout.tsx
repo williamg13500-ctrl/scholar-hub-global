@@ -44,7 +44,9 @@ const primaryNav: NavItem[] = [
     icon: BookOpen,
     match: (p) => p.startsWith("/portal/courses"),
   },
+  { to: "/portal/lectures", label: "Lectures", icon: Library },
   { to: "/portal/assignments", label: "Assignments", icon: ClipboardList },
+
   { to: "/portal/application", label: "My application", icon: FileText },
 
   { to: "/portal/record", label: "Academic record", icon: GraduationCap },

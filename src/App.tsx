@@ -41,6 +41,8 @@ import CertificatePage from "./pages/CertificatePage";
 import AcademicRecordPage from "./pages/AcademicRecordPage";
 import CredentialsPage from "./pages/CredentialsPage";
 import MyAssignmentsPage from "./pages/MyAssignmentsPage";
+import LecturesPage from "./pages/LecturesPage";
+
 import ApplicationPage from "./pages/ApplicationPage";
 import MyProgramPage from "./pages/MyProgramPage";
 
@@ -121,7 +123,9 @@ const App = () => (
               path="/portal/courses/:courseId/lessons/:lessonId"
               element={<Portal><LessonPage /></Portal>}
             />
+            <Route path="/portal/lectures" element={<Portal><LecturesPage /></Portal>} />
             <Route path="/portal/assignments" element={<Portal><MyAssignmentsPage /></Portal>} />
+
             <Route path="/portal/application" element={<Portal><ApplicationPage /></Portal>} />
             <Route path="/portal/program" element={<Portal><MyProgramPage /></Portal>} />
 
