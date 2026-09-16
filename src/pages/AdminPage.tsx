@@ -43,7 +43,9 @@ const AdminPage = () => {
             ))}
           </div>
 
+          {tab === "admissions" && <AdmissionsQueue />}
           {tab === "courses" && <AdminCourses />}
+
           {tab === "lessons" && <AdminLessons />}
           {tab === "assignments" && <AdminAssignments />}
           {tab === "departments" && <AdminDepartments />}
