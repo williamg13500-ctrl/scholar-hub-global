@@ -54,8 +54,9 @@ const WolfWelcome = () => {
     void a.play().catch(() => undefined);
   };
 
-/** Fires the howl at the moment the wolf lifts its head, only with sound on. */
-const syncHowl = () => {
+  /** Fires the howl at the moment the wolf lifts its head, only with sound on. */
+  const syncHowl = () => {
+
     const v = videoRef.current;
     if (!v || muted || !v.duration) return;
     const at = v.currentTime / v.duration;
