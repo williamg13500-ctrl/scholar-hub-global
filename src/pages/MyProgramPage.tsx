@@ -93,7 +93,8 @@ const MyProgramPage = () => {
                   <tbody>
                     {stage.courses.map((code) => {
                       const course = getCourseByCode(code);
-                      const row = course ? rowFor(course.title) : undefined;
+                      const row = rowFor(code);
+
                       const status = !row
                         ? "Not enrolled"
                         : row.completed
