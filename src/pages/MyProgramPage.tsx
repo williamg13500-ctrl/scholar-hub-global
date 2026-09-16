@@ -15,8 +15,15 @@ const MyProgramPage = () => {
     ? admissionsPrograms.find((p) => p.slug === accepted.program_slug)
     : null;
 
-  const rowFor = (title: string) =>
-    (record ?? []).find((r) => r.title.toLowerCase() === title.toLowerCase());
+  const rowFor = (code: string) => {
+    const course = getCourseByCode(code);
+    return (record ?? []).find(
+      (r) =>
+        r.catalogCode === code ||
+        (course && (r.slug === course.slug || r.title.toLowerCase() === course.title.toLowerCase())),
+    );
+  };
+
 
   return (
     <div className="container mx-auto px-4 py-8 sm:px-6">
