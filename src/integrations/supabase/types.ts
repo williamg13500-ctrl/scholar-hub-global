@@ -262,6 +262,7 @@ export type Database = {
       }
       courses: {
         Row: {
+          catalog_code: string | null
           category: string
           content_source: string
           created_at: string
@@ -289,6 +290,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          catalog_code?: string | null
           category?: string
           content_source?: string
           created_at?: string
@@ -316,6 +318,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          catalog_code?: string | null
           category?: string
           content_source?: string
           created_at?: string
