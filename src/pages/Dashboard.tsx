@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award, PlayCircle, CheckCircle2, Clock } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
 import { useProfile } from "@/hooks/useProfile";
 import { useCourses, useDepartments, useEnrollments } from "@/hooks/useCatalog";
 import { useLearningOverview } from "@/hooks/useAcademy";
@@ -55,7 +54,6 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
 
       <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>

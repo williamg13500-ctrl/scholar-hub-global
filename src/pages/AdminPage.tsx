@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import AppHeader from "@/components/AppHeader";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -22,7 +21,6 @@ const AdminPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
 
       <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Clock, BarChart3, CheckCircle2, Search, AlertTriangle, Loader2, BookOpen, User } from "lucide-react";
 import { toast } from "sonner";
-import AppHeader from "@/components/AppHeader";
 import { useCatalog, useEnrollInCourse } from "@/hooks/useAcademy";
 import { useEnrollments } from "@/hooks/useCatalog";
 import Seo from "@/components/Seo";
@@ -83,7 +82,6 @@ const CoursesPage = () => {
           })),
         }}
       />
-      <AppHeader />
 
       <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>

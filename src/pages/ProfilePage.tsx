@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Save, User, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import AppHeader from "@/components/AppHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 
@@ -34,7 +33,6 @@ const ProfilePage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
 
       <main className="container mx-auto max-w-2xl px-4 sm:px-6 py-8 sm:py-10">
         {isLoading ? (
