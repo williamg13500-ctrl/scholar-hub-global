@@ -107,86 +107,29 @@ const App = () => (
             <Route path="/auth" element={<AuthPage />} />
 
             {/* Student portal */}
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/courses"
-              element={
-                <ProtectedRoute>
-                  <CoursesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/courses/:courseId"
-              element={
-                <ProtectedRoute>
-                  <CourseDetailPage />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/dashboard" element={<Portal><Dashboard /></Portal>} />
+            <Route path="/portal/courses" element={<Portal><CoursesPage /></Portal>} />
+            <Route path="/portal/courses/:courseId" element={<Portal><CourseDetailPage /></Portal>} />
             <Route
               path="/portal/courses/:courseId/assignments/:assignmentId"
-              element={
-                <ProtectedRoute>
-                  <AssignmentPage />
-                </ProtectedRoute>
-              }
+              element={<Portal><AssignmentPage /></Portal>}
             />
             <Route
               path="/portal/courses/:courseId/lessons/:lessonId"
-              element={
-                <ProtectedRoute>
-                  <LessonPage />
-                </ProtectedRoute>
-              }
+              element={<Portal><LessonPage /></Portal>}
             />
-            <Route
-              path="/chat"
-              element={
-                <ProtectedRoute>
-                  <ChatPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/projects"
-              element={
-                <ProtectedRoute>
-                  <ProjectsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute adminOnly>
-                  <AdminPage />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/portal/assignments" element={<Portal><MyAssignmentsPage /></Portal>} />
+            <Route path="/portal/record" element={<Portal><AcademicRecordPage /></Portal>} />
+            <Route path="/portal/credentials" element={<Portal><CredentialsPage /></Portal>} />
+            <Route path="/chat" element={<Portal><ChatPage /></Portal>} />
+            <Route path="/profile" element={<Portal><ProfilePage /></Portal>} />
+            <Route path="/projects" element={<Portal><ProjectsPage /></Portal>} />
+            <Route path="/admin" element={<Portal adminOnly><AdminPage /></Portal>} />
             <Route
               path="/certificates/:certificateId"
-              element={
-                <ProtectedRoute>
-                  <CertificatePage />
-                </ProtectedRoute>
-              }
+              element={<Portal><CertificatePage /></Portal>}
             />
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
