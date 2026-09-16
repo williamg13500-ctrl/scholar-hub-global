@@ -10,6 +10,8 @@ import {
   Bot,
   User as UserIcon,
   Library,
+  FileText,
+
   Shield,
   LogOut,
   Search,
