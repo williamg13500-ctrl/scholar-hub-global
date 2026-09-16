@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PortalLayout from "@/components/PortalLayout";
+
 import Index from "./pages/Index";
 import AboutPage from "./pages/AboutPage";
 import SchoolsPage from "./pages/SchoolsPage";
@@ -36,7 +38,11 @@ import ProfilePage from "./pages/ProfilePage";
 import ProjectsPage from "./pages/ProjectsPage";
 import AdminPage from "./pages/AdminPage";
 import CertificatePage from "./pages/CertificatePage";
+import AcademicRecordPage from "./pages/AcademicRecordPage";
+import CredentialsPage from "./pages/CredentialsPage";
+import MyAssignmentsPage from "./pages/MyAssignmentsPage";
 import NotFound from "./pages/NotFound";
+
 
 const queryClient = new QueryClient({
   defaultOptions: {
