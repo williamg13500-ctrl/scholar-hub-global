@@ -1,23 +1,26 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2 } from "lucide-react";
+import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2, Inbox } from "lucide-react";
 import { toast } from "sonner";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
 import { useAuth } from "@/hooks/useAuth";
+import AdmissionsQueue from "@/components/admin/AdmissionsQueue";
 
-type Tab = "courses" | "lessons" | "departments" | "users" | "assignments";
+type Tab = "admissions" | "courses" | "lessons" | "departments" | "users" | "assignments";
 
 const AdminPage = () => {
-  const [tab, setTab] = useState<Tab>("courses");
+  const [tab, setTab] = useState<Tab>("admissions");
 
   const tabs: { key: Tab; label: string; icon: any }[] = [
+    { key: "admissions", label: "Admissions", icon: Inbox },
     { key: "courses", label: "Courses", icon: BookOpen },
     { key: "lessons", label: "Lessons", icon: FileText },
     { key: "assignments", label: "Assignments", icon: ClipboardList },
     { key: "departments", label: "Departments", icon: Layers },
     { key: "users", label: "Users", icon: Users },
   ];
+
 
   return (
     <div className="min-h-screen bg-background">
