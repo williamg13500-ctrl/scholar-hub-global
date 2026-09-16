@@ -4,13 +4,14 @@ import { Link } from "react-router-dom";
 import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_URL } from "@/data/schools";
 
 const steps = [
-  { title: "1. Choose a program", body: "Review the schools and pick the program and level that matches your goals." },
-  { title: "2. Send an enquiry", body: "Contact us by email or WhatsApp with your background and the program you want." },
-  { title: "3. Short conversation", body: "We confirm the right starting level, delivery format and expected time commitment." },
-  { title: "4. Create your account", body: "Register as a student and get access to your courses, lessons and assessments." },
-  { title: "5. Learn and build", body: "Work through lessons, exercises and quizzes, and complete project work with mentorship." },
-  { title: "6. Complete and certify", body: "Finish the completion criteria and receive your certificate of completion." },
+  { title: "1. Create your account", body: "Register for a Scholars University account — your application and studies live in the same portal." },
+  { title: "2. Choose a program", body: "Pick the program and level that matches your goals from the published curriculum." },
+  { title: "3. Submit your application", body: "Tell us your background, goals and weekly time commitment. You can track the status in your portal." },
+  { title: "4. Admissions review", body: "Admissions reviews your application and may ask for more information before a decision." },
+  { title: "5. Acceptance and enrolment", body: "On acceptance your program courses are added to your portal automatically." },
+  { title: "6. Learn, build and certify", body: "Work through lessons, assessments and project work, then receive your certificate of completion." },
 ];
+
 
 const faqs = [
   { q: "What levels do you offer?", a: "Programs run at Foundation, Intermediate, Advanced and Professional levels. Foundation programs assume no prior experience." },
@@ -42,11 +43,12 @@ const AdmissionsPage = () => (
       title="Apply or enquire — start where you actually are"
       intro="Scholars University is open to beginners, working professionals, career changers and organisations training their teams. There is no entrance exam; we place you at the level that fits your experience."
     >
-      <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener" className="btn-primary">
+      <Link to="/portal/application" className="btn-primary">Start an application</Link>
+      <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener" className="btn-ghost">
         Enquire on WhatsApp
       </a>
-      <Link to="/contact" className="btn-ghost">Send an Enquiry</Link>
     </PageHero>
+
 
     <section className="py-14 sm:py-20">
       <div className="container mx-auto px-5 sm:px-6">

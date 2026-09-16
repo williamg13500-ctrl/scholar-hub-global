@@ -10,6 +10,8 @@ import {
   Bot,
   User as UserIcon,
   Library,
+  FileText,
+
   Shield,
   LogOut,
   Search,
@@ -35,6 +37,7 @@ interface NavItem {
 
 const primaryNav: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/portal/program", label: "My program", icon: GraduationCap },
   {
     to: "/portal/courses",
     label: "Courses",
@@ -42,6 +45,8 @@ const primaryNav: NavItem[] = [
     match: (p) => p.startsWith("/portal/courses"),
   },
   { to: "/portal/assignments", label: "Assignments", icon: ClipboardList },
+  { to: "/portal/application", label: "My application", icon: FileText },
+
   { to: "/portal/record", label: "Academic record", icon: GraduationCap },
   { to: "/portal/credentials", label: "Credentials", icon: Award },
   { to: "/projects", label: "Projects", icon: Rocket },

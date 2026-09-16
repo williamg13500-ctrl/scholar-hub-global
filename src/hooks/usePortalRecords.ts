@@ -7,6 +7,8 @@ const db = supabase as any;
 export interface RecordRow {
   courseId: string;
   title: string;
+  catalogCode: string | null;
+  slug: string | null;
   level: string | null;
   subject: string | null;
   progress: number;
@@ -16,6 +18,7 @@ export interface RecordRow {
   gradedPoints: number | null;
   possiblePoints: number | null;
 }
+
 
 /** Transcript-style rows built only from real enrolment, progress and grade records. */
 export const useAcademicRecord = () => {
@@ -60,7 +63,11 @@ export const useAcademicRecord = () => {
         return {
           courseId: e.course_id,
           title: course?.title ?? "Course",
+          catalogCode: course?.catalog_code ?? null,
+          slug: course?.slug ?? null,
           level: course?.level ?? null,
+
+
           subject: course?.subject ?? course?.category ?? null,
           progress: e.progress ?? 0,
           completed: (e.progress ?? 0) >= 100,
