@@ -54,11 +54,17 @@ const WolfWelcome = () => {
     void a.play().catch(() => undefined);
   };
 
-  /** Fires the howl at the moment the wolf lifts its head, only with sound on. */
-  const syncHowl = () => {
+/** Fires the howl at the moment the wolf lifts its head, only with sound on. */
+const syncHowl = () => {
     const v = videoRef.current;
     if (!v || muted || !v.duration) return;
-    if (v.currentTime / v.duration >= HOWL_AT) playHowl();
+    const at = v.currentTime / v.duration;
+    // The video loops: arm the next howl again once playback wraps to the start.
+    if (at < HOWL_AT) {
+      howlPlayedRef.current = false;
+      return;
+    }
+    playHowl();
   };
 
   const replay = () => {
@@ -88,14 +94,15 @@ const WolfWelcome = () => {
       // Muting: stop the howl immediately.
       const a = audioRef.current;
       if (a) a.pause();
-    } else {
-      // Unmuting: if the howl moment already passed, let the visitor hear it now.
-      if (v && v.duration && v.currentTime / v.duration >= HOWL_AT) {
-        howlPlayedRef.current = false;
-      }
-      playHowl();
+      return;
     }
+    // Unmuting: only howl now if the wolf has already raised its head;
+    // otherwise wait for the real moment via syncHowl().
+    const past = !!v && !!v.duration && v.currentTime / v.duration >= HOWL_AT;
+    howlPlayedRef.current = false;
+    if (past) playHowl();
   };
+
 
   return (
     <section
