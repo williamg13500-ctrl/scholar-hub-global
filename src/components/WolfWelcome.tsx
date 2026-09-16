@@ -97,9 +97,10 @@ const WolfWelcome = () => {
       if (a) a.pause();
       return;
     }
-    // Unmuting: only howl now if the wolf has already raised its head;
-    // otherwise wait for the real moment via syncHowl().
-    const past = !!v && !!v.duration && v.currentTime / v.duration >= HOWL_AT;
+    // Unmuting: only howl now if the wolf has already raised its head (or there
+    // is no video at all); otherwise wait for the real moment via syncHowl().
+    const past = !v || !v.duration || v.currentTime / v.duration >= HOWL_AT;
+
     howlPlayedRef.current = false;
     if (past) playHowl();
   };
