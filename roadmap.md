@@ -9,3 +9,10 @@
 - [ ] Refine public homepage (merge wolf welcome and hero into one intro)
 - [ ] Add focused Research, Community and Lectures pages
 - [ ] Admin screens for faculty and lectures
+
+## AI Foundations curriculum (done)
+- [x] Replaced the pack howl with a single-wolf howl asset (public/media/wolf-howl.mp3) and prevented overlapping playback
+- [x] Seeded AI-101 Python for Artificial Intelligence and AI-110 Mathematics for Machine Learning: 6 modules, 24 substantive lessons, 24 quizzes, 4 assignments (scripts/academy-seed/ai_foundations_*.py)
+- [x] Courses carry catalog codes, so accepting an AI Foundations application enrols the student in both
+- [x] Portal lecture library at /portal/lectures built from real lessons and progress
+- [ ] Real logos and institutional contact details still needed from the founder before replacing placeholders
