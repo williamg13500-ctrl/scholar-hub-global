@@ -14,6 +14,113 @@ export type Database = {
   }
   public: {
     Tables: {
+      application_events: {
+        Row: {
+          actor_id: string | null
+          application_id: string
+          created_at: string
+          event: string
+          id: string
+          note: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          application_id: string
+          created_at?: string
+          event: string
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          application_id?: string
+          created_at?: string
+          event?: string
+          id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_events_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      applications: {
+        Row: {
+          admin_notes: string | null
+          background: string
+          country: string | null
+          created_at: string
+          decided_at: string | null
+          email: string
+          full_name: string
+          goals: string
+          id: string
+          info_request: string | null
+          level: string | null
+          prior_experience: string | null
+          program_name: string
+          program_slug: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          school_slug: string | null
+          status: string
+          time_commitment: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          background: string
+          country?: string | null
+          created_at?: string
+          decided_at?: string | null
+          email: string
+          full_name: string
+          goals: string
+          id?: string
+          info_request?: string | null
+          level?: string | null
+          prior_experience?: string | null
+          program_name: string
+          program_slug: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_slug?: string | null
+          status?: string
+          time_commitment?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          background?: string
+          country?: string | null
+          created_at?: string
+          decided_at?: string | null
+          email?: string
+          full_name?: string
+          goals?: string
+          id?: string
+          info_request?: string | null
+          level?: string | null
+          prior_experience?: string | null
+          program_name?: string
+          program_slug?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_slug?: string | null
+          status?: string
+          time_commitment?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       assignments: {
         Row: {
           course_id: string
@@ -595,6 +702,8 @@ export type Database = {
           id: string
           job_title: string | null
           phone: string | null
+          program_slug: string | null
+          program_status: string | null
           updated_at: string
           user_id: string
         }
@@ -609,6 +718,8 @@ export type Database = {
           id?: string
           job_title?: string | null
           phone?: string | null
+          program_slug?: string | null
+          program_status?: string | null
           updated_at?: string
           user_id: string
         }
@@ -623,6 +734,8 @@ export type Database = {
           id?: string
           job_title?: string | null
           phone?: string | null
+          program_slug?: string | null
+          program_status?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -938,6 +1051,15 @@ export type Database = {
       recalc_course_progress: {
         Args: { _course_id: string; _user_id: string }
         Returns: undefined
+      }
+      review_application: {
+        Args: {
+          _application_id: string
+          _course_slugs?: string[]
+          _note?: string
+          _status: string
+        }
+        Returns: Json
       }
       verify_certificate: {
         Args: { _certificate_number: string }
