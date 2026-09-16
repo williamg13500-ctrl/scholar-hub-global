@@ -42,11 +42,12 @@ const AdmissionsPage = () => (
       title="Apply or enquire — start where you actually are"
       intro="Scholars University is open to beginners, working professionals, career changers and organisations training their teams. There is no entrance exam; we place you at the level that fits your experience."
     >
-      <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener" className="btn-primary">
+      <Link to="/portal/application" className="btn-primary">Start an application</Link>
+      <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener" className="btn-ghost">
         Enquire on WhatsApp
       </a>
-      <Link to="/contact" className="btn-ghost">Send an Enquiry</Link>
     </PageHero>
+
 
     <section className="py-14 sm:py-20">
       <div className="container mx-auto px-5 sm:px-6">
