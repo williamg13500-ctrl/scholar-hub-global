@@ -107,7 +107,7 @@ const ChatPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex h-[calc(100dvh-3.5rem-6rem)] lg:h-[calc(100dvh-3.5rem)] flex-col bg-background">
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
