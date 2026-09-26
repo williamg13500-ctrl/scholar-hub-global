@@ -16,3 +16,8 @@
 - [x] Courses carry catalog codes, so accepting an AI Foundations application enrols the student in both
 - [x] Portal lecture library at /portal/lectures built from real lessons and progress
 - [ ] Real logos and institutional contact details still needed from the founder before replacing placeholders
+
+## Honest claims + email domain (Sep 2026)
+- [x] Remove "— nothing more." from Honest Claims on About page
+- [x] Fix lessons RLS: anon can only read published lessons (PUBLIC_UNPUBLISHED_CONTENT)
+- [ ] Set up email infrastructure for notify.aischolarhub.online

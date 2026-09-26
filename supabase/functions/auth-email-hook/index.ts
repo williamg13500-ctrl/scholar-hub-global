@@ -15,10 +15,10 @@ const corsHeaders = {
 }
 
 // Configuration
-const SITE_NAME = "scholar-hub-global"
-const SENDER_DOMAIN = "notify.aischolar.store"
-const ROOT_DOMAIN = "aischolar.store"
-const FROM_DOMAIN = "aischolar.store"
+const SITE_NAME = "Scholars University"
+const SENDER_DOMAIN = "notify.aischolarhub.online"
+const ROOT_DOMAIN = "aischolarhub.online"
+const FROM_DOMAIN = "aischolarhub.online"
 const SITE_URL = `https://${ROOT_DOMAIN}`
 
 // Template mapping for preview mode

@@ -24,7 +24,7 @@ export const RecoveryEmail = ({ siteName, token }: RecoveryEmailProps) => (
     <Preview>{token} is your {siteName} password reset code</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>AI SCHOLAR</Text>
+        <Text style={brand}>SCHOLARS UNIVERSITY</Text>
         <Heading style={h1}>Reset your password</Heading>
         <Text style={text}>Use the code below to reset your password.</Text>
         <Section style={codeBox}>

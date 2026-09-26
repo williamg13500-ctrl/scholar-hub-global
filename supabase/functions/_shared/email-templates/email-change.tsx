@@ -25,7 +25,7 @@ export const EmailChangeEmail = ({ siteName, newEmail, token }: EmailChangeEmail
     <Preview>{token} is your {siteName} email change code</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>AI SCHOLAR</Text>
+        <Text style={brand}>SCHOLARS UNIVERSITY</Text>
         <Heading style={h1}>Confirm your new email</Heading>
         <Text style={text}>
           Use the code below to confirm{newEmail ? ` ${newEmail}` : ' your new email address'}.
