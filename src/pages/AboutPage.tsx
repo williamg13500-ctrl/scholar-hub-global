@@ -7,7 +7,7 @@ const values = [
   { title: "Practical First", body: "Every program is built around work students can actually produce, not theory alone." },
   { title: "Global Access", body: "Programs are delivered online so learners can join from anywhere with an internet connection." },
   { title: "Engineering Standards", body: "We teach the habits real teams use: version control, testing, review and documentation." },
-  { title: "Honest Claims", body: "We award certificates of completion and describe exactly what they represent — nothing more." },
+  { title: "Honest Claims", body: "We award certificates of completion and describe exactly what they represent." },
 ];
 
 const AboutPage = () => (
