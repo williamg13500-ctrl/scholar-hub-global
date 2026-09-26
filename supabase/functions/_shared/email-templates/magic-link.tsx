@@ -24,7 +24,7 @@ export const MagicLinkEmail = ({ siteName, token }: MagicLinkEmailProps) => (
     <Preview>{token} is your {siteName} login code</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>AI SCHOLAR</Text>
+        <Text style={brand}>SCHOLARS UNIVERSITY</Text>
         <Heading style={h1}>Your login code</Heading>
         <Text style={text}>Enter the code below to sign in.</Text>
         <Section style={codeBox}>

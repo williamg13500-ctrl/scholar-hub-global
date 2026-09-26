@@ -26,7 +26,7 @@ export const SignupEmail = ({ siteName, recipient, token }: SignupEmailProps) =>
     <Preview>{token ? `${token} is your ${siteName} verification code` : `Verify your ${siteName} account`}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>AI SCHOLAR</Text>
+        <Text style={brand}>SCHOLARS UNIVERSITY</Text>
         <Heading style={h1}>Verify your email</Heading>
         <Text style={text}>
           Use the code below to finish creating your account{recipient ? ` for ${recipient}` : ''}.
