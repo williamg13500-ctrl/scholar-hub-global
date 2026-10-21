@@ -21,3 +21,9 @@
 - [x] Remove "— nothing more." from Honest Claims on About page
 - [x] Fix lessons RLS: anon can only read published lessons (PUBLIC_UNPUBLISHED_CONTENT)
 - [ ] Set up email infrastructure for notify.aischolarhub.online
+
+## Cinematic public experience (October 2026)
+- [ ] Unify homepage around the existing wolf film and institutional brand
+- [ ] Add interactive learning sequence and image-led catalog pathways
+- [ ] Refine shared public navigation, footer, tokens and metadata
+- [ ] Verify film controls, routes and desktop/mobile/reduced-motion layouts
