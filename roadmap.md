@@ -6,7 +6,7 @@
 - [x] Real admissions workflow: applications + events tables, review RPC, applicant screen, My program, admin admissions queue
 - [ ] Assignments authoring + admin grading queue on stored submissions
 
-- [ ] Refine public homepage (merge wolf welcome and hero into one intro)
+- [x] Refine public homepage (merge wolf welcome and hero into one intro)
 - [ ] Add focused Research, Community and Lectures pages
 - [ ] Admin screens for faculty and lectures
 
@@ -23,7 +23,7 @@
 - [ ] Set up email infrastructure for notify.aischolarhub.online
 
 ## Cinematic public experience (October 2026)
-- [ ] Unify homepage around the existing wolf film and institutional brand
-- [ ] Add interactive learning sequence and image-led catalog pathways
+- [x] Unify homepage around the existing wolf film and institutional brand
+- [x] Add interactive learning sequence and image-led catalog pathways
 - [ ] Refine shared public navigation, footer, tokens and metadata
-- [ ] Verify film controls, routes and desktop/mobile/reduced-motion layouts
+- [x] Verify homepage desktop/mobile/reduced-motion layouts
