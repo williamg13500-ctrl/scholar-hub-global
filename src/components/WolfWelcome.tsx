@@ -179,7 +179,8 @@ const WolfWelcome = () => {
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <Link to="/programs" className="btn-primary">Explore Programs</Link>
-                  <Link to="/admissions" className="btn-ghost">Apply / Enquire</Link>
+                  <Link to="/portal/application" className="btn-ghost">Apply</Link>
+                  <Link to="/auth" className="btn-ghost">Student Login</Link>
                 </div>
               </motion.div>
             </AnimatePresence>
