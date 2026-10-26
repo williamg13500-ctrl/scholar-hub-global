@@ -1,10 +1,14 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { contactSchema } from "@/lib/contact-validation";
 import { Mail, Phone, MessageCircle, Send, Loader2 } from "lucide-react";
 import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_URL } from "@/data/schools";
 import { FormEvent, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const ContactSection = () => {
+  const reduced = useReducedMotion();
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,15 +21,12 @@ const ContactSection = () => {
     e.preventDefault();
     setError(null);
 
-    const name = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
-    if (!name || !form.email.trim() || !form.message.trim()) {
-      setError("Please complete every field before sending.");
+    const parsed = contactSchema.safeParse(form);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Please check your message.");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    const name = `${parsed.data.firstName} ${parsed.data.lastName}`;
 
     setSending(true);
     try {
@@ -33,8 +34,8 @@ const ContactSection = () => {
       const { error: insertError } = await supabase.from("contact_messages").insert({
         intent: "general",
         name,
-        email: form.email.trim(),
-        message: form.message.trim(),
+        email: parsed.data.email,
+        message: parsed.data.message,
         user_id: sessionData.session?.user.id ?? null,
       });
       if (insertError) throw insertError;
@@ -54,25 +55,25 @@ const ContactSection = () => {
     "w-full rounded-lg border border-border bg-secondary/50 px-4 py-3 font-body text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none";
 
   return (
-    <section id="contact" className="relative py-20 sm:py-24">
-      <div className="container mx-auto">
+    <section id="contact" className="relative border-t border-border py-12 sm:py-16">
+      <div className="container mx-auto px-5 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-16 text-center"
+          className="mb-8"
         >
           <p className="mb-3 font-heading text-sm font-semibold uppercase tracking-[0.3em] text-primary">
             Get In Touch
           </p>
-          <h2 className="font-display text-3xl font-bold text-foreground md:text-5xl">
-            Contact Us Today
+          <h2 className="section-title">
+            Talk to admissions or the studio
           </h2>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid gap-8 lg:grid-cols-2">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={reduced ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="space-y-8"
@@ -94,12 +95,12 @@ const ContactSection = () => {
                       href={item.href}
                       target={item.href.startsWith("http") ? "_blank" : undefined}
                       rel="noreferrer noopener"
-                      className="font-heading text-lg font-semibold text-foreground transition-colors hover:text-primary"
+                      className="font-heading break-all text-base font-semibold text-foreground transition-colors hover:text-primary"
                     >
                       {item.value}
                     </a>
                   ) : (
-                    <div className="font-heading text-lg font-semibold text-foreground">{item.value}</div>
+                    <div className="font-heading break-all text-base font-semibold text-foreground">{item.value}</div>
                   )}
                 </div>
               </div>
@@ -107,14 +108,14 @@ const ContactSection = () => {
           </motion.div>
 
           <motion.form
-            initial={{ opacity: 0, x: 30 }}
+            initial={reduced ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             onSubmit={handleSubmit}
-            className="gradient-card rounded-2xl border border-border/50 p-8 space-y-5"
+            className="space-y-4 rounded-lg border border-border bg-card p-5 sm:p-6"
           >
             {submitted ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div role="status" aria-live="polite" className="flex flex-col items-center justify-center py-12 text-center">
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 text-primary">
                   <Send size={28} />
                 </div>
@@ -130,6 +131,7 @@ const ContactSection = () => {
                     </label>
                     <input
                       id="contact-first-name"
+                      maxLength={100}
                       name="firstName"
                       type="text"
                       autoComplete="given-name"
@@ -146,6 +148,7 @@ const ContactSection = () => {
                     </label>
                     <input
                       id="contact-last-name"
+                      maxLength={100}
                       name="lastName"
                       type="text"
                       autoComplete="family-name"
@@ -163,6 +166,7 @@ const ContactSection = () => {
                   </label>
                   <input
                     id="contact-email"
+                    maxLength={255}
                     name="email"
                     type="email"
                     autoComplete="email"
@@ -179,6 +183,7 @@ const ContactSection = () => {
                   </label>
                   <textarea
                     id="contact-message"
+                    maxLength={5000}
                     name="message"
                     placeholder="Your Message"
                     rows={4}
@@ -188,19 +193,20 @@ const ContactSection = () => {
                     className={`${fieldClass} resize-none`}
                   />
                 </div>
+                <p className="text-xs text-muted-foreground">Your enquiry is used to respond to you. <Link to="/privacy" className="text-primary underline">Privacy</Link>. To apply, <Link to="/portal/application" className="text-primary underline">open an application</Link>.</p>
                 {error && (
                   <p role="alert" className="text-sm text-destructive">
                     {error}
                   </p>
                 )}
-                <button
+                <Button
                   type="submit"
                   disabled={sending}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-heading text-base font-semibold text-primary-foreground transition-all hover:shadow-lg hover:shadow-primary/25 disabled:opacity-60"
+                  size="lg" className="w-full"
                 >
                   {sending && <Loader2 size={16} className="animate-spin" />}
                   {sending ? "Sending…" : "Send Message"}
-                </button>
+                </Button>
               </>
             )}
           </motion.form>

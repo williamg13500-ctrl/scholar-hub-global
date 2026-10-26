@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Volume2, VolumeX, RotateCcw, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import wolfPoster from "@/assets/wolf-welcome-poster.jpg";
 import wolfVideoAsset from "@/assets/media/wolf-welcome.mp4.asset.json";
 
@@ -115,11 +116,11 @@ const WolfWelcome = () => {
       className="relative w-full overflow-hidden bg-background"
     >
       <motion.div
-        animate={{ height: cinematic ? "100svh" : "min(56.25vw, 78svh)" }}
+        animate={{ height: cinematic ? "88svh" : "min(56.25vw, 72svh)" }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         initial={false}
         className="relative w-full"
-        style={{ minHeight: "22rem" }}
+        style={{ minHeight: "38rem" }}
       >
         {/* Video / poster layer */}
         {hasVideo ? (
@@ -149,7 +150,7 @@ const WolfWelcome = () => {
         )}
 
         {/* Real wolf howl — public-domain recording, plays only after sound is enabled */}
-        <audio ref={audioRef} src={WELCOME_VIDEO.audio} preload="auto" aria-hidden="true" />
+        <audio ref={audioRef} src={WELCOME_VIDEO.audio} preload="none" aria-hidden="true" />
 
         {/* Atmosphere */}
         <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/20 to-background" />
@@ -169,18 +170,18 @@ const WolfWelcome = () => {
                 <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.34em] text-primary sm:text-xs">
                   {PILLARS.join(" · ")}
                 </p>
-                <h1 className="mt-4 font-display text-[2.1rem] font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.9rem]">
-                  WELCOME TO<br />
-                  <span className="text-primary text-glow">SCHOLARS UNIVERSITY</span>
+                <h1 className="mt-4 font-display text-[2.1rem] font-bold leading-[1.05]  text-foreground sm:text-5xl lg:text-[3.9rem]">
+                  SCHOLARS UNIVERSITY
                 </h1>
                 <p className="mt-4 font-heading text-base tracking-[0.18em] text-muted-foreground sm:text-lg">
                   LEARN TODAY. LEAD TOMORROW.
                 </p>
 
+                <p className="mt-4 max-w-lg text-sm leading-relaxed text-foreground sm:text-base">Online technology education and a software studio for learners and businesses.</p>
+
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <Link to="/programs" className="btn-primary">Explore Programs</Link>
-                  <Link to="/portal/application" className="btn-ghost">Apply</Link>
-                  <Link to="/auth" className="btn-ghost">Student Login</Link>
+                  <Button asChild size="lg"><Link to="/portal/application">Apply Now</Link></Button>
+                  <Button asChild size="lg" variant="cinematicOutline"><Link to="/programs">View Programs</Link></Button>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -188,16 +189,16 @@ const WolfWelcome = () => {
         </div>
 
         {/* Accessible controls */}
-        <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2">
-          <button
+        <div className="absolute inset-x-5 bottom-5 z-10 flex flex-wrap justify-end gap-2">
+          <Button variant="cinematicOutline"
             type="button"
             onClick={toggleSound}
             aria-label={muted ? "Turn sound on and hear the wolf howl" : "Mute welcome video"}
             aria-pressed={!muted}
             className={
               muted
-                ? "flex h-10 items-center gap-2 rounded-full border border-primary/60 bg-primary/20 px-4 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-primary backdrop-blur transition-colors hover:bg-primary/30 animate-pulse-glow"
-                : "flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+                ? "flex h-11 items-center gap-2 rounded-full border border-primary/60 bg-primary/20 px-4 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-primary backdrop-blur transition-colors hover:bg-primary/30"
+                : "flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
             }
           >
             {muted ? (
@@ -207,23 +208,23 @@ const WolfWelcome = () => {
             ) : (
               <Volume2 size={17} />
             )}
-          </button>
-          <button
+          </Button>
+          <Button variant="cinematicOutline"
             type="button"
             onClick={replay}
             aria-label="Replay the welcome sequence"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition-colors hover:text-primary"
           >
             <RotateCcw size={16} />
-          </button>
+          </Button>
           {cinematic && (
-            <button
+            <Button variant="cinematicOutline"
               type="button"
               onClick={endIntro}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-4 font-heading text-xs font-semibold uppercase tracking-[0.16em] text-foreground backdrop-blur transition-colors hover:text-primary"
+              className="flex h-11 items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-4 font-heading text-xs font-semibold uppercase tracking-[0.16em] text-foreground backdrop-blur transition-colors hover:text-primary"
             >
               Skip Intro <ChevronDown size={14} />
-            </button>
+            </Button>
           )}
         </div>
       </motion.div>
