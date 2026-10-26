@@ -25,11 +25,12 @@
 ## Cinematic public experience (October 2026)
 - [x] Unify homepage around the existing wolf film and institutional brand
 - [x] Add interactive learning sequence and image-led catalog pathways
-- [ ] Refine shared public navigation, footer, tokens and metadata
+- [x] Refine shared public navigation, footer, tokens and metadata
 - [x] Verify homepage desktop/mobile/reduced-motion layouts
 
 ## Uploaded site improvement brief (October 2026)
-- [ ] Refine homepage copy and focused discovery, mission, FAQ and contact sections
-- [ ] Fix navigation sizing, keyboard access and mobile layout
-- [ ] Add privacy route, metadata and manifest corrections
-- [ ] Verify real contact submission, routes and 360/768/1280 layouts
+- [x] Refine homepage copy and focused discovery, mission, FAQ and contact sections
+- [x] Fix navigation sizing, keyboard access and mobile layout
+- [x] Add privacy route, metadata and manifest corrections
+- [x] Verify real contact submission, routes and 360/768/1280 layouts (test enquiry removed; 4 validation tests passed; preview build OK)
+- [ ] Validate welcome video playback independently: browser used the existing poster fallback during this check; video source and howl timing were preserved unchanged
