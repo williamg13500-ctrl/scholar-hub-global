@@ -29,7 +29,7 @@ export const CatalogFacts = () => (
 );
 
 export const SchoolsDiscovery = () => (
-  <section className="py-16 sm:py-20" aria-labelledby="schools-h">
+  <section className="py-12 sm:py-16" aria-labelledby="schools-h">
     <div className="container mx-auto px-5 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -39,7 +39,7 @@ export const SchoolsDiscovery = () => (
         <Link to="/schools" className="btn-ghost">All schools <ArrowRight size={16} /></Link>
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {allSchools.slice(0, 6).map((s, i) => (
+        {allSchools.slice(0, 3).map((s, i) => (
           <Reveal key={s.slug} delay={i * 0.04}>
             <Link
               to={`/schools/${s.slug}`}
@@ -49,6 +49,8 @@ export const SchoolsDiscovery = () => (
                 src={ART[i % ART.length]}
                 alt=""
                 loading="lazy"
+                width={1536}
+                height={1024}
                 className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
@@ -69,7 +71,7 @@ export const ProgramsStrip = () => {
   const featured = allPrograms.filter((p) => p.kind === "written").slice(0, 4);
   const list = featured.length ? featured : allPrograms.slice(0, 4);
   return (
-    <section className="border-y border-border/50 bg-card/30 py-16 sm:py-20" aria-labelledby="programs-h">
+    <section className="border-y border-border/50 bg-card/30 py-12 sm:py-16" aria-labelledby="programs-h">
       <div className="container mx-auto px-5 sm:px-6">
         <p className="eyebrow">Programs</p>
         <h2 id="programs-h" className="section-title">Structured pathways</h2>
@@ -104,7 +106,7 @@ export const Journey = () => {
   const [active, setActive] = useState(0);
   const step = JOURNEY[active];
   return (
-    <section className="py-16 sm:py-20" aria-labelledby="journey-h">
+    <section className="py-12 sm:py-16" aria-labelledby="journey-h">
       <div className="container mx-auto px-5 sm:px-6">
         <p className="eyebrow">How you learn</p>
         <h2 id="journey-h" className="section-title">LEARN → BUILD → PROVE → RESEARCH → INNOVATE</h2>
@@ -137,18 +139,18 @@ export const Journey = () => {
 };
 
 export const ResearchCommunity = () => (
-  <section className="border-y border-border/50 bg-card/30 py-16 sm:py-20" aria-labelledby="rc-h">
+  <section className="border-y border-border/50 bg-card/30 py-12 sm:py-16" aria-labelledby="rc-h">
     <div className="container mx-auto px-5 sm:px-6">
       <p className="eyebrow">Beyond the classroom</p>
-      <h2 id="rc-h" className="section-title">Research, projects and community</h2>
+      <h2 id="rc-h" className="section-title">Explore project areas</h2>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {[
           { img: researchImg, t: "Research & labs", d: "Applied research areas across schools.", to: "/labs" },
-          { img: buildImg, t: "Software studio", d: "Real client software built by our studio.", to: "/studio" },
+          { img: buildImg, t: "Software studio", d: "Custom software, automation and business tools.", to: "/studio" },
           { img: communityImg, t: "Student experience", d: "How teaching, feedback and projects work.", to: "/experience" },
         ].map((c) => (
           <Link key={c.t} to={c.to} className="group overflow-hidden rounded-lg border border-border/60 bg-background">
-            <img src={c.img} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+            <img src={c.img} alt="" width={1536} height={1024} loading="lazy" className="aspect-video w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
             <div className="p-5">
               <h3 className="font-heading font-semibold text-foreground">{c.t}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{c.d}</p>
@@ -169,7 +171,7 @@ const STEPS = [
 ];
 
 export const AdmissionsSteps = () => (
-  <section className="py-16 sm:py-20" aria-labelledby="adm-h">
+  <section className="py-12 sm:py-16" aria-labelledby="adm-h">
     <div className="container mx-auto px-5 sm:px-6">
       <p className="eyebrow">Admissions</p>
       <h2 id="adm-h" className="section-title">How to join</h2>

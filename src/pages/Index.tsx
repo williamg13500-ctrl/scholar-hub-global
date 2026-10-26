@@ -1,7 +1,8 @@
 import Navbar from "@/components/Navbar";
 import WolfWelcome from "@/components/WolfWelcome";
-import { CatalogFacts, SchoolsDiscovery, ProgramsStrip, Journey, ResearchCommunity, AdmissionsSteps } from "@/components/home/HomeSections";
-import FinalCTASection from "@/components/FinalCTASection";
+import { SchoolsDiscovery, ProgramsStrip, ResearchCommunity } from "@/components/home/HomeSections";
+import { WhatWeOffer, MissionAndFAQ } from "@/components/home/UniversityEssentials";
+import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
 import { POSITIONING, FOUNDER } from "@/data/schools";
@@ -9,8 +10,8 @@ import { POSITIONING, FOUNDER } from "@/data/schools";
 const Index = () => (
   <div className="min-h-screen overflow-x-hidden bg-background">
     <Seo
-      title="Scholars University — Global Technology Institution & Software Studio"
-      description="Scholars University is a global technology education institution and software studio developing practical skills in AI, software engineering, web and app development, robotics, data and digital innovation."
+      title="Scholars University — Learn Today. Lead Tomorrow."
+      description="Explore technology, science and business programs at Scholars University. Apply to learn online or work with our software studio."
       path="/"
       jsonLd={{
         "@context": "https://schema.org",
@@ -26,13 +27,12 @@ const Index = () => (
     <Navbar />
     <main>
       <WolfWelcome />
-      <CatalogFacts />
-      <SchoolsDiscovery />
+      <WhatWeOffer />
       <ProgramsStrip />
-      <Journey />
+      <SchoolsDiscovery />
       <ResearchCommunity />
-      <AdmissionsSteps />
-      <FinalCTASection />
+      <MissionAndFAQ />
+      <ContactSection />
     </main>
     <Footer />
   </div>

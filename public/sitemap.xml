@@ -66,9 +66,9 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://aischolarhub.online/auth</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://aischolarhub.online/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://aischolarhub.online/schools/artificial-intelligence</loc>

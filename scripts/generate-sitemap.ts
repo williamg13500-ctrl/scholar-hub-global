@@ -32,7 +32,7 @@ const entries: SitemapEntry[] = [
   { path: "/labs", changefreq: "monthly", priority: "0.7" },
   { path: "/studio", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.6" },
-  { path: "/auth", changefreq: "monthly", priority: "0.5" },
+  { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   ...allSchools.map((s) => ({
     path: `/schools/${s.slug}`,
     changefreq: "monthly" as const,
