@@ -27,6 +27,7 @@ import ExperiencePage from "./pages/ExperiencePage";
 import LabsPage from "./pages/LabsPage";
 import StudioPage from "./pages/StudioPage";
 import ContactPage from "./pages/ContactPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import CoursesPage from "./pages/CoursesPage";
@@ -109,6 +110,7 @@ const App = () => (
             <Route path="/labs" element={<LabsPage />} />
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/auth" element={<AuthPage />} />
 
             {/* Student portal */}

@@ -27,3 +27,9 @@
 - [x] Add interactive learning sequence and image-led catalog pathways
 - [ ] Refine shared public navigation, footer, tokens and metadata
 - [x] Verify homepage desktop/mobile/reduced-motion layouts
+
+## Uploaded site improvement brief (October 2026)
+- [ ] Refine homepage copy and focused discovery, mission, FAQ and contact sections
+- [ ] Fix navigation sizing, keyboard access and mobile layout
+- [ ] Add privacy route, metadata and manifest corrections
+- [ ] Verify real contact submission, routes and 360/768/1280 layouts
