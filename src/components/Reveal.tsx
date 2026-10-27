@@ -11,16 +11,17 @@ const Reveal = ({
   className?: string;
 }) => {
   const reduced = useReducedMotion();
+  if (reduced) return <div className={className}>{children}</div>;
   return (
-  <motion.div
-    initial={reduced ? false : { opacity: 0, y: 18 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-60px" }}
-    transition={{ duration: 0.45, delay, ease: "easeOut" }}
-    className={className}
-  >
-    {children}
-  </motion.div>
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.45, delay, ease: "easeOut" }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 };
 
