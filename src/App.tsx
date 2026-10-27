@@ -1,3 +1,6 @@
+import { lazy, Suspense } from "react";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import RouteFallback from "@/components/RouteFallback";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,46 +11,46 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import PortalLayout from "@/components/PortalLayout";
 
 import Index from "./pages/Index";
-import AboutPage from "./pages/AboutPage";
-import SchoolsPage from "./pages/SchoolsPage";
-import SchoolDetailPage from "./pages/SchoolDetailPage";
-import ProgramsPage from "./pages/ProgramsPage";
-import ProgramDetailPage from "./pages/ProgramDetailPage";
-import CoursesCatalogPage from "./pages/CoursesCatalogPage";
-import CourseCatalogDetailPage from "./pages/CourseCatalogDetailPage";
-import DepartmentsPage from "./pages/DepartmentsPage";
-import DepartmentDetailPage from "./pages/DepartmentDetailPage";
-import InterdisciplinaryPage from "./pages/InterdisciplinaryPage";
-import InterdisciplinaryDetailPage from "./pages/InterdisciplinaryDetailPage";
-import FacultyPage from "./pages/FacultyPage";
-import FacultyDetailPage from "./pages/FacultyDetailPage";
-import SearchPage from "./pages/SearchPage";
-import AdmissionsPage from "./pages/AdmissionsPage";
-import ExperiencePage from "./pages/ExperiencePage";
-import LabsPage from "./pages/LabsPage";
-import StudioPage from "./pages/StudioPage";
-import ContactPage from "./pages/ContactPage";
-import PrivacyPage from "./pages/PrivacyPage";
-import AuthPage from "./pages/AuthPage";
-import Dashboard from "./pages/Dashboard";
-import CoursesPage from "./pages/CoursesPage";
-import CourseDetailPage from "./pages/CourseDetailPage";
-import AssignmentPage from "./pages/AssignmentPage";
-import LessonPage from "./pages/LessonPage";
-import ChatPage from "./pages/ChatPage";
-import ProfilePage from "./pages/ProfilePage";
-import ProjectsPage from "./pages/ProjectsPage";
-import AdminPage from "./pages/AdminPage";
-import CertificatePage from "./pages/CertificatePage";
-import AcademicRecordPage from "./pages/AcademicRecordPage";
-import CredentialsPage from "./pages/CredentialsPage";
-import MyAssignmentsPage from "./pages/MyAssignmentsPage";
-import LecturesPage from "./pages/LecturesPage";
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const SchoolsPage = lazy(() => import("./pages/SchoolsPage"));
+const SchoolDetailPage = lazy(() => import("./pages/SchoolDetailPage"));
+const ProgramsPage = lazy(() => import("./pages/ProgramsPage"));
+const ProgramDetailPage = lazy(() => import("./pages/ProgramDetailPage"));
+const CoursesCatalogPage = lazy(() => import("./pages/CoursesCatalogPage"));
+const CourseCatalogDetailPage = lazy(() => import("./pages/CourseCatalogDetailPage"));
+const DepartmentsPage = lazy(() => import("./pages/DepartmentsPage"));
+const DepartmentDetailPage = lazy(() => import("./pages/DepartmentDetailPage"));
+const InterdisciplinaryPage = lazy(() => import("./pages/InterdisciplinaryPage"));
+const InterdisciplinaryDetailPage = lazy(() => import("./pages/InterdisciplinaryDetailPage"));
+const FacultyPage = lazy(() => import("./pages/FacultyPage"));
+const FacultyDetailPage = lazy(() => import("./pages/FacultyDetailPage"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const AdmissionsPage = lazy(() => import("./pages/AdmissionsPage"));
+const ExperiencePage = lazy(() => import("./pages/ExperiencePage"));
+const LabsPage = lazy(() => import("./pages/LabsPage"));
+const StudioPage = lazy(() => import("./pages/StudioPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const CoursesPage = lazy(() => import("./pages/CoursesPage"));
+const CourseDetailPage = lazy(() => import("./pages/CourseDetailPage"));
+const AssignmentPage = lazy(() => import("./pages/AssignmentPage"));
+const LessonPage = lazy(() => import("./pages/LessonPage"));
+const ChatPage = lazy(() => import("./pages/ChatPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const CertificatePage = lazy(() => import("./pages/CertificatePage"));
+const AcademicRecordPage = lazy(() => import("./pages/AcademicRecordPage"));
+const CredentialsPage = lazy(() => import("./pages/CredentialsPage"));
+const MyAssignmentsPage = lazy(() => import("./pages/MyAssignmentsPage"));
+const LecturesPage = lazy(() => import("./pages/LecturesPage"));
 
-import ApplicationPage from "./pages/ApplicationPage";
-import MyProgramPage from "./pages/MyProgramPage";
+const ApplicationPage = lazy(() => import("./pages/ApplicationPage"));
+const MyProgramPage = lazy(() => import("./pages/MyProgramPage"));
 
-import NotFound from "./pages/NotFound";
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 
 const queryClient = new QueryClient({
@@ -82,6 +85,8 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <ErrorBoundary>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             {/* Public university site */}
             <Route path="/" element={<Index />} />
@@ -144,6 +149,8 @@ const App = () => (
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
+          </ErrorBoundary>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

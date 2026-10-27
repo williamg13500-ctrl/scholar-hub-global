@@ -22,7 +22,7 @@ const Footer = () => (
     <div className="container mx-auto px-5 py-8 sm:px-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <img src={mascotLogo} alt="Scholars University wolf crest" width={32} height={32} loading="lazy" className="h-8 w-8 rounded-full" />
+          <img src={mascotLogo} alt="Scholars University wolf crest" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 rounded-full" />
           <span className="font-display text-sm font-bold tracking-[0.14em] text-primary">
             SCHOLARS UNIVERSITY
           </span>

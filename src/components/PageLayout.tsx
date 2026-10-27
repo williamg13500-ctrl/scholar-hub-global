@@ -18,7 +18,7 @@ const PageLayout = ({ children }: PageLayoutProps) => {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
       <Navbar />
-      <main className="pt-20 sm:pt-24">{children}</main>
+      <main id="main-content" tabIndex={-1} className="pt-20 sm:pt-24 focus:outline-none">{children}</main>
       <Footer />
     </div>
   );

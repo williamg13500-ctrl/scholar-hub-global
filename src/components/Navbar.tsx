@@ -158,6 +158,7 @@ const Navbar = () => {
         </div>
 
         <div className="flex items-center gap-2 xl:hidden">
+          <Link to="/admissions" className="btn-primary !px-3 !py-2 !text-[13px]">Apply</Link>
           <Link
             to="/search"
             aria-label="Search the university"
