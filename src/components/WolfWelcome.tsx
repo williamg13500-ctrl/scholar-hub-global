@@ -180,8 +180,8 @@ const WolfWelcome = () => {
                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-foreground sm:text-base">Online technology education and a software studio for learners and businesses.</p>
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <Button asChild size="lg"><Link to="/admissions">Apply Now</Link></Button>
-                  <Button asChild size="lg" variant="cinematicOutline"><Link to="/programs">View Programs</Link></Button>
+                  <Button asChild size="lg"><Link to="/admissions">Apply now</Link></Button>
+                  <Button asChild size="lg" variant="cinematicOutline"><Link to="/programs">Explore programs</Link></Button>
                 </div>
               </motion.div>
             </AnimatePresence>

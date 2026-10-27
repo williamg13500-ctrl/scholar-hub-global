@@ -25,7 +25,7 @@ const Index = () => (
       }}
     />
     <Navbar />
-    <main>
+    <main id="main-content" tabIndex={-1} className="focus:outline-none">
       <WolfWelcome />
       <WhatWeOffer />
       <ProgramsStrip />

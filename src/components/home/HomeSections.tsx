@@ -47,8 +47,9 @@ export const SchoolsDiscovery = () => (
             >
               <img
                 src={ART[i % ART.length]}
-                alt=""
+                alt={`${s.name} illustrative artwork`}
                 loading="lazy"
+                decoding="async"
                 width={1536}
                 height={1024}
                 className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
@@ -150,7 +151,7 @@ export const ResearchCommunity = () => (
           { img: communityImg, t: "Student experience", d: "How teaching, feedback and projects work.", to: "/experience" },
         ].map((c) => (
           <Link key={c.t} to={c.to} className="group overflow-hidden rounded-lg border border-border/60 bg-background">
-            <img src={c.img} alt="" width={1536} height={1024} loading="lazy" className="aspect-video w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+            <img src={c.img} alt={`${c.t} illustrative artwork`} width={1536} height={1024} loading="lazy" decoding="async" className="aspect-video w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
             <div className="p-5">
               <h3 className="font-heading font-semibold text-foreground">{c.t}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{c.d}</p>
