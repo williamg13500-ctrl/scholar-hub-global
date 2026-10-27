@@ -81,6 +81,13 @@ const Navbar = () => {
     isActive(item.to) || !!item.items?.some((sub) => isActive(sub.to));
 
   return (
+    <>
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+    >
+      Skip to main content
+    </a>
     <nav aria-label="University navigation" className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       <div ref={navRef} className="container mx-auto flex items-center justify-between gap-4 px-5 py-2.5 sm:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
