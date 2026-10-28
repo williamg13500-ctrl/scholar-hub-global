@@ -2,6 +2,8 @@ import Seo from "@/components/Seo";
 import PageLayout, { PageHero } from "@/components/PageLayout";
 import LearningLayers from "@/components/LearningLayers";
 import { Link } from "react-router-dom";
+import InteractiveLesson from "@/components/lesson/InteractiveLesson";
+import { howAWebsiteWorks } from "@/data/lessons/howAWebsiteWorks";
 
 const pillars = [
   { title: "Project-Based Learning", body: "Every program is built around work you produce: exercises, applied tasks and a final project that demonstrates the skill." },
@@ -44,6 +46,13 @@ const ExperiencePage = () => (
     <div className="border-t border-border/40">
       <LearningLayers />
     </div>
+
+    <section id="sample-lesson" className="border-t border-border/40 py-14 sm:py-20">
+      <div className="container mx-auto max-w-4xl px-5 sm:px-6">
+        <InteractiveLesson lesson={howAWebsiteWorks} />
+      </div>
+    </section>
+
 
     <section className="border-t border-border/40 py-14 sm:py-20">
       <div className="container mx-auto px-5 sm:px-6">
