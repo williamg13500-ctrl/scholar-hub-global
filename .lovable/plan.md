@@ -1,5 +1,8 @@
 # Scholars University product refinement
 
+> **Status (Oct 29 2026 reconciliation).** This is the authoritative current plan. The archived "AI Scholar: Studio + Academy Upgrade" plan (`.lovable/plan/ai-scholar-studio-academy-upgrade-2026-08-13.md`) is a completed, current-state reference: its "Phase 3 — Academy front end" (catalog, lesson viewer, quiz runner, Academy landing) is built and must not be executed again. The archived "Assignments & Grading" plan is also built (Admin → Assignments, submissions, grading). "Phase 3" from now on means only the section **Phase 3 — Focused public areas and faculty/lecture administration** below.
+
+
 ## Goal
 Turn the existing public university site and authenticated student area into one cohesive, production-style university platform while preserving the wolf welcome, authentication, learning records, course progress, certificates, projects, and security rules.
 
@@ -38,3 +41,25 @@ Turn the existing public university site and authenticated student area into one
 - Preserve current auth, LMS, data, certificates, security policies, and honest faculty labels.
 - Do not invent accreditation, partnerships, employment, application decisions, grades, GPA, research output, or student statistics.
 - Existing real data remains authoritative; unavailable areas appear as explicit empty or unavailable states.
+
+## Completed so far (not to be rebuilt)
+- Academy: catalog, course/lesson/quiz/progress, certificates, AI tutor, AI-101/AI-110 content with lesson visuals (Phases 1-2 of the lesson visuals work, audited Oct 29).
+- Student shell and records: Dashboard, My Program, Courses, Lectures (`/portal/lectures`), Assignments, Academic record, Credentials.
+- Admissions application/review with real enrolment; Admin tabs for Admissions, Courses, Lessons, Assignments, Departments, Users.
+- Public directories: Schools, Departments, Programs, Courses, Interdisciplinary, Faculty (reference scholars from static data), Labs, Studio, Admissions, About, Contact, Privacy, Search.
+
+## Phase 3 — Focused public areas and faculty/lecture administration
+Not started. Begins only on explicit approval.
+
+1. **Audit and reuse first.** Inventory existing routes, sections and data (Faculty, Labs, Experience, homepage research/community sections, `src/data/faculty.ts`, portal Lectures) and reuse them. Build a page only where a destination is genuinely missing. Current gaps: no public `/research`, `/community` or public `/lectures` route; lectures exist only inside the portal.
+2. **Focused public pages** for Research, Community and Lectures, using existing catalog/faculty data and honest empty states. No invented research output, partnerships, events, members, statistics or contact details.
+3. **Admin screens for faculty and lectures.** Faculty and lecture listings currently live in static source files, not the database. Decision required before building: keep them static (admin screen read-only/preview) or add database tables with admin-only write access via a new, reviewed migration.
+4. **Assignment gaps (explicit, not absent).** Authoring and grading already exist. Remaining enhancements to scope: return-for-revision status, rubric/feedback templates, bulk grading view, and a browser-tested end-to-end submit-and-grade check.
+5. Add new public routes to SEO metadata and the sitemap; verify desktop/mobile, keyboard, reduced motion, typecheck, tests and build.
+
+Guardrails: keep existing routes, auth, data, RLS/security and the wolf welcome unchanged; keep honest faculty relationship labels.
+
+## Dependencies on the founder (do not invent)
+- Real logo/crest files and a postal address before replacing placeholders.
+- DNS records for the `notify.aischolarhub.online` email domain.
+- Any real faculty hires, research projects, community events or partnerships to be shown as fact.
