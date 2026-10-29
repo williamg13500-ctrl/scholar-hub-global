@@ -19,12 +19,15 @@ interface VisualFrameProps {
   note?: ReactNode;
   /** Minimum diagram height in px, reserved to avoid layout shift. */
   minHeight?: number;
+  /** Shows a prominent "synthetic teaching example" badge above the diagram. */
+  synthetic?: boolean;
   /** Natural diagram width in px. The SVG renders at this width (1:1), so labels keep their size; narrow screens scroll. */
   diagramWidth?: number;
   children: ReactNode;
 }
 
 export const DIAGRAM_W = 360;
+export const SYNTHETIC_LABEL = "Synthetic teaching example — not real observations";
 
 /**
  * Shared accessible wrapper for lesson visuals. The diagram alone carries role="img";
@@ -40,6 +43,7 @@ const VisualFrame = ({
   onReplay,
   controls,
   note,
+  synthetic = false,
   minHeight = 220,
   diagramWidth = DIAGRAM_W,
   children,
@@ -75,6 +79,12 @@ const VisualFrame = ({
       <p className="mt-1 text-sm text-muted-foreground">{caption}</p>
 
       {controls && <div className="mt-4 flex flex-wrap gap-2">{controls}</div>}
+
+      {synthetic && (
+        <p className="mt-4 inline-block rounded-md border border-gold/60 px-2 py-1 text-xs font-semibold text-gold">
+          {SYNTHETIC_LABEL}
+        </p>
+      )}
 
       <div
         tabIndex={0}
