@@ -1,3 +1,5 @@
+import TopicArt from "@/components/visuals/TopicArt";
+import { topicFor } from "@/lib/topicArt";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -108,6 +110,7 @@ const ProgramsPage = () => {
                 to={p.kind === "interdisciplinary" ? `/interdisciplinary/${p.slug}` : `/programs/${p.slug}`}
                 className="flex flex-col rounded-2xl border border-border/50 bg-card/40 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40"
               >
+                <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl border-b border-border/50 bg-secondary/30"><TopicArt kind={topicFor(p.name, p.summary)} className="max-h-32" /></div>
                 <div className="flex items-center gap-2">
                   <span className="font-heading text-[10px] uppercase tracking-[0.2em] text-primary">{p.level}</span>
                   <span className="rounded-full bg-secondary/60 px-2 py-0.5 font-body text-[10px] text-muted-foreground">

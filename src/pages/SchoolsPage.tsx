@@ -1,3 +1,5 @@
+import TopicArt from "@/components/visuals/TopicArt";
+import { topicFor } from "@/lib/topicArt";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -67,6 +69,7 @@ const SchoolsPage = () => {
                 to={`/schools/${s.slug}`}
                 className="group flex flex-col rounded-2xl border border-border/50 bg-card/40 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40"
               >
+                <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl border-b border-border/50 bg-secondary/30"><TopicArt kind={topicFor(s.name, s.tagline)} className="max-h-36" /></div>
                 <h2 className="font-heading text-base font-semibold text-foreground">{s.name}</h2>
                 <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-foreground">{s.tagline}</p>
                 <p className="mt-4 font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
