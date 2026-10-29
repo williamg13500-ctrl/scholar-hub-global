@@ -1,3 +1,4 @@
+import OAuthConsent from "./pages/OAuthConsent";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import RouteFallback from "@/components/RouteFallback";
@@ -123,6 +124,7 @@ const App = () => (
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
             {/* Student portal */}
             <Route path="/dashboard" element={<Portal><Dashboard /></Portal>} />
