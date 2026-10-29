@@ -92,7 +92,7 @@ const VisualFrame = ({
         </div>
       </div>
       <p className="mt-1 text-xs text-muted-foreground sm:hidden" aria-hidden="true">
-        ← Swipe sideways to see the whole diagram →
+        Swipe sideways to see the whole diagram ⇆
       </p>
 
       {note && <div className="mt-2 text-sm text-muted-foreground">{note}</div>}
