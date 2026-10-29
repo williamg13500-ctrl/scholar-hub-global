@@ -3,27 +3,27 @@ import VisualFrame, { type VisualStep } from "./VisualFrame";
 import { useVisualSteps, GOLD, LINE, NAVY_CELL, TEXT, MUTED, ERROR } from "./useVisualSteps";
 import { groupStats } from "./logic";
 
-/** Illustrative toy readings — not real station data. */
+/** Synthetic teaching values — not real observations. */
 export const SAC_ROWS = [
-  { group: "Jos", value: 18 },
-  { group: "Kano", value: 33 },
-  { group: "Jos", value: 20 },
-  { group: "Abuja", value: 27 },
-  { group: "Kano", value: 35 },
-  { group: "Jos", value: 19 },
-  { group: "Kano", value: 34 },
-  { group: "Jos", value: 21 },
+  { group: "Group A", value: 18 },
+  { group: "Group B", value: 33 },
+  { group: "Group A", value: 20 },
+  { group: "Group C", value: 27 },
+  { group: "Group B", value: 35 },
+  { group: "Group A", value: 19 },
+  { group: "Group B", value: 34 },
+  { group: "Group A", value: 21 },
 ];
-/** Toy threshold for this 8-row table; the lesson itself uses 30 for real data. */
-export const SAC_MIN = 3;
+/** Only a single-row group is flagged: with n = 1 no spread can be estimated. Not a general threshold. */
+export const SAC_MIN = 2;
 
-const COLORS: Record<string, string> = { Jos: GOLD, Kano: "hsl(199 89% 60%)", Abuja: "hsl(150 60% 55%)" };
+const COLORS: Record<string, string> = { "Group A": GOLD, "Group B": "hsl(199 89% 60%)", "Group C": "hsl(150 60% 55%)" };
 
 const STEPS: VisualStep[] = [
-  { label: "Original rows", explanation: "Eight illustrative readings, each tagged with a station." },
-  { label: "Split", explanation: "groupby(\"station\") separates the rows into one group per station." },
-  { label: "Apply", explanation: "Each group is reduced on its own: count and mean." },
-  { label: "Combine", explanation: "The results become one row per group. Always read the count next to the mean." },
+  { label: "Original rows", explanation: "Eight synthetic rows, each tagged with a group label." },
+  { label: "Split", explanation: "groupby(\"group\") separates the rows into one group per label." },
+  { label: "Apply", explanation: "Each group is reduced on its own: count and mean, calculated from the rows shown." },
+  { label: "Combine", explanation: "The results become one row per group. Read the count next to every mean." },
 ];
 
 const SplitApplyCombine = () => {
@@ -37,19 +37,18 @@ const SplitApplyCombine = () => {
     <VisualFrame
       title="Split, apply, combine"
       caption="What groupby does, step by step — with the count kept beside every mean."
-      altText={`Eight illustrative readings are split by station into ${stats.map((s) => `${s.group} (${s.count} rows)`).join(", ")}. Each group is reduced to a count and a mean, then combined into one row per station. Abuja has only one row, so its mean is flagged as unreliable.`}
+      altText={`Synthetic teaching example, not real observations. Eight rows are split into ${stats.map((s) => `${s.group} (${s.count} rows, mean ${s.mean.toFixed(1)})`).join(", ")}. Each group is reduced to a count and a mean, then combined into one row per group. Group C has a single row, so its mean is one value and says nothing about spread. How many rows are enough depends on the analysis and must be justified.`}
       steps={STEPS}
       step={step}
       onStepChange={setStep}
       onReplay={replay}
+      synthetic
       note={
         step === 3 ? (
           <p>
-            <span className="text-destructive">⚠</span> Groups with fewer than {SAC_MIN} rows are flagged in this toy table. The lesson uses 30 for real data. Values are illustrative.
+            <span className="text-destructive" aria-hidden="true">⚠</span> Group C has only one row: its "mean" is a single value. There is no universal minimum group size — the lesson's worked example filters at <code>count &gt;= 30</code>, but any threshold must be justified for your own analysis.
           </p>
-        ) : (
-          <p>Values are illustrative, not real readings.</p>
-        )
+        ) : null
       }
       minHeight={200}
     >
@@ -85,7 +84,7 @@ const SplitApplyCombine = () => {
           })}
         {step === 3 && (
           <g>
-            {["station", "count", "mean"].map((h, i) => (
+            {["group", "count", "mean"].map((h, i) => (
               <text key={h} x={80 + i * 100} y={34} textAnchor="middle" fontSize={12} fill={MUTED}>{h}</text>
             ))}
             {stats.map((s, i) => (
@@ -96,7 +95,7 @@ const SplitApplyCombine = () => {
                 <text x={280} y={65 + i * 40} textAnchor="middle" fontSize={13} fill={TEXT}>{s.mean.toFixed(1)}</text>
               </motion.g>
             ))}
-            <text x={180} y={186} textAnchor="middle" fontSize={12} fill={ERROR}>⚠ too few rows to trust this mean</text>
+            <text x={180} y={186} textAnchor="middle" fontSize={12} fill={ERROR}>⚠ n = 1: a single value, no spread</text>
           </g>
         )}
       </svg>

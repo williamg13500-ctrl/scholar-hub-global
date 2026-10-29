@@ -9,7 +9,7 @@ export interface TypeQuizItem {
 }
 export const TYPE_QUIZ: TypeQuizItem[] = [
   { expr: "7 / 2", options: ["3", "3.5", "4"], answer: "3.5", why: "/ always gives a float, even for two ints." },
-  { expr: "7 // 2", options: ["3", "3.5", "4"], answer: "3", why: "// is floor division: it rounds down to an int." },
+  { expr: "7 // 2", options: ["3", "3.5", "4"], answer: "3", why: "// is floor division (rounds toward minus infinity); with two ints the result is an int." },
   { expr: '"3" * 3', options: ["9", '"333"', "TypeError"], answer: '"333"', why: "A string times an int repeats the string." },
 ];
 export const checkTypeAnswer = (index: number, choice: string): boolean => TYPE_QUIZ[index]?.answer === choice;
@@ -93,3 +93,26 @@ export const CHART_FOR: Record<ChartQuestion, string> = {
   time: "Line chart",
 };
 export const recommendChart = (q: ChartQuestion): string => CHART_FOR[q];
+
+// ---------- ai101-l6 view vs copy (models NumPy semantics with fixed logic) ----------
+export const SLICE_BLOCK = (r: number, c: number) => r < 2 && c >= 1 && c < 3;
+export const MASK_TEST = (v: number) => v % 3 === 0;
+export const freshGrid = () => Array.from({ length: 12 }, (_, i) => i);
+
+/** s = m[0:2, 1:3]; s[:] = 99  -> basic slice is a view, so m changes. */
+export function writeThroughSliceView(m = freshGrid()) {
+  return m.map((v, i) => (SLICE_BLOCK(Math.floor(i / 4), i % 4) ? 99 : v));
+}
+/** c = m[m % 3 == 0]; c[:] = 99  -> boolean indexing returns a copy, so m is unchanged. */
+export function writeToMaskCopy(m = freshGrid()) {
+  const copy = m.filter(MASK_TEST).map(() => 99);
+  return { original: [...m], copy };
+}
+
+// ---------- ai101-l11 fit on train, apply to test ----------
+/** Fits a median imputer on training values only and applies it to both splits. */
+export function fitTransformMedian(train: (number | null)[], test: (number | null)[]) {
+  const fitted = median(train.filter((v): v is number => v !== null));
+  const fill = (xs: (number | null)[]) => xs.map((v) => (v === null ? fitted : v));
+  return { fitted, train: fill(train), test: fill(test) };
+}

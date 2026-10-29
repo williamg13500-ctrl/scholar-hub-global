@@ -47,7 +47,8 @@ const FunctionBox = () => {
         )}
         {(step === 1 || step === 2) && (
           <g>
-            <text x={180} y={24} textAnchor="middle" fontSize={13} fill={TEXT}>def add(item, bucket=[])</text>
+            <text x={180} y={16} textAnchor="middle" fontSize={13} fill={TEXT}>def add(item, bucket=[]):</text>
+            <text x={180} y={34} textAnchor="middle" fontSize={12} fill={MUTED}>bucket.append(item); return bucket</text>
             <Box x={10} y={50} w={110} label="add(1)" sub="→ [1]" />
             {step === 2 && <Box x={10} y={115} w={110} label="add(2)" sub="→ [1, 2]" stroke={ERROR} />}
             <rect x={220} y={70} width={130} height={60} rx={10} fill={NAVY_CELL} stroke={ERROR} strokeWidth={2} />

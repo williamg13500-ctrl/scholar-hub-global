@@ -12,10 +12,10 @@ const LINES = [
 ];
 
 const MATCH = [
-  { msg: "unsupported operand type(s) for +: 'int' and 'str'", type: "TypeError", why: "Mixed types, often numbers read from a CSV as strings." },
-  { msg: "could not convert string to float: 'n/a'", type: "ValueError", why: "Right type, wrong value." },
-  { msg: "'temperature'", type: "KeyError", why: "A column or key that does not exist." },
-  { msg: "division by zero", type: "ZeroDivisionError", why: "An empty group you assumed was non-empty." },
+  { code: '1 + "2"', msg: "unsupported operand type(s) for +: 'int' and 'str'", type: "TypeError", why: "Mixed types, often numbers read from a CSV as strings." },
+  { code: 'float("n/a")', msg: "could not convert string to float: 'n/a'", type: "ValueError", why: "Right type (a string), but a value float() cannot parse." },
+  { code: '{"temp": 21}["temperature"]', msg: "'temperature'", type: "KeyError", why: "A key or column name that does not exist." },
+  { code: "total / len([])", msg: "division by zero", type: "ZeroDivisionError", why: "Dividing by zero, e.g. by the length of an empty group." },
 ];
 
 const STEPS: VisualStep[] = [
@@ -53,7 +53,7 @@ const TracebackReader = () => {
       <div className="flex w-full flex-col gap-2" role="group" aria-label="Error messages">
         {MATCH.map((x, i) => (
           <button key={x.type} type="button" aria-pressed={m === i} className={`${m === i ? "btn-primary" : "btn-ghost"} justify-start text-left`} onClick={() => setM(i)}>
-            <code className="whitespace-normal break-words">{x.msg}</code>
+            <code className="whitespace-normal break-words">{x.code}  →  {x.msg}</code>
           </button>
         ))}
       </div>
@@ -64,7 +64,7 @@ const TracebackReader = () => {
     <VisualFrame
       title="Reading a traceback"
       caption="Read bottom-up: exception, failing line, then how you got there."
-      altText="A traceback for a ZeroDivisionError. Read the last line first: ZeroDivisionError, division by zero. Then line 6 in mean, return sum(values) / len(values). Then line 12 in the module, which called mean(values). Matcher: unsupported operand types is a TypeError; could not convert string to float is a ValueError; a missing column name is a KeyError; division by zero is a ZeroDivisionError."
+      altText={`A traceback for a ZeroDivisionError. Read the last line first: ZeroDivisionError, division by zero. Then line 6 in mean, return sum(values) / len(values). Then line 12 in the module, which called mean(values). Matcher: 1 + "2" raises TypeError: unsupported operand type(s) for +: 'int' and 'str'. float("n/a") raises ValueError: could not convert string to float: 'n/a'. Looking up a missing key raises KeyError: 'temperature'. Dividing by zero raises ZeroDivisionError: division by zero.`}
       steps={STEPS}
       step={step}
       onStepChange={(n) => {

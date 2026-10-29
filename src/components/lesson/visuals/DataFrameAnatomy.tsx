@@ -6,10 +6,10 @@ import { firstContact, type Row } from "./logic";
 export const DF_COLUMNS = ["station", "temperature", "humidity"];
 export const DF_INDEX = [10, 11, 12, 13];
 export const DF_ROWS: Row[] = [
-  { station: "Jos-01", temperature: 21.5, humidity: 60 },
-  { station: "Jos-02", temperature: null, humidity: 55 },
-  { station: "Kano-01", temperature: 34.0, humidity: 20 },
-  { station: "Kano-01", temperature: 34.0, humidity: 20 },
+  { station: "S1", temperature: 21.5, humidity: 60 },
+  { station: "S2", temperature: null, humidity: 55 },
+  { station: "S3", temperature: 34.0, humidity: 20 },
+  { station: "S3", temperature: 34.0, humidity: 20 },
 ];
 
 type Sel = "loc" | "iloc";
@@ -21,7 +21,7 @@ const SEL: Record<Sel, { code: string; row: number; col: number; note: string }>
 const STEPS: VisualStep[] = [
   { label: "Anatomy", explanation: "The index labels rows, column names label columns; together they make a DataFrame." },
   { label: "A column is a Series", explanation: 'df["temperature"] returns one labelled column — a Series sharing the same index.' },
-  { label: ".loc versus .iloc", explanation: "loc selects by label, iloc by position. With index 10–13 they pick different rows." },
+  { label: ".loc versus .iloc", explanation: "loc selects by index label, iloc by integer position (counting from 0). With index 10–13 they pick different rows." },
   { label: "First-contact checklist", explanation: "shape, dtypes, missing share, duplicates — run these before any analysis." },
 ];
 
@@ -52,7 +52,7 @@ const DataFrameAnatomy = () => {
         <li><code>df.shape</code> → ({fc.shape.join(", ")})</li>
         <li><code>df.dtypes</code> → station object, temperature float64, humidity int64</li>
         <li><code>df.isna().mean()</code> → temperature {(fc.missing.temperature * 100).toFixed(0)}% missing, others 0%</li>
-        <li><code>df.duplicated().sum()</code> → {fc.duplicates} (the two Kano-01 rows match)</li>
+        <li><code>df.duplicated().sum()</code> → {fc.duplicates} (the two S3 rows have identical values; the index is not compared)</li>
       </ol>
     ) : step === 2 ? (
       <p>{SEL[sel].code}: {SEL[sel].note}.</p>
@@ -62,11 +62,12 @@ const DataFrameAnatomy = () => {
     <VisualFrame
       title="Anatomy of a DataFrame"
       caption="Index, columns, a Series, and the difference between .loc and .iloc."
-      altText={`A small table with index 10, 11, 12, 13 and columns station, temperature and humidity. df["temperature"] is a Series. df.loc[12, "temperature"] picks the row labelled 12 (34.0); df.iloc[1, 1] picks the second row by position (missing). Checklist: shape (${fc.shape.join(", ")}), dtypes object, float64, int64, 25% of temperature missing, ${fc.duplicates} duplicate row.`}
+      altText={`Synthetic teaching example, not real observations. A small table with index 10, 11, 12, 13 and columns station, temperature and humidity. df["temperature"] is a Series. df.loc[12, "temperature"] picks the row labelled 12 (34.0); df.iloc[1, 1] picks the second row by position (missing). Checklist: shape (${fc.shape.join(", ")}), dtypes object, float64, int64, 25% of temperature missing, ${fc.duplicates} duplicate row.`}
       steps={STEPS}
       step={step}
       onStepChange={setStep}
       onReplay={replay}
+      synthetic
       controls={controls}
       note={note}
       minHeight={180}
