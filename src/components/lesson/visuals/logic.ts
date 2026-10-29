@@ -15,8 +15,11 @@ export const TYPE_QUIZ: TypeQuizItem[] = [
 export const checkTypeAnswer = (index: number, choice: string): boolean => TYPE_QUIZ[index]?.answer === choice;
 
 /** Mirrors Python's math.isclose defaults (rel_tol=1e-9, abs_tol=0). */
-export const isClose = (a: number, b: number, relTol = 1e-9, absTol = 0) =>
-  Math.abs(a - b) <= Math.max(relTol * Math.max(Math.abs(a), Math.abs(b)), absTol);
+export const isClose = (a: number, b: number, relTol = 1e-9, absTol = 0) => {
+  if (a === b) return true; // covers equal infinities, as math.isclose does
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+  return Math.abs(a - b) <= Math.max(relTol * Math.max(Math.abs(a), Math.abs(b)), absTol);
+};
 
 // ---------- ai101-l2 comprehension builder ----------
 export const COMP_DATA = [12, 25, 31, 18, 40];
@@ -44,7 +47,7 @@ export function broadcastShape(a: number[], b: number[]): number[] | null {
     const x = a[a.length - i] ?? 1;
     const y = b[b.length - i] ?? 1;
     if (x !== y && x !== 1 && y !== 1) return null;
-    out.unshift(Math.max(x, y));
+    out.unshift(x === 1 ? y : x); // a size-1 dimension takes the other size (including 0)
   }
   return out;
 }

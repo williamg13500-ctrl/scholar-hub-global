@@ -14,7 +14,7 @@ const STEPS: VisualStep[] = [
   { label: "Line shapes up from the right", explanation: "Write both shapes right-aligned and compare dimension pairs from the right." },
   { label: "Check each pair", explanation: "Each pair must be equal, or one of them must be 1." },
   { label: "Stretch size-1 dimensions", explanation: "A size-1 dimension is virtually repeated to match — no data is copied." },
-  { label: "Read the output shape", explanation: "The result takes the larger size in each position, or fails if a pair is incompatible." },
+  { label: "Read the output shape", explanation: "Where one size is 1, the result takes the other size; equal sizes stay as they are. An incompatible pair raises an error." },
 ];
 
 const S = 30;

@@ -4,7 +4,7 @@
 - [x] Add Assignments, Academic record and Credentials portal views on real records
 - [x] Reduce decorative gradient/glow effects on public page headers and final CTA
 - [x] Real admissions workflow: applications + events tables, review RPC, applicant screen, My program, admin admissions queue
-- [ ] Assignments authoring + admin grading queue on stored submissions
+- [x] Assignments authoring + admin grading queue on stored submissions (exists in Admin → Assignments; Oct 29 audit fixed student-name lookup, blank due dates, list refresh and server-side grade bounds)
 
 - [x] Refine public homepage (merge wolf welcome and hero into one intro)
 - [ ] Add focused Research, Community and Lectures pages
@@ -34,3 +34,11 @@
 - [x] Add privacy route, metadata and manifest corrections
 - [x] Verify real contact submission, routes and 360/768/1280 layouts (test enquiry removed; 4 validation tests passed; preview build OK)
 - [ ] Validate welcome video playback independently: browser used the existing poster fallback during this check; video source and howl timing were preserved unchanged
+
+## Repository audit (Oct 29 2026)
+- [x] Server: block self-graded submission inserts; enforce 0..max_points grades in the database; admin-only quiz generator
+- [x] Portal: show load errors instead of empty records; fix assignment due dates
+- [x] Lesson visuals: synthetic labels, fuller text alternatives, pandas dtype note, broadcasting/isclose edge cases
+- [x] Remove eight unused legacy homepage/quiz components and a placeholder test
+- [ ] Decision needed: what "Phase 3" / next stage means (see audit report)
+- [ ] Decision needed: author-level fixes to AI-101 lesson prose (missingness indicator order, RMSE broadcasting claim, list scan wording, unlabelled example numbers)

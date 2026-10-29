@@ -78,7 +78,7 @@ const CertificatePage = () => {
       const y = (pageHeight - h) / 2;
       pdf.addImage(imgData, "PNG", x, y, w, h);
       const safeName = (data.course?.title || "Course").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
-      pdf.save(`AIScholar_Certificate_${safeName}_${data.certificate_number}.pdf`);
+      pdf.save(`ScholarsUniversity_Certificate_${safeName}_${data.certificate_number}.pdf`);
       toast.success("Certificate downloaded");
     } catch (e) {
       console.error(e);

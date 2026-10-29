@@ -16,7 +16,8 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const basePrompt = `You are the AI Scholar Assistant — a helpful, friendly AI tutor for AI Scholar Academy.
+    const basePrompt = `You are the Scholars University AI Tutor — a helpful, friendly AI tutor for Scholars University students.
+Never claim accreditation, rankings, partnerships or faculty that the university has not stated.
 You help students with:
 - Questions about courses, enrollment and study planning
 - Academic guidance and course recommendations

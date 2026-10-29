@@ -111,9 +111,9 @@ const ChatPage = () => {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
         <div className="container mx-auto flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
+            <img src={mascotLogo} alt="Scholars University" width={36} height={36} className="h-9 w-9 rounded-full" />
             <div>
-              <span className="font-display text-base font-bold tracking-wider text-primary">AI Tutor</span>
+              <h1 className="font-display text-base font-bold tracking-wider text-primary">AI Tutor</h1>
               <p className="text-xs text-muted-foreground">Ask me anything about Scholars University</p>
             </div>
           </div>

@@ -50,7 +50,7 @@ const DataFrameAnatomy = () => {
     step === 3 ? (
       <ol className="list-decimal space-y-1 pl-5">
         <li><code>df.shape</code> → ({fc.shape.join(", ")})</li>
-        <li><code>df.dtypes</code> → station object, temperature float64, humidity int64</li>
+        <li><code>df.dtypes</code> → station object (pandas 2.x; pandas 3 shows str), temperature float64, humidity int64</li>
         <li><code>df.isna().mean()</code> → temperature {(fc.missing.temperature * 100).toFixed(0)}% missing, others 0%</li>
         <li><code>df.duplicated().sum()</code> → {fc.duplicates} (the two S3 rows have identical values; the index is not compared)</li>
       </ol>
@@ -62,7 +62,7 @@ const DataFrameAnatomy = () => {
     <VisualFrame
       title="Anatomy of a DataFrame"
       caption="Index, columns, a Series, and the difference between .loc and .iloc."
-      altText={`Synthetic teaching example, not real observations. A small table with index 10, 11, 12, 13 and columns station, temperature and humidity. df["temperature"] is a Series. df.loc[12, "temperature"] picks the row labelled 12 (34.0); df.iloc[1, 1] picks the second row by position (missing). Checklist: shape (${fc.shape.join(", ")}), dtypes object, float64, int64, 25% of temperature missing, ${fc.duplicates} duplicate row.`}
+      altText={`Synthetic teaching example, not real observations. A small table with index 10, 11, 12, 13 and columns station, temperature and humidity. df["temperature"] is a Series. df.loc[12, "temperature"] picks the row labelled 12 (34.0); df.iloc[1, 1] picks the second row by position (missing). Checklist: shape (${fc.shape.join(", ")}), dtypes object (str in pandas 3), float64, int64, 25% of temperature missing, ${fc.duplicates} duplicate row.`}
       steps={STEPS}
       step={step}
       onStepChange={setStep}

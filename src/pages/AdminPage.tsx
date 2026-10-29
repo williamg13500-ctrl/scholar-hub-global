@@ -378,7 +378,7 @@ const AdminAssignments = () => {
   const handleCreate = async () => {
     if (!form.title || !selectedCourse) { toast.error("Title and course required"); return; }
     try {
-      await create.mutateAsync({ ...form, course_id: selectedCourse });
+      await create.mutateAsync({ ...form, due_date: form.due_date || null, course_id: selectedCourse });
       toast.success("Assignment created!");
       resetForm();
     } catch (e: any) {
@@ -389,7 +389,7 @@ const AdminAssignments = () => {
   const handleUpdate = async () => {
     if (!editingId || !form.title) { toast.error("Title required"); return; }
     try {
-      await update.mutateAsync({ id: editingId, ...form });
+      await update.mutateAsync({ id: editingId, ...form, due_date: form.due_date || null });
       toast.success("Assignment updated!");
       resetForm();
     } catch (e: any) {
