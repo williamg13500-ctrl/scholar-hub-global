@@ -129,3 +129,12 @@ export const mergeFaculty = (staticList: FacultyProfile[], rows: FacultyRow[]): 
   });
   return [...merged, ...bySlug.values()];
 };
+
+/** Only https URLs are rendered as links from admin-entered data. */
+export const isSafeHttpsUrl = (u: string) => {
+  try {
+    return new URL(u).protocol === "https:";
+  } catch {
+    return false;
+  }
+};

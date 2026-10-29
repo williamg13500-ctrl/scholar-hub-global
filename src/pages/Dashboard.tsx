@@ -1,3 +1,4 @@
+import TopicArt from "@/components/visuals/TopicArt";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -56,11 +57,16 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background">
 
       <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between gap-6">
+          <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
             Welcome, <span className="text-primary">{profile?.full_name?.split(" ")[0] || "Student"}</span>
           </h1>
           <p className="mt-2 text-muted-foreground">Pick up where you left off.</p>
+          </div>
+          <div className="hidden w-56 shrink-0 rounded-2xl border border-border/60 bg-card/40 sm:block">
+            <TopicArt kind="code" />
+          </div>
         </motion.div>
 
         {/* Continue learning */}
