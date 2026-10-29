@@ -1,11 +1,27 @@
 import { describe, it, expect } from "vitest";
 import { getVisual, visualRegistry } from "./index";
 
+const IDS = [
+  "array-shapes",
+  "slicing-masks",
+  "broadcasting",
+  "type-cards",
+  "container-chooser",
+  "function-box",
+  "traceback-reader",
+  "dataframe-anatomy",
+  "split-apply-combine",
+  "missingness-patterns",
+  "chart-chooser",
+];
+
 describe("visual registry", () => {
-  it("resolves the three known visuals", () => {
-    for (const id of ["array-shapes", "slicing-masks", "broadcasting"]) {
+  it("resolves every known visual", () => {
+    for (const id of IDS) {
+      expect(getVisual(id)).toBeDefined();
       expect(getVisual(id)).toBe(visualRegistry[id as keyof typeof visualRegistry]);
     }
+    expect(Object.keys(visualRegistry).sort()).toEqual([...IDS].sort());
   });
   it("trims whitespace around IDs", () => {
     expect(getVisual("  broadcasting\n")).toBe(visualRegistry.broadcasting);
