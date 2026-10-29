@@ -9,6 +9,10 @@ import {
   groupStats,
   median,
   recommendChart,
+  writeThroughSliceView,
+  writeToMaskCopy,
+  freshGrid,
+  fitTransformMedian,
 } from "./logic";
 import { DF_ROWS, DF_COLUMNS } from "./DataFrameAnatomy";
 import { SAC_ROWS, SAC_MIN } from "./SplitApplyCombine";
@@ -62,9 +66,9 @@ describe("group counts", () => {
   it("counts per group and flags small groups", () => {
     const s = groupStats(SAC_ROWS, SAC_MIN);
     expect(s.map((g) => [g.group, g.count, g.tooFew])).toEqual([
-      ["Jos", 4, false],
-      ["Kano", 3, false],
-      ["Abuja", 1, true],
+      ["Group A", 4, false],
+      ["Group B", 3, false],
+      ["Group C", 1, true],
     ]);
     expect(s[0].mean).toBe(19.5);
   });
@@ -72,8 +76,9 @@ describe("group counts", () => {
 
 describe("imputation leakage", () => {
   it("train-only median differs from all-rows median", () => {
-    expect(median(TRAIN)).toBe(13);
-    expect(median([...TRAIN, ...TEST])).toBe(15);
+    const nums = (xs: (number | null)[]) => xs.filter((v): v is number => v !== null);
+    expect(median(nums(TRAIN))).toBe(13);
+    expect(median(nums([...TRAIN, ...TEST]))).toBe(15);
     expect(median([])).toBeNaN();
   });
 });
@@ -84,5 +89,34 @@ describe("chart recommendation", () => {
     expect(recommendChart("relationship")).toBe("Scatter plot");
     expect(recommendChart("comparison")).toBe("Bar chart, sorted by value");
     expect(recommendChart("time")).toBe("Line chart");
+  });
+});
+
+describe("view vs copy", () => {
+  it("writing through a basic slice view changes the original", () => {
+    const m = writeThroughSliceView();
+    // s = m[0:2, 1:3] covers values 1, 2, 5, 6
+    expect(m).toEqual([0, 99, 99, 3, 4, 99, 99, 7, 8, 9, 10, 11]);
+  });
+  it("writing to a boolean-mask copy leaves the original unchanged", () => {
+    const { original, copy } = writeToMaskCopy();
+    expect(original).toEqual(freshGrid());
+    expect(copy).toEqual([99, 99, 99, 99]);
+  });
+});
+
+describe("fit imputer on train only", () => {
+  it("uses the training median for both splits", () => {
+    const r = fitTransformMedian(TRAIN, TEST);
+    expect(r.fitted).toBe(13);
+    expect(r.train).toEqual([10, 12, 13, 14, 16]);
+    expect(r.test).toEqual([40, 13, 42]);
+  });
+});
+
+describe("group means are computed from shown rows", () => {
+  it("matches hand calculation", () => {
+    const s = groupStats(SAC_ROWS, SAC_MIN);
+    expect(s.map((g) => g.mean)).toEqual([19.5, 34, 27]);
   });
 });
