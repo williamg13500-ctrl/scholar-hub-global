@@ -64,7 +64,7 @@ const TracebackReader = () => {
     <VisualFrame
       title="Reading a traceback"
       caption="Read bottom-up: exception, failing line, then how you got there."
-      altText="A traceback for a ZeroDivisionError. Read the last line first: ZeroDivisionError, division by zero. Then line 6 in mean, return sum(values) / len(values). Then line 12 in the module, which called mean(values). Matcher: 1 + "2" raises TypeError: unsupported operand type(s) for +: 'int' and 'str'. float("n/a") raises ValueError: could not convert string to float: 'n/a'. Looking up a missing key raises KeyError: 'temperature'. Dividing by zero raises ZeroDivisionError: division by zero."
+      altText={`A traceback for a ZeroDivisionError. Read the last line first: ZeroDivisionError, division by zero. Then line 6 in mean, return sum(values) / len(values). Then line 12 in the module, which called mean(values). Matcher: 1 + "2" raises TypeError: unsupported operand type(s) for +: 'int' and 'str'. float("n/a") raises ValueError: could not convert string to float: 'n/a'. Looking up a missing key raises KeyError: 'temperature'. Dividing by zero raises ZeroDivisionError: division by zero.`}
       steps={STEPS}
       step={step}
       onStepChange={(n) => {
