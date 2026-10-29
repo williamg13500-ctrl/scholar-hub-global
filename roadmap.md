@@ -7,7 +7,7 @@
 - [x] Assignments authoring + admin grading queue on stored submissions (exists in Admin → Assignments; Oct 29 audit fixed student-name lookup, blank due dates, list refresh and server-side grade bounds)
 
 - [x] Refine public homepage (merge wolf welcome and hero into one intro)
-- [ ] Phase 3: focused Research, Community and public Lectures pages (only where missing; see plan)
+- [x] Phase 3 slice 1: public /research, /community and /lectures pages with honest empty states (Oct 29)
 - [ ] Phase 3: admin screens for faculty and lectures (decision: static data vs new tables)
 - [ ] Phase 3: assignment enhancements — return-for-revision, rubrics, bulk grading, end-to-end browser check (authoring/grading already exist)
 
