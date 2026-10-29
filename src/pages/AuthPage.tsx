@@ -1,3 +1,4 @@
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { useEffect, useState } from "react";
 import Seo from "@/components/Seo";
 
@@ -53,7 +54,8 @@ const AuthPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const from = (location.state as any)?.from?.pathname || "/dashboard";
+  const nextParam = searchParams.get("next");
+  const from = nextParam ? oauthReturnPath(nextParam) : (location.state as any)?.from?.pathname || "/dashboard";
 
   const typeParam = searchParams.get("type") as AccountType | null;
   const [isLogin, setIsLogin] = useState(!typeParam);
@@ -463,7 +465,7 @@ const AuthPage = () => {
             type="button"
             onClick={async () => {
               const result = await lovable.auth.signInWithOAuth("google", {
-                redirect_uri: window.location.origin,
+                redirect_uri: nextParam ? new URL(from, window.location.origin).href : window.location.origin,
                 extraParams: { prompt: "select_account" },
               });
               if (result.error) {

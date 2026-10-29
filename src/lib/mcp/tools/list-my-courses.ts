@@ -1,0 +1,34 @@
+import { defineTool, ToolError } from "@lovable.dev/mcp-js";
+import { supabaseForUser } from "../supabase";
+
+export default defineTool({
+  name: "list_my_courses",
+  title: "List my courses",
+  description: "List the signed-in student's enrolled courses with progress and completion date.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_args, ctx) => {
+    if (!ctx.isAuthenticated()) throw new ToolError("Not authenticated");
+    const db = supabaseForUser(ctx);
+    const { data, error } = await db
+      .from("enrollments")
+      .select("course_id, progress, enrolled_at, completed_at, courses(title, catalog_code, level)")
+      .eq("user_id", ctx.getUserId()!)
+      .order("enrolled_at", { ascending: false })
+      .limit(100);
+    if (error) throw new ToolError("Could not load your courses.");
+    const courses = (data ?? []).map((e: any) => ({
+      course_id: String(e.course_id),
+      title: String(e.courses?.title ?? "Untitled course"),
+      code: e.courses?.catalog_code ? String(e.courses.catalog_code) : null,
+      level: e.courses?.level ? String(e.courses.level) : null,
+      progress_percent: Number(e.progress ?? 0),
+      enrolled_at: String(e.enrolled_at),
+      completed_at: e.completed_at ? String(e.completed_at) : null,
+    }));
+    const text = courses.length
+      ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.progress_percent}%${c.completed_at ? " — completed" : ""}`).join("\n")
+      : "You are not enrolled in any courses yet.";
+    return { content: [{ type: "text", text }], structuredContent: { courses } };
+  },
+});
