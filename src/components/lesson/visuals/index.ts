@@ -1,14 +1,20 @@
-import type { ComponentType } from "react";
-import ArrayShapes from "./ArrayShapes";
-import SlicingMasks from "./SlicingMasks";
-import Broadcasting from "./Broadcasting";
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
-export type LessonVisualComponent = ComponentType<Record<string, never>>;
+/** Each visual is code-split: only visuals a lesson actually uses are downloaded. */
+export type LessonVisualComponent = LazyExoticComponent<ComponentType>;
 
 export const visualRegistry = {
-  "array-shapes": ArrayShapes,
-  "slicing-masks": SlicingMasks,
-  broadcasting: Broadcasting,
+  "array-shapes": lazy(() => import("./ArrayShapes")),
+  "slicing-masks": lazy(() => import("./SlicingMasks")),
+  broadcasting: lazy(() => import("./Broadcasting")),
+  "type-cards": lazy(() => import("./TypeCards")),
+  "container-chooser": lazy(() => import("./ContainerChooser")),
+  "function-box": lazy(() => import("./FunctionBox")),
+  "traceback-reader": lazy(() => import("./TracebackReader")),
+  "dataframe-anatomy": lazy(() => import("./DataFrameAnatomy")),
+  "split-apply-combine": lazy(() => import("./SplitApplyCombine")),
+  "missingness-patterns": lazy(() => import("./MissingnessPatterns")),
+  "chart-chooser": lazy(() => import("./ChartChooser")),
 } as const satisfies Record<string, LessonVisualComponent>;
 
 export type VisualId = keyof typeof visualRegistry;
