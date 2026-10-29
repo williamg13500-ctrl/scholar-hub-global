@@ -71,9 +71,10 @@ const Broadcasting = () => {
       onStepChange={setStep}
       onReplay={replay}
       controls={controls}
-      minHeight={230}
+      note={step >= 1 ? <p>{cs.note}</p> : null}
+      minHeight={200}
     >
-      <svg viewBox="0 0 340 220" width={340} aria-hidden="true">
+      <svg viewBox="0 0 340 190" width={340} aria-hidden="true">
         <text x={80} y={24} textAnchor="middle" fill={MUTED} fontSize={12}>A (3, 4)</text>
         {Array.from({ length: 12 }, (_, i) => (
           <rect key={i} x={14 + (i % 4) * (S + 4)} y={40 + Math.floor(i / 4) * (S + 4)} width={S} height={S} rx={5} fill={NAVY_CELL} stroke={LINE} />
@@ -86,11 +87,6 @@ const Broadcasting = () => {
           {step >= 1 && step < 3 && (cs.ok ? "all pairs compatible ✓" : "4 vs 3 — incompatible ✗")}
           {step === 3 && (cs.ok ? "output shape (3, 4)" : "ValueError: operands could not be broadcast")}
         </text>
-        {step >= 1 && (
-          <foreignObject x={10} y={182} width={320} height={40}>
-            <p style={{ color: MUTED, fontSize: 10, lineHeight: 1.3, margin: 0, textAlign: "center" }}>{cs.note}</p>
-          </foreignObject>
-        )}
       </svg>
     </VisualFrame>
   );
