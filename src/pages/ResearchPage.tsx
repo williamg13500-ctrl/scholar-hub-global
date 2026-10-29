@@ -25,6 +25,7 @@ const ResearchPage = () => {
         path="/research"
       />
       <PageHeader
+        art="lab"
         eyebrow="Research"
         title="Research and areas of inquiry"
         intro="This page shows the subjects our departments teach and investigate through coursework and projects. Published research will appear here only once it exists."

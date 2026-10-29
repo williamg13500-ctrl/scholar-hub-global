@@ -1,3 +1,4 @@
+import { topicFor } from "@/lib/topicArt";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
@@ -64,6 +65,7 @@ const ProgramDetailPage = () => {
         }}
       />
       <PageHeader
+        art={topicFor(program.name, program.summary)}
         eyebrow={dept?.name ?? school?.name ?? "Program"}
         title={program.name}
         intro={program.summary}

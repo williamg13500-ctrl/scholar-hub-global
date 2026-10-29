@@ -75,6 +75,7 @@ const FacultyPage = () => {
         }}
       />
       <PageHeader
+        art="collaboration"
         eyebrow="Directory"
         title="Faculty & scholars"
         intro="Distinguished scholars whose published work shapes what we teach — with African technology leaders listed alongside global ones."

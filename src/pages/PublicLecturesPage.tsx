@@ -21,6 +21,7 @@ const PublicLecturesPage = () => {
         path="/lectures"
       />
       <PageHeader
+        art="code"
         eyebrow="Lectures"
         title="Lecture library"
         intro="Every lecture listed here is a published lesson in a live course. Browse freely; sign in to study it with progress tracking, quizzes and assignments."

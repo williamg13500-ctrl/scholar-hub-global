@@ -39,6 +39,7 @@ const AdmissionsPage = () => (
       }}
     />
     <PageHero
+      art="web"
       eyebrow="Admissions"
       title="Apply or enquire — start where you actually are"
       intro="Scholars University is open to beginners, working professionals, career changers and organisations training their teams. There is no entrance exam; we place you at the level that fits your experience."

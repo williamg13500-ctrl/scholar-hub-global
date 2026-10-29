@@ -27,6 +27,7 @@ const DepartmentsPage = () => {
         path="/departments"
       />
       <PageHeader
+        art="data"
         eyebrow="Directory"
         title="Departments"
         intro="Departments hold the programs, specializations and courses you actually study. Filter by school or search by subject."
