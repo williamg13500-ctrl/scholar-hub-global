@@ -3,14 +3,14 @@ import VisualFrame, { type VisualStep } from "./VisualFrame";
 import { useVisualSteps, GOLD, LINE, NAVY_CELL, TEXT, MUTED } from "./useVisualSteps";
 import { COMP_FILTERS, COMP_TRANSFORMS, buildComprehension, COMP_DATA, type CompFilter, type CompTransform } from "./logic";
 
-const ITEMS = ["Abuja", "Accra", "Cairo", "Jos", "Kano", "Lagos"];
-const TARGET = "Kano";
+const ITEMS = ["red", "blue", "green", "gold", "teal", "grey"];
+const TARGET = "teal";
 const TARGET_I = ITEMS.indexOf(TARGET);
 
 const STEPS: VisualStep[] = [
   { label: "Three containers", explanation: "A list keeps order, a dict maps keys to values, a set keeps unique items." },
-  { label: "Finding an item in a list", explanation: "\"Kano\" in a list is checked one item at a time until it is found. Press \"Check next item\"." },
-  { label: "Finding a key in a dict or set", explanation: "A dict or set hashes the key and jumps straight to its slot — one lookup, however long the collection." },
+  { label: "Finding an item in a list", explanation: "\"teal\" in a list compares items one at a time until a match is found (or the list ends). Press \"Check next item\"." },
+  { label: "Finding a key in a dict or set", explanation: "A dict or set hashes the key to find where it would be stored, so on average it does not scan the other items. This is a conceptual picture." },
   { label: "Build a comprehension", explanation: "Choose a filter and a transform; the result list updates using fixed rules." },
 ];
 
@@ -54,7 +54,7 @@ const ContainerChooser = () => {
     <VisualFrame
       title="Choosing a container"
       caption="List, dict or set — and how a list comprehension filters then transforms."
-      altText={`A list keeps order, a dict maps keys to values, a set keeps unique items. To find "Kano" in the list ${ITEMS.join(", ")}, each item is checked in turn until the fifth. A dict or set hashes the key and goes straight to it in one lookup. This is an illustration, not a timing measurement. The comprehension builder applies a chosen filter and transform to ${COMP_DATA.join(", ")}.`}
+      altText={`A list keeps order and allows duplicates, a dict maps unique keys to values, a set holds unique items. To find "teal" in the list ${ITEMS.join(", ")}, items are compared in turn until the fifth matches. A dict or set hashes the key to locate it, typically without scanning other items. This is a conceptual picture, not a timing measurement. The comprehension builder applies a chosen filter and transform to ${COMP_DATA.join(", ")}.`}
       steps={STEPS}
       step={step}
       onStepChange={setStep}
@@ -63,15 +63,15 @@ const ContainerChooser = () => {
         replay();
       }}
       controls={controls}
-      note={step === 1 || step === 2 ? <p>Illustration only — not a measured timing.</p> : null}
+      note={step === 1 || step === 2 ? <p>Conceptual picture only — not a measured timing.</p> : null}
       minHeight={190}
     >
       <svg viewBox="0 0 360 180" width={360} aria-hidden="true">
         {step === 0 &&
           [
             ["list", "[3, 1, 3]", "ordered, duplicates OK"],
-            ["dict", '{"Jos": 21}', "key → value"],
-            ["set", "{1, 3}", "unique, fast membership"],
+            ["dict", '{"a": 1}', "unique key → value"],
+            ["set", "{1, 3}", "unique items"],
           ].map(([n, ex, d], i) => (
             <g key={n}>
               <rect x={6 + i * 118} y={30} width={110} height={110} rx={10} fill={NAVY_CELL} stroke={GOLD} />
@@ -98,9 +98,9 @@ const ContainerChooser = () => {
         )}
         {step === 2 && (
           <g>
-            <text x={180} y={40} textAnchor="middle" fontSize={13} fill={TEXT}>hash("Kano") → slot</text>
+            <text x={180} y={40} textAnchor="middle" fontSize={13} fill={TEXT}>hash("teal") → location</text>
             <path d={`M180 46 L${33 + TARGET_I * 59} 58`} stroke={GOLD} strokeWidth={2} fill="none" />
-            <text x={180} y={140} textAnchor="middle" fontSize={13} fill={GOLD}>1 lookup</text>
+            <text x={180} y={140} textAnchor="middle" fontSize={13} fill={GOLD}>hash lookup, no scan</text>
           </g>
         )}
         {step === 3 && (

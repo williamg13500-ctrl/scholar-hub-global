@@ -28,7 +28,7 @@ const SCENARIOS = [
     def: "Missingness depends on the missing value itself.",
     eg: "High earners hide income.",
     act: "Standard imputation cannot remove this bias. State the limitation in the write-up; sensitivity analysis can show how conclusions might change.",
-    sort: "rows sorted by true income, highest at the top (values we cannot see)",
+    sort: "rows sorted by true (unseen) income, highest on top",
     pattern: (r: number, c: number) => c === 2 && r <= 1,
   },
 ];
@@ -90,7 +90,7 @@ const MissingnessPatterns = () => {
                 );
               }),
             )}
-            <text x={180} y={190} textAnchor="middle" fontSize={12} fill={MUTED}>{sc.sort.length > 48 ? sc.sort.slice(0, sc.sort.indexOf(" (")) : sc.sort}</text>
+            <text x={180} y={190} textAnchor="middle" fontSize={12} fill={MUTED}>{sc.sort}</text>
           </g>
         ) : (
           <g>

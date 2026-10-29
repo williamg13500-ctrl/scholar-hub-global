@@ -10,7 +10,7 @@ const QUESTIONS: { id: ChartQuestion; label: string }[] = [
   { id: "time", label: "How does it change over time?" },
 ];
 
-/** Illustrative values for the baseline demo. */
+/** Synthetic teaching values for the baseline demo. */
 const BARS = [{ k: "A", v: 48 }, { k: "B", v: 50 }, { k: "C", v: 52 }];
 
 const STEPS: VisualStep[] = [
@@ -68,13 +68,14 @@ const ChartChooser = () => {
     <VisualFrame
       title="Choosing a chart"
       caption="Pick the chart from the question — and keep bar charts honest with a zero baseline."
-      altText="Distribution of one variable: histogram. Relationship between two numbers: scatter plot. Comparison across categories: bar chart sorted by value. Change over time: line chart. Two bar charts of the values 48, 50 and 52: with the axis starting at 46 the bars look very different; with the axis starting at 0 they look nearly equal, which is honest."
+      altText="Distribution of one variable: histogram. Relationship between two numbers: scatter plot. Comparison across categories: bar chart sorted by value. Change over time: line chart. These are starting points; the best chart depends on the variables and question. Two bar charts of the synthetic values 48, 50 and 52: with the axis starting at 46 the bars look very different; with the axis starting at 0 they look nearly equal, which is the honest view for bars."
       steps={STEPS}
       step={step}
       onStepChange={setStep}
       onReplay={replay}
+      synthetic={step === 1}
       controls={controls}
-      note={step === 0 ? <p aria-live="polite">Recommended: <strong className="text-gold">{recommendChart(q)}</strong></p> : <p>Values are illustrative.</p>}
+      note={step === 0 ? <p aria-live="polite">Lesson starting point: <strong className="text-gold">{recommendChart(q)}</strong>. The best form still depends on your variables, data size and audience.</p> : <p>Both charts plot the same synthetic values (48, 50, 52). The left chart discloses its truncated axis; for bar charts the lesson’s rule is to start at zero.</p>}
       minHeight={190}
     >
       <svg viewBox="0 0 360 185" width={360} aria-hidden="true">
@@ -86,7 +87,7 @@ const ChartChooser = () => {
           </g>
         ) : (
           <g>
-            <text x={95} y={22} textAnchor="middle" fontSize={13} fill={ERROR}>✗ axis starts at 46</text>
+            <text x={95} y={22} textAnchor="middle" fontSize={13} fill={ERROR}>✗ truncated: axis starts at 46</text>
             <text x={275} y={22} textAnchor="middle" fontSize={13} fill={GOLD}>✓ axis starts at 0</text>
             <Bars x={30} min={46} bad />
             <Bars x={210} min={0} bad={false} />

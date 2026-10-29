@@ -7,13 +7,13 @@ const CARDS = [
   { v: "3", t: "int", d: "whole number" },
   { v: '"3"', t: "str", d: "text" },
   { v: "3.0", t: "float", d: "decimal number" },
-  { v: "True", t: "bool", d: "yes / no" },
+  { v: "True", t: "bool", d: "True / False" },
 ];
 
 const STEPS: VisualStep[] = [
   { label: "Same-looking values, different types", explanation: "3, \"3\", 3.0 and True look alike but Python treats each type differently." },
   { label: "Predict the result", explanation: "Pick an expression, then choose what Python returns. Feedback appears straight away." },
-  { label: "Floats are approximate", explanation: "0.1 + 0.2 is not exactly 0.3 in binary floating point, so compare floats with a tolerance." },
+  { label: "Floats are approximate", explanation: "0.1, 0.2 and 0.3 cannot be stored exactly as binary floats, so their sum may differ slightly from 0.3. Compare floats with a tolerance such as math.isclose, not ==." },
 ];
 
 const sum = 0.1 + 0.2;
@@ -65,7 +65,7 @@ const TypeCards = () => {
     <VisualFrame
       title="Types at a glance"
       caption="Four values that look similar, a quick prediction quiz, and why floats need a tolerance."
-      altText={'Four labelled cards: 3 is an int, \"3\" is a str, 3.0 is a float and True is a bool. Quiz: 7 / 2 returns 3.5 (float), 7 // 2 returns 3 (int), \"3\" * 3 returns \"333\" (str). Finally, 0.1 + 0.2 evaluates to 0.30000000000000004, so 0.1 + 0.2 == 0.3 is False, while math.isclose(0.1 + 0.2, 0.3) is True.'}
+      altText={'Four labelled cards: 3 is an int, \"3\" is a str, 3.0 is a float and True is a bool. Quiz: 7 / 2 returns 3.5 (float), 7 // 2 returns 3 (int), \"3\" * 3 returns \"333\" (str). Finally, 0.1 + 0.2 is stored as a binary approximation; with standard IEEE 754 double-precision floats (used by CPython on common platforms) it prints 0.30000000000000004, so 0.1 + 0.2 == 0.3 is False, while math.isclose(0.1 + 0.2, 0.3) is True.'}
       steps={STEPS}
       step={step}
       onStepChange={setStep}
@@ -97,14 +97,14 @@ const TypeCards = () => {
         )}
         {step === 2 && (
           <g>
-            <text x={180} y={40} textAnchor="middle" fontSize={14} fill={TEXT}>0.1 + 0.2 → {String(sum)}</text>
+            <text x={180} y={40} textAnchor="middle" fontSize={14} fill={TEXT}>0.1 + 0.2 → {String(sum)}*</text>
             <rect x={20} y={60} width={150} height={60} rx={10} fill={NAVY_CELL} stroke={ERROR} />
             <text x={95} y={86} textAnchor="middle" fontSize={13} fill={TEXT}>0.1 + 0.2 == 0.3</text>
             <text x={95} y={107} textAnchor="middle" fontSize={14} fill={ERROR}>{String(sum === 0.3 ? "True" : "False")}</text>
             <rect x={190} y={60} width={150} height={60} rx={10} fill={NAVY_CELL} stroke={GOLD} />
             <text x={265} y={86} textAnchor="middle" fontSize={12} fill={TEXT}>math.isclose(…, 0.3)</text>
             <text x={265} y={107} textAnchor="middle" fontSize={14} fill={GOLD}>{isClose(sum, 0.3) ? "True" : "False"}</text>
-            <text x={180} y={150} textAnchor="middle" fontSize={12} fill={MUTED}>compare floats with a tolerance, not ==</text>
+            <text x={180} y={150} textAnchor="middle" fontSize={12} fill={MUTED}>* typical IEEE 754 double result</text>
           </g>
         )}
       </svg>

@@ -9,7 +9,7 @@ export interface TypeQuizItem {
 }
 export const TYPE_QUIZ: TypeQuizItem[] = [
   { expr: "7 / 2", options: ["3", "3.5", "4"], answer: "3.5", why: "/ always gives a float, even for two ints." },
-  { expr: "7 // 2", options: ["3", "3.5", "4"], answer: "3", why: "// is floor division: it rounds down to an int." },
+  { expr: "7 // 2", options: ["3", "3.5", "4"], answer: "3", why: "// is floor division (rounds toward minus infinity); with two ints the result is an int." },
   { expr: '"3" * 3', options: ["9", '"333"', "TypeError"], answer: '"333"', why: "A string times an int repeats the string." },
 ];
 export const checkTypeAnswer = (index: number, choice: string): boolean => TYPE_QUIZ[index]?.answer === choice;
