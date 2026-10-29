@@ -81,7 +81,7 @@ const VisualFrame = ({
       {controls && <div className="mt-4 flex flex-wrap gap-2">{controls}</div>}
 
       {synthetic && (
-        <p className="mt-4 inline-block rounded-md border border-gold/60 px-2 py-1 text-xs font-semibold text-gold">
+        <p className="mt-4 inline-block rounded-md border border-gold px-2 py-1 text-xs font-semibold text-gold">
           {SYNTHETIC_LABEL}
         </p>
       )}
