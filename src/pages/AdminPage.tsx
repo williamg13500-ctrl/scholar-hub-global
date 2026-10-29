@@ -6,10 +6,19 @@ import { toast } from "sonner";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
 import { useAuth } from "@/hooks/useAuth";
 import AdmissionsQueue from "@/components/admin/AdmissionsQueue";
+import AdminGuard from "@/components/admin/AdminGuard";
+import { FacultyAdmin, LecturesAdmin } from "@/components/admin/FacultyLecturesAdmin";
+import { GraduationCap, Video } from "lucide-react";
 
-type Tab = "admissions" | "courses" | "lessons" | "departments" | "users" | "assignments";
+type Tab = "admissions" | "faculty" | "lectures" | "courses" | "lessons" | "departments" | "users" | "assignments";
 
-const AdminPage = () => {
+const AdminPage = () => (
+  <AdminGuard>
+    <AdminPanel />
+  </AdminGuard>
+);
+
+const AdminPanel = () => {
   const [tab, setTab] = useState<Tab>("admissions");
 
   const tabs: { key: Tab; label: string; icon: any }[] = [
@@ -17,6 +26,8 @@ const AdminPage = () => {
     { key: "courses", label: "Courses", icon: BookOpen },
     { key: "lessons", label: "Lessons", icon: FileText },
     { key: "assignments", label: "Assignments", icon: ClipboardList },
+    { key: "faculty", label: "Faculty", icon: GraduationCap },
+    { key: "lectures", label: "Lectures", icon: Video },
     { key: "departments", label: "Departments", icon: Layers },
     { key: "users", label: "Users", icon: Users },
   ];
@@ -34,6 +45,7 @@ const AdminPage = () => {
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
+                aria-pressed={tab === t.key}
                 className={`flex items-center gap-2 rounded-lg px-4 py-2 font-heading text-sm transition-all ${
                   tab === t.key ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
                 }`}
@@ -48,6 +60,8 @@ const AdminPage = () => {
 
           {tab === "lessons" && <AdminLessons />}
           {tab === "assignments" && <AdminAssignments />}
+          {tab === "faculty" && <FacultyAdmin />}
+          {tab === "lectures" && <LecturesAdmin />}
           {tab === "departments" && <AdminDepartments />}
           {tab === "users" && <AdminUsers />}
         </motion.div>
