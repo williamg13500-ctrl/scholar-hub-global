@@ -624,7 +624,7 @@ by_station = df.groupby("station")["temperature"].agg(["count", "mean"])
 reliable = by_station[by_station["count"] >= 30]
 print(reliable.sort_values("mean").head())
 ```
-Using a hypothetical station ID and synthetic figures (illustrative only, not real observations): the statement "Jos-03 is the coolest station (mean 18.4 C over 412 readings)" is defensible. "Jos-03 is coolest" with four readings behind it is not.
+Using a hypothetical station ID and synthetic figures (illustrative only, not real observations): the statement "Station A is the coolest station (mean 18.4 C over 412 readings)" is defensible. "Station A is coolest" with four readings behind it is not.
 
 ## Practice
 1. Group a dataset by a category and report count, mean and std for a numeric column.
@@ -662,8 +662,13 @@ df[df["income"].isna()].describe()   # who is missing?
 ```python
 df = df.dropna(subset=["temperature"])              # drop rows lacking the target
 df["humidity_was_missing"] = df["humidity"].isna().astype(int)   # keep the signal first
-df["humidity"] = df["humidity"].fillna(df["humidity"].median())  # then simple imputation
+train = df.sample(frac=0.8, random_state=0)          # split before computing any statistic
+test = df.drop(train.index)
+train_median = train["humidity"].median()            # learned from training rows only
+train["humidity"] = train["humidity"].fillna(train_median)
+test["humidity"] = test["humidity"].fillna(train_median)  # same training value applied to test
 ```
+Synthetic teaching example (not real observations): training humidity `[10, 13, NaN, 20]` has median 13.0, so training becomes `[10, 13, 13, 20]` and test `[NaN, 40]` becomes `[13, 40]`. A median over all rows would be 16.5 — that difference is the leak.
 Adding a "was missing" indicator before imputing preserves information the model can use.
 
 ## Never impute before splitting
