@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,7 +13,35 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, lessonContext } = await req.json();
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: claims, error: authError } = token ? await supabase.auth.getClaims(token) : { data: null, error: true };
+    if (authError || !claims?.claims?.sub) {
+      return new Response(JSON.stringify({ error: "Please sign in to use the AI Tutor." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const body = await req.json();
+    const lessonContext = body?.lessonContext;
+    // Only user/assistant turns with plain text are accepted; the system prompt is server-owned.
+    const rawMessages: unknown[] = Array.isArray(body?.messages) ? body.messages.slice(-30) : [];
+    const messages = rawMessages
+      .filter((m): m is { role: string; content: string } =>
+        !!m && typeof m === "object" &&
+        ((m as { role?: unknown }).role === "user" || (m as { role?: unknown }).role === "assistant") &&
+        typeof (m as { content?: unknown }).content === "string")
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }));
+    if (messages.length === 0) {
+      return new Response(JSON.stringify({ error: "Send a message to start." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
@@ -96,7 +125,7 @@ Rules:
   } catch (e) {
     console.error("chat error:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
+      JSON.stringify({ error: "Something went wrong. Please try again." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
