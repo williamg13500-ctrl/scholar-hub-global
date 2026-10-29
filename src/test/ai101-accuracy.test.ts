@@ -41,3 +41,19 @@ describe("AI-101 accuracy corrections", () => {
     expect(seed).toMatch(/n = 1,204 are synthetic placeholders[^\n]*\nax\.set_title/);
   });
 });
+
+describe("ai101-l2 comprehension example", () => {
+  it("uses neutral synthetic station labels", () => {
+    const start = seed.indexOf("Given raw rows, keep valid readings and index them by station:");
+    const example = seed.slice(start, seed.indexOf("One line does filtering", start));
+    expect(start).toBeGreaterThan(-1);
+    expect(example).not.toMatch(/Lagos-01|Kano-02|Jos-03/);
+    expect(seed).toContain('# Synthetic teaching example: made-up readings, not real observations.\nrows = [("Station A", "21.5"), ("Station B", ""), ("Station C", "19.0")]');
+  });
+  it("shows the output the comprehension really produces", () => {
+    const rows: [string, string][] = [["Station A", "21.5"], ["Station B", ""], ["Station C", "19.0"]];
+    const clean = Object.fromEntries(rows.filter(([, v]) => v).map(([s, v]) => [s, parseFloat(v)]));
+    expect(clean).toEqual({ "Station A": 21.5, "Station C": 19 });
+    expect(seed).toContain("# {'Station A': 21.5, 'Station C': 19.0}");
+  });
+});
