@@ -40,7 +40,7 @@ Every piece of data in Python is an **object** with a **type**. The type decides
 ```python
 temperature = 21.5        # float
 readings    = 4           # int
-station     = "Lagos-01"  # str
+station     = "Station A" # str
 active      = True        # bool
 
 average = temperature / readings      # 5.375  -> float
