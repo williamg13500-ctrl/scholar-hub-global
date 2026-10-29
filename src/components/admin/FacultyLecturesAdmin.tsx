@@ -55,7 +55,7 @@ const FacultyForm = ({ initial, onDone }: { initial?: FacultyRow; onDone: () => 
     if (!parsed.success) return toast.error(firstIssue(parsed.error));
     save.mutate(
       { id: initial?.id, values: parsed.data },
-      { onSuccess: () => { toast.success(initial ? "Profile updated" : "Profile created"); onDone(); }, onError: (err: any) => toast.error(friendlyDbError(err)) },
+      { onSuccess: () => { toast.success(initial ? "Profile updated" : "Profile created"); onDone(); }, onError: (err: { code?: string }) => toast.error(friendlyDbError(err)) },
     );
   };
 
@@ -124,7 +124,7 @@ export const FacultyAdmin = () => {
             </div>
             <div className="flex gap-2">
               <button onClick={() => setEditing(r)} className="btn-ghost inline-flex items-center gap-1.5" aria-label={`Edit ${r.name}`}><Pencil size={14} aria-hidden="true" /> Edit</button>
-              <button onClick={() => confirmDelete(r.name) && del.mutate(r.id, { onSuccess: () => toast.success("Profile deleted"), onError: (e: any) => toast.error(friendlyDbError(e)) })} className="btn-ghost inline-flex items-center gap-1.5 text-destructive" aria-label={`Delete ${r.name}`}><Trash2 size={14} aria-hidden="true" /> Delete</button>
+              <button onClick={() => confirmDelete(r.name) && del.mutate(r.id, { onSuccess: () => toast.success("Profile deleted"), onError: (e: { code?: string }) => toast.error(friendlyDbError(e)) })} className="btn-ghost inline-flex items-center gap-1.5 text-destructive" aria-label={`Delete ${r.name}`}><Trash2 size={14} aria-hidden="true" /> Delete</button>
             </div>
           </li>
         ))}
@@ -156,7 +156,7 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
     if (!parsed.success) return toast.error(firstIssue(parsed.error));
     save.mutate(
       { id: initial?.id, values: parsed.data },
-      { onSuccess: () => { toast.success(initial ? "Lecture updated" : "Lecture created"); onDone(); }, onError: (err: any) => toast.error(friendlyDbError(err)) },
+      { onSuccess: () => { toast.success(initial ? "Lecture updated" : "Lecture created"); onDone(); }, onError: (err: { code?: string }) => toast.error(friendlyDbError(err)) },
     );
   };
 
@@ -214,7 +214,7 @@ export const LecturesAdmin = () => {
             </div>
             <div className="flex gap-2">
               <button onClick={() => setEditing(r)} className="btn-ghost inline-flex items-center gap-1.5" aria-label={`Edit ${r.title}`}><Pencil size={14} aria-hidden="true" /> Edit</button>
-              <button onClick={() => confirmDelete(r.title) && del.mutate(r.id, { onSuccess: () => toast.success("Lecture deleted"), onError: (e: any) => toast.error(friendlyDbError(e)) })} className="btn-ghost inline-flex items-center gap-1.5 text-destructive" aria-label={`Delete ${r.title}`}><Trash2 size={14} aria-hidden="true" /> Delete</button>
+              <button onClick={() => confirmDelete(r.title) && del.mutate(r.id, { onSuccess: () => toast.success("Lecture deleted"), onError: (e: { code?: string }) => toast.error(friendlyDbError(e)) })} className="btn-ghost inline-flex items-center gap-1.5 text-destructive" aria-label={`Delete ${r.title}`}><Trash2 size={14} aria-hidden="true" /> Delete</button>
             </div>
           </li>
         ))}
