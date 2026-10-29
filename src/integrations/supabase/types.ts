@@ -560,7 +560,9 @@ export type Database = {
           resources: Json
           slug: string | null
           title: string
+          transcript: string | null
           updated_at: string
+          video_caption_note: string | null
           video_url: string | null
         }
         Insert: {
@@ -578,7 +580,9 @@ export type Database = {
           resources?: Json
           slug?: string | null
           title: string
+          transcript?: string | null
           updated_at?: string
+          video_caption_note?: string | null
           video_url?: string | null
         }
         Update: {
@@ -596,7 +600,9 @@ export type Database = {
           resources?: Json
           slug?: string | null
           title?: string
+          transcript?: string | null
           updated_at?: string
+          video_caption_note?: string | null
           video_url?: string | null
         }
         Relationships: [
