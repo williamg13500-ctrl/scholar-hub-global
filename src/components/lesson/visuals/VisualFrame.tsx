@@ -13,12 +13,18 @@ interface VisualFrameProps {
   step: number;
   onStepChange: (step: number) => void;
   onReplay: () => void;
-  /** Extra interactive controls (toggles, selectors) rendered outside the role="img" diagram. */
+  /** Extra interactive controls rendered outside the role="img" diagram. */
   controls?: ReactNode;
+  /** Readable text rendered below the diagram (outside the SVG). */
+  note?: ReactNode;
   /** Minimum diagram height in px, reserved to avoid layout shift. */
   minHeight?: number;
+  /** Natural diagram width in px. The SVG renders at this width (1:1), so labels keep their size; narrow screens scroll. */
+  diagramWidth?: number;
   children: ReactNode;
 }
+
+export const DIAGRAM_W = 360;
 
 /**
  * Shared accessible wrapper for lesson visuals. The diagram alone carries role="img";
@@ -33,7 +39,9 @@ const VisualFrame = ({
   onStepChange,
   onReplay,
   controls,
+  note,
   minHeight = 220,
+  diagramWidth = DIAGRAM_W,
   children,
 }: VisualFrameProps) => {
   const id = useId();
@@ -43,7 +51,8 @@ const VisualFrame = ({
   const last = steps.length - 1;
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if ((e.target as HTMLElement).tagName === "INPUT") return;
+    const tag = (e.target as HTMLElement).tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
     if (e.key === "ArrowRight" && step < last) {
       e.preventDefault();
       onStepChange(step + 1);
@@ -68,14 +77,25 @@ const VisualFrame = ({
       {controls && <div className="mt-4 flex flex-wrap gap-2">{controls}</div>}
 
       <div
-        role="img"
-        aria-labelledby={titleId}
-        aria-describedby={descId}
-        className="mt-4 flex w-full items-center justify-center overflow-hidden"
-        style={{ minHeight }}
+        tabIndex={0}
+        aria-label={`${title} diagram — scrolls sideways on small screens`}
+        className="mt-4 overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        {children}
+        <div
+          role="img"
+          aria-labelledby={titleId}
+          aria-describedby={descId}
+          className="mx-auto flex items-center justify-center"
+          style={{ minHeight, width: diagramWidth }}
+        >
+          {children}
+        </div>
       </div>
+      <p className="mt-1 text-xs text-muted-foreground sm:hidden" aria-hidden="true">
+        ← Swipe sideways to see the whole diagram →
+      </p>
+
+      {note && <div className="mt-2 text-sm text-muted-foreground">{note}</div>}
 
       <p aria-live="polite" className="mt-3 min-h-[3rem] text-sm text-foreground">
         <span className="font-semibold text-gold">
