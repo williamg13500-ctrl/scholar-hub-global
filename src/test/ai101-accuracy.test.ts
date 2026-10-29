@@ -57,3 +57,10 @@ describe("ai101-l2 comprehension example", () => {
     expect(seed).toContain("# {'Station A': 21.5, 'Station C': 19.0}");
   });
 });
+
+describe("ai101-l1 example identifier", () => {
+  it("uses a neutral station label and no AI-101 lesson keeps the old place-like IDs", () => {
+    expect(seed).toContain('station     = "Station A" # str');
+    expect(seed).not.toMatch(/Lagos-01|Kano-02|Jos-03/);
+  });
+});
