@@ -115,7 +115,7 @@ export const FacultyAdmin = () => {
       </div>
       {editing && <FacultyForm key={editing === "new" ? "new" : editing.id} initial={editing === "new" ? undefined : editing} onDone={() => setEditing(null)} />}
       <StatusLine loading={isLoading} error={isError} empty={data.length === 0} noun="faculty profiles" />
-      <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+      {data.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
         {data.map((r) => (
           <li key={r.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -128,7 +128,7 @@ export const FacultyAdmin = () => {
             </div>
           </li>
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 };
@@ -205,7 +205,7 @@ export const LecturesAdmin = () => {
       </div>
       {editing && <LectureForm key={editing === "new" ? "new" : editing.id} initial={editing === "new" ? undefined : editing} faculty={faculty} onDone={() => setEditing(null)} />}
       <StatusLine loading={isLoading} error={isError} empty={data.length === 0} noun="lectures" />
-      <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+      {data.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
         {data.map((r) => (
           <li key={r.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -218,7 +218,7 @@ export const LecturesAdmin = () => {
             </div>
           </li>
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 };
