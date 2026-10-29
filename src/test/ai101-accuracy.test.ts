@@ -8,7 +8,7 @@ const seed = readFileSync(resolve(__dirname, "../../scripts/academy-seed/ai_foun
 describe("AI-101 accuracy corrections", () => {
   it("l11 flags missingness before imputing", () => {
     const flag = seed.indexOf('df["humidity_was_missing"] = df["humidity"].isna()');
-    const fill = seed.indexOf('df["humidity"] = df["humidity"].fillna(');
+    const fill = seed.indexOf('train["humidity"] = train["humidity"].fillna(train_median)');
     expect(flag).toBeGreaterThan(-1);
     expect(flag).toBeLessThan(fill);
   });
