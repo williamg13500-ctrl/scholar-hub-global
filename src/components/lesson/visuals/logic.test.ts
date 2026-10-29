@@ -1,4 +1,4 @@
-import { broadcastShape, describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   TYPE_QUIZ,
   checkTypeAnswer,
