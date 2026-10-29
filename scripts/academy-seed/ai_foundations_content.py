@@ -119,9 +119,10 @@ by_label = {f"reading_{i}": c for i, c in enumerate(celsius)}
 Given raw rows, keep valid readings and index them by station:
 
 ```python
-rows = [("Lagos-01", "21.5"), ("Kano-02", ""), ("Jos-03", "19.0")]
+# Synthetic teaching example: made-up readings, not real observations.
+rows = [("Station A", "21.5"), ("Station B", ""), ("Station C", "19.0")]
 clean = {station: float(value) for station, value in rows if value}
-# {'Lagos-01': 21.5, 'Jos-03': 19.0}
+# {'Station A': 21.5, 'Station C': 19.0}
 ```
 One line does filtering, conversion and indexing — this pattern appears in nearly every dataset you will touch.
 
