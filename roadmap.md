@@ -7,8 +7,9 @@
 - [x] Assignments authoring + admin grading queue on stored submissions (exists in Admin → Assignments; Oct 29 audit fixed student-name lookup, blank due dates, list refresh and server-side grade bounds)
 
 - [x] Refine public homepage (merge wolf welcome and hero into one intro)
-- [ ] Add focused Research, Community and Lectures pages
-- [ ] Admin screens for faculty and lectures
+- [ ] Phase 3: focused Research, Community and public Lectures pages (only where missing; see plan)
+- [ ] Phase 3: admin screens for faculty and lectures (decision: static data vs new tables)
+- [ ] Phase 3: assignment enhancements — return-for-revision, rubrics, bulk grading, end-to-end browser check (authoring/grading already exist)
 
 ## AI Foundations curriculum (done)
 - [x] Replaced the pack howl with a single-wolf howl asset (public/media/wolf-howl.mp3) and prevented overlapping playback
@@ -40,5 +41,5 @@
 - [x] Portal: show load errors instead of empty records; fix assignment due dates
 - [x] Lesson visuals: synthetic labels, fuller text alternatives, pandas dtype note, broadcasting/isclose edge cases
 - [x] Remove eight unused legacy homepage/quiz components and a placeholder test
-- [ ] Decision needed: what "Phase 3" / next stage means (see audit report)
-- [ ] Decision needed: author-level fixes to AI-101 lesson prose (missingness indicator order, RMSE broadcasting claim, list scan wording, unlabelled example numbers)
+- [x] Plans reconciled: archived Academy plan Phase 3 is complete; Phase 3 is now defined in the current plan
+- [x] AI-101 accuracy fixes: l2 list membership, l8 rmse shape check, l10/l12 synthetic labels and neutral "Station A", l11 indicator-before-fill and train-only median

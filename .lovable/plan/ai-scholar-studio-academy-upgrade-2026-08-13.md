@@ -1,5 +1,7 @@
 # AI Scholar: Studio + Academy Upgrade
 
+> **ARCHIVED — completed (Academy upgrade).** Current-state reference only; do not re-execute its phases. The authoritative plan and the current definition of Phase 3 are in `.lovable/plan.md`.
+
 The site's design and studio side stay as they are. The gap is the Academy: the database currently has **zero** courses, lessons, quizzes or paths, so every learning screen renders empty. This plan adds the missing structure, real content, and the learning experience on top of it.
 
 ## What exists already (reused, not rebuilt)

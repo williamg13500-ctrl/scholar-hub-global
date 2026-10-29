@@ -1,5 +1,7 @@
 # Assignments & Grading
 
+> **ARCHIVED — completed (Assignments & Grading).** Current-state reference only; do not re-execute its phases. The authoritative plan and the current definition of Phase 3 are in `.lovable/plan.md`.
+
 Add an assignment and submission system so instructors can create assignments and grade student work, and students can submit assignments and view their grades.
 
 ## What we will build
