@@ -74,11 +74,20 @@ export const useAssignmentSubmissions = (assignmentId?: string) => {
       if (!assignmentId) return [];
       const { data, error } = await supabase
         .from("submissions")
-        .select("*, profiles:user_id(full_name, email)")
+        .select("*")
         .eq("assignment_id", assignmentId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      const rows = data ?? [];
+      if (!rows.length) return [];
+      // submissions.user_id has no foreign key to profiles, so names are looked up separately.
+      const { data: people, error: peopleError } = await supabase
+        .from("profiles")
+        .select("id, full_name, email")
+        .in("id", [...new Set(rows.map((r) => r.user_id))]);
+      if (peopleError) throw peopleError;
+      const byId = new Map((people ?? []).map((p) => [p.id, p]));
+      return rows.map((r) => ({ ...r, profiles: byId.get(r.user_id) ?? null }));
     },
     enabled: !!assignmentId,
   });
@@ -188,7 +197,7 @@ export const useManageAssignment = () => {
         title: string;
         description: string;
         max_points: number;
-        due_date?: string;
+        due_date?: string | null;
         published?: boolean;
         order_index?: number;
       }) => {
@@ -214,7 +223,7 @@ export const useManageAssignment = () => {
         title?: string;
         description?: string;
         max_points?: number;
-        due_date?: string;
+        due_date?: string | null;
         published?: boolean;
         order_index?: number;
       }) => {
