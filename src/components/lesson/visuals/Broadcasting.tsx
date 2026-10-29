@@ -71,26 +71,22 @@ const Broadcasting = () => {
       onStepChange={setStep}
       onReplay={replay}
       controls={controls}
-      minHeight={230}
+      note={step >= 1 ? <p>{cs.note}</p> : null}
+      minHeight={200}
     >
-      <svg viewBox="0 0 340 220" className="h-auto w-full max-w-[340px]" aria-hidden="true">
-        <text x={80} y={24} textAnchor="middle" fill={MUTED} fontSize={11}>A (3, 4)</text>
+      <svg viewBox="0 0 340 190" width={340} aria-hidden="true">
+        <text x={80} y={24} textAnchor="middle" fill={MUTED} fontSize={12}>A (3, 4)</text>
         {Array.from({ length: 12 }, (_, i) => (
           <rect key={i} x={14 + (i % 4) * (S + 4)} y={40 + Math.floor(i / 4) * (S + 4)} width={S} height={S} rx={5} fill={NAVY_CELL} stroke={LINE} />
         ))}
         <text x={160} y={95} textAnchor="middle" fill={TEXT} fontSize={20}>+</text>
-        <text x={245} y={24} textAnchor="middle" fill={MUTED} fontSize={11}>B {cs.label.split(" + ")[1]}</text>
+        <text x={245} y={24} textAnchor="middle" fill={MUTED} fontSize={12}>B {cs.label.split(" + ")[1]}</text>
         {cells}
         <text x={170} y={175} textAnchor="middle" fill={cs.ok ? GOLD : ERROR} fontSize={12}>
           {step === 0 && `compare right-aligned: ${cs.label.replace(" + ", "  vs  ")}`}
           {step >= 1 && step < 3 && (cs.ok ? "all pairs compatible ✓" : "4 vs 3 — incompatible ✗")}
           {step === 3 && (cs.ok ? "output shape (3, 4)" : "ValueError: operands could not be broadcast")}
         </text>
-        {step >= 1 && (
-          <foreignObject x={10} y={182} width={320} height={40}>
-            <p style={{ color: MUTED, fontSize: 10, lineHeight: 1.3, margin: 0, textAlign: "center" }}>{cs.note}</p>
-          </foreignObject>
-        )}
       </svg>
     </VisualFrame>
   );

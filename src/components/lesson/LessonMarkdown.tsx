@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ReactNode } from "react";
+import { Suspense, isValidElement, useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { getVisual } from "./visuals";
 
@@ -60,7 +60,17 @@ const components: Components = {
         console.warn(`[LessonMarkdown] Unknown visual ID: "${id}"`);
         return null;
       }
-      return <Visual />;
+      return (
+        <Suspense
+          fallback={
+            <div role="status" aria-live="polite" className="not-prose my-6 flex min-h-[460px] items-center justify-center rounded-2xl border border-border/60 bg-card/40 text-sm text-muted-foreground">
+              Loading diagram…
+            </div>
+          }
+        >
+          <Visual />
+        </Suspense>
+      );
     }
     return <CodeBlock>{children}</CodeBlock>;
   },
