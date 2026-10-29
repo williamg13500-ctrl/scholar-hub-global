@@ -65,7 +65,8 @@ const ArrayShapes = () => {
     <VisualFrame
       title="Array shapes and axes"
       caption="How shape describes an array, and which cells a mean collapses along each axis."
-      altText="A 1-D array of 3 cells has shape (3,). A 2-D array of 2 rows by 3 columns has shape (2, 3). A 3-D array of 2 stacked sheets of 3 by 4 has shape (2, 3, 4). For the 2-D array, mean(axis=0) averages down each column, removing the rows and giving one result per column, shape (3,). mean(axis=1) averages across each row, removing the columns and giving one result per row, shape (2,)."
+      synthetic
+      altText={`Synthetic teaching example, not real observations. A 1-D array of 3 cells has shape (3,). A 2-D array of 2 rows by 3 columns has shape (2, 3). A 3-D array of 2 stacked sheets of 3 by 4 has shape (2, 3, 4). For the 2-D array, mean(axis=0) averages down each column, removing the rows and giving one result per column, shape (3,). mean(axis=1) averages across each row, removing the columns and giving one result per row, shape (2,). With the example values, the column means are ${DATA[0].map((_, c) => ((DATA[0][c] + DATA[1][c]) / 2).toFixed(2)).join(", ")} and the row means are ${DATA.map((row) => (row.reduce((a, b) => a + b, 0) / row.length).toFixed(2)).join(", ")}.`}
       steps={STEPS}
       step={step}
       onStepChange={setStep}

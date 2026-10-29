@@ -54,7 +54,7 @@ const ContainerChooser = () => {
     <VisualFrame
       title="Choosing a container"
       caption="List, dict or set — and how a list comprehension filters then transforms."
-      altText={`A list keeps order and allows duplicates, a dict maps unique keys to values, a set holds unique items. To find "teal" in the list ${ITEMS.join(", ")}, items are compared in turn until the fifth matches. A dict or set hashes the key to locate it, typically without scanning other items. This is a conceptual picture, not a timing measurement. The comprehension builder applies a chosen filter and transform to ${COMP_DATA.join(", ")}.`}
+      altText={`A list keeps order and allows duplicates, a dict maps unique keys to values, a set holds unique items. To find "teal" in the list ${ITEMS.join(", ")}, items are compared in turn until the fifth matches. A dict or set hashes the key to locate it, typically without scanning other items. This is a conceptual picture, not a timing measurement. The comprehension builder applies a chosen filter and transform to ${COMP_DATA.join(", ")}; the current choice [${COMP_TRANSFORMS[t].code} for x in data${COMP_FILTERS[f].code}] gives [${buildComprehension(f, t).join(", ")}].`}
       steps={STEPS}
       step={step}
       onStepChange={setStep}
