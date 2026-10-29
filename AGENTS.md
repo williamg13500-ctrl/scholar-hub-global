@@ -5,3 +5,5 @@
 - Define visual roles in global CSS and Tailwind tokens, and expose interactive treatments through the shared Button; this keeps the public site and portal theme consistent.
 - Keep generated editorial imagery explicitly illustrative, not evidence of institutional facilities or people; truthful content must remain separate from art direction.
 - Keep contact validation in a shared schema and privacy information on a dedicated public route; this makes enquiry rules testable and disclosures reachable from every form.- Build public Research, Community and Lectures pages from pure helpers in `src/lib/publicDirectories.ts` over the real catalog and published lesson records; this keeps honesty rules testable and never exposes lesson bodies publicly.
+- Faculty and standalone lectures are editable database records (published-only public reads, admin-only writes via has_role); public directories merge them with the verified static reference list so honest labels and sources stay enforced.
+- Discipline imagery uses the local text-free `TopicArt` SVG set chosen by `topicFor`; it follows theme tokens and keeps pages light without remote photos.
