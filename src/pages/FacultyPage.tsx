@@ -4,8 +4,9 @@ import { ExternalLink } from "lucide-react";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import { SearchInput, FilterChips, EmptyState, ResultCount } from "@/components/DirectoryControls";
-import { faculty, FACULTY_NOTICE, facultyRegions, allExpertise, type FacultyProfile } from "@/data/faculty";
+import { FACULTY_NOTICE, facultyRegions, allExpertise, type FacultyProfile } from "@/data/faculty";
 import { allSchools } from "@/data/catalog";
+import { usePublicFaculty } from "@/hooks/useFacultyAdmin";
 
 const Card = ({ f }: { f: FacultyProfile }) => (
   <article className="flex flex-col rounded-2xl border border-border/50 bg-card/40 p-5 transition-colors hover:border-primary/40">
@@ -36,6 +37,7 @@ const Card = ({ f }: { f: FacultyProfile }) => (
 );
 
 const FacultyPage = () => {
+  const { faculty } = usePublicFaculty();
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<string>("all");
   const [school, setSchool] = useState<string>("all");
@@ -50,7 +52,7 @@ const FacultyPage = () => {
       if (!q) return true;
       return [f.name, f.title, f.affiliation, f.bio, ...f.expertise].join(" ").toLowerCase().includes(q);
     });
-  }, [query, region, school, expertise]);
+  }, [faculty, query, region, school, expertise]);
 
   const african = results.filter((f) => f.region === "Africa");
   const global = results.filter((f) => f.region !== "Africa");
@@ -73,6 +75,7 @@ const FacultyPage = () => {
         }}
       />
       <PageHeader
+        art="collaboration"
         eyebrow="Directory"
         title="Faculty & scholars"
         intro="Distinguished scholars whose published work shapes what we teach — with African technology leaders listed alongside global ones."

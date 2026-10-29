@@ -6,9 +6,13 @@ import PageLayout, { PageHeader } from "@/components/PageLayout";
 import { SearchInput, EmptyState, ResultCount } from "@/components/DirectoryControls";
 import { usePublicLectures } from "@/hooks/usePublicLectures";
 import { filterLectureGroups } from "@/lib/publicDirectories";
+import { useLectureRows } from "@/hooks/useFacultyAdmin";
+import { isSafeHttpsUrl } from "@/lib/facultyAdmin";
+import { ExternalLink } from "lucide-react";
 
 const PublicLecturesPage = () => {
   const { data = [], isLoading, isError } = usePublicLectures();
+  const standalone = useLectureRows({ onlyPublished: true });
   const [query, setQuery] = useState("");
   const groups = useMemo(() => filterLectureGroups(data, query), [data, query]);
   const lectureCount = groups.reduce((n, g) => n + g.lectures.length, 0);
@@ -21,6 +25,7 @@ const PublicLecturesPage = () => {
         path="/lectures"
       />
       <PageHeader
+        art="code"
         eyebrow="Lectures"
         title="Lecture library"
         intro="Every lecture listed here is a published lesson in a live course. Browse freely; sign in to study it with progress tracking, quizzes and assignments."
@@ -47,6 +52,33 @@ const PublicLecturesPage = () => {
             <div className="mt-6">
               <EmptyState message={query ? "No lectures match that search." : "No lectures have been published yet."} />
             </div>
+          )}
+
+          {(standalone.data?.length ?? 0) > 0 && (
+            <section aria-labelledby="standalone-lectures" className="mt-6 rounded-2xl border border-border/50 bg-card/40 p-5">
+              <h2 id="standalone-lectures" className="font-heading text-lg font-semibold text-foreground">Standalone lectures</h2>
+              <ul className="mt-3 divide-y divide-border/50">
+                {standalone.data!
+                  .filter((l) => !query || [l.title, l.summary, l.topic].join(" ").toLowerCase().includes(query.trim().toLowerCase()))
+                  .map((l) => (
+                    <li key={l.id} className="py-3">
+                      <p className="font-body text-sm font-medium text-foreground">{l.title}</p>
+                      <p className="mt-0.5 font-body text-xs text-muted-foreground">{l.topic}{l.duration_minutes ? ` · ${l.duration_minutes} min` : ""}</p>
+                      <p className="mt-1 font-body text-sm text-muted-foreground">{l.summary}</p>
+                      <div className="mt-1.5 flex flex-wrap gap-3">
+                        {[["Watch", l.video_url], ["Source", l.source_url]].map(([label, url]) =>
+                          url && isSafeHttpsUrl(url) ? (
+                            <a key={label} href={url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-body text-xs text-primary hover:underline">
+                              {label}<span className="sr-only">: {l.title}</span> <ExternalLink size={11} aria-hidden="true" />
+                            </a>
+                          ) : null,
+                        )}
+                        {l.license && <span className="font-body text-xs text-muted-foreground">License: {l.license}</span>}
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </section>
           )}
 
           <div className="mt-6 space-y-6">

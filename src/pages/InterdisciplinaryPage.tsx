@@ -25,6 +25,7 @@ const InterdisciplinaryPage = () => {
         path="/interdisciplinary"
       />
       <PageHeader
+        art="ai"
         eyebrow="Directory"
         title="Interdisciplinary programs"
         intro="Pathways that deliberately cross school boundaries. Prerequisites still apply — rigour does not drop when disciplines meet."

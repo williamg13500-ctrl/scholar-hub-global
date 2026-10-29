@@ -8,7 +8,8 @@
 
 - [x] Refine public homepage (merge wolf welcome and hero into one intro)
 - [x] Phase 3 slice 1: public /research, /community and /lectures pages with honest empty states (Oct 29)
-- [ ] Phase 3: admin screens for faculty and lectures (decision: static data vs new tables)
+- [x] Phase 3: database-backed faculty and lecture admin (Choice B) with admin-only access, tests and browser CRUD check (Oct 29)
+- [x] Visual refresh: text-free subject illustrations on school/program/course cards, page headers and student dashboard (Oct 29)
 - [ ] Phase 3: assignment enhancements — return-for-revision, rubrics, bulk grading, end-to-end browser check (authoring/grading already exist)
 
 ## AI Foundations curriculum (done)

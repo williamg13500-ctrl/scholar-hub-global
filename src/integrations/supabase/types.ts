@@ -414,6 +414,116 @@ export type Database = {
           },
         ]
       }
+      faculty_lectures: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          faculty_id: string | null
+          id: string
+          license: string | null
+          published: boolean
+          slug: string
+          source_url: string | null
+          summary: string
+          title: string
+          topic: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          faculty_id?: string | null
+          id?: string
+          license?: string | null
+          published?: boolean
+          slug: string
+          source_url?: string | null
+          summary: string
+          title: string
+          topic: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          faculty_id?: string | null
+          id?: string
+          license?: string | null
+          published?: boolean
+          slug?: string
+          source_url?: string | null
+          summary?: string
+          title?: string
+          topic?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faculty_lectures_faculty_id_fkey"
+            columns: ["faculty_id"]
+            isOneToOne: false
+            referencedRelation: "faculty_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      faculty_members: {
+        Row: {
+          affiliation: string
+          bio: string
+          country: string
+          created_at: string
+          expertise: string[]
+          id: string
+          name: string
+          profile_url: string
+          published: boolean
+          region: string
+          relationship_status: string
+          school_slugs: string[]
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          affiliation: string
+          bio: string
+          country?: string
+          created_at?: string
+          expertise?: string[]
+          id?: string
+          name: string
+          profile_url: string
+          published?: boolean
+          region: string
+          relationship_status: string
+          school_slugs?: string[]
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          affiliation?: string
+          bio?: string
+          country?: string
+          created_at?: string
+          expertise?: string[]
+          id?: string
+          name?: string
+          profile_url?: string
+          published?: boolean
+          region?: string
+          relationship_status?: string
+          school_slugs?: string[]
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       learning_paths: {
         Row: {
           code: string

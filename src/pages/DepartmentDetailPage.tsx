@@ -1,3 +1,4 @@
+import { topicFor } from "@/lib/topicArt";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -36,6 +37,7 @@ const DepartmentDetailPage = () => {
         }}
       />
       <PageHeader
+        art={topicFor(dept.name, dept.tagline)}
         eyebrow={school?.name ?? "Department"}
         title={dept.name}
         intro={dept.tagline}

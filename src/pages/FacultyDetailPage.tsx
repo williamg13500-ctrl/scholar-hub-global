@@ -3,12 +3,15 @@ import { ExternalLink } from "lucide-react";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
-import { getFaculty, FACULTY_NOTICE } from "@/data/faculty";
+import { FACULTY_NOTICE } from "@/data/faculty";
+import { usePublicFaculty } from "@/hooks/useFacultyAdmin";
 import { getSchoolBySlug, getCourseByKey } from "@/data/catalog";
 
 const FacultyDetailPage = () => {
   const { slug = "" } = useParams();
-  const scholar = getFaculty(slug);
+  const { faculty, isLoading } = usePublicFaculty();
+  const scholar = faculty.find((f) => f.slug === slug);
+  if (!scholar && isLoading) return <PageLayout><p role="status" className="container mx-auto px-5 py-16 font-body text-sm text-muted-foreground">Loading profile…</p></PageLayout>;
   if (!scholar) return <NotFound />;
 
   const schools = scholar.schools.map(getSchoolBySlug).filter(Boolean);

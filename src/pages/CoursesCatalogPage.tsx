@@ -1,3 +1,5 @@
+import TopicArt from "@/components/visuals/TopicArt";
+import { topicFor } from "@/lib/topicArt";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -134,6 +136,7 @@ const CoursesCatalogPage = () => {
                 to={`/courses/${c.key}`}
                 className="flex flex-col rounded-2xl border border-border/50 bg-card/40 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40"
               >
+                <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl border-b border-border/50 bg-secondary/30"><TopicArt kind={topicFor(c.title, c.summary)} className="max-h-28" /></div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-heading text-[11px] text-primary">{c.code}</span>
                   <span className="font-body text-[11px] text-muted-foreground">{c.level}</span>

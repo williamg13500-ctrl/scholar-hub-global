@@ -15,6 +15,7 @@ const CommunityPage = () => (
       path="/community"
     />
     <PageHeader
+      art="collaboration"
       eyebrow="Community"
       title="Community"
       intro="Scholars University is an online university. Below are the ways to connect that actually exist today."

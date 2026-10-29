@@ -22,6 +22,7 @@ const LabsPage = () => (
       path="/labs"
     />
     <PageHero
+      art="hardware"
       eyebrow="Projects & Labs"
       title="Example project areas our learners and teams build in"
       intro="The areas below describe the kinds of projects our programs and studio work centre on. They are example project areas, not a portfolio of named client work."

@@ -20,6 +20,7 @@ const StudioPage = () => (
       }}
     />
     <PageHero
+      art="code"
       eyebrow="Software Studio"
       title="We build the software that runs your business"
       intro="Our studio designs, builds and ships custom applications, AI systems, automation and internal tools — with the same engineering standards we teach in our schools."

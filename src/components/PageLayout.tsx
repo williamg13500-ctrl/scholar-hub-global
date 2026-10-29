@@ -1,3 +1,5 @@
+import TopicArt from "@/components/visuals/TopicArt";
+import type { TopicKind } from "@/lib/topicArt";
 import { ReactNode, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -35,6 +37,7 @@ export const PageHeader = ({
   crumbs,
   stats,
   children,
+  art,
 }: {
   eyebrow: string;
   title: string;
@@ -42,10 +45,12 @@ export const PageHeader = ({
   crumbs?: Crumb[];
   stats?: { label: string; value: string }[];
   children?: ReactNode;
+  /** Decorative discipline illustration shown beside the heading. */
+  art?: TopicKind;
 }) => (
   <section className="border-b border-border py-7 sm:py-9">
-    <div className="container mx-auto px-5 sm:px-6">
-
+    <div className="container mx-auto grid items-center gap-6 px-5 sm:px-6 md:grid-cols-[minmax(0,1fr)_260px] lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
       {crumbs && <Breadcrumbs items={crumbs} />}
       <p className="mb-2 font-heading text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
         {eyebrow}
@@ -69,6 +74,12 @@ export const PageHeader = ({
         </dl>
       )}
       {children && <div className="mt-5 flex flex-wrap gap-2.5">{children}</div>}
+      </div>
+      {art && (
+        <div className="hidden rounded-2xl border border-border/60 bg-card/40 md:block">
+          <TopicArt kind={art} />
+        </div>
+      )}
     </div>
   </section>
 );

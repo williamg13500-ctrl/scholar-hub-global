@@ -49,11 +49,11 @@ Turn the existing public university site and authenticated student area into one
 - Public directories: Schools, Departments, Programs, Courses, Interdisciplinary, Faculty (reference scholars from static data), Labs, Studio, Admissions, About, Contact, Privacy, Search.
 
 ## Phase 3 — Focused public areas and faculty/lecture administration
-Not started. Begins only on explicit approval.
+In progress. Items 1, 2, 3 and 5 done (Oct 29); item 4 remains.
 
 1. **Audit and reuse first.** Inventory existing routes, sections and data (Faculty, Labs, Experience, homepage research/community sections, `src/data/faculty.ts`, portal Lectures) and reuse them. Build a page only where a destination is genuinely missing. Current gaps: no public `/research`, `/community` or public `/lectures` route; lectures exist only inside the portal.
 2. **Focused public pages** for Research, Community and Lectures, using existing catalog/faculty data and honest empty states. No invented research output, partnerships, events, members, statistics or contact details.
-3. **Admin screens for faculty and lectures.** Faculty and lecture listings currently live in static source files, not the database. Decision required before building: keep them static (admin screen read-only/preview) or add database tables with admin-only write access via a new, reviewed migration.
+3. **Admin screens for faculty and lectures.** Faculty and lecture listings currently live in static source files, not the database. **Decided: Choice B (database-backed).** Done Oct 29: `faculty_members` and `faculty_lectures` tables (published-only public reads, admin-only writes via `has_role`, CHECK-constrained fields), Admin → Faculty and Admin → Lectures CRUD behind `AdminGuard` plus the existing admin-only route, public /faculty merges published records with the verified static reference list, /lectures lists published standalone lectures. No faculty or lectures seeded. Remaining: optional per-lecture public detail pages and lecture-to-course links if wanted.
 4. **Assignment gaps (explicit, not absent).** Authoring and grading already exist. Remaining enhancements to scope: return-for-revision status, rubric/feedback templates, bulk grading view, and a browser-tested end-to-end submit-and-grade check.
 5. Add new public routes to SEO metadata and the sitemap; verify desktop/mobile, keyboard, reduced motion, typecheck, tests and build.
 
