@@ -386,43 +386,10 @@ export const useIssueCertificate = () => {
   return useMutation({
     mutationFn: async (courseId: string) => {
       if (!user) return null;
-      const { data: existing } = await db
-        .from("certificates")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("course_id", courseId)
-        .maybeSingle();
-      if (existing) return existing;
-
-      const { data: enrollment } = await db
-        .from("enrollments")
-        .select("progress")
-        .eq("user_id", user.id)
-        .eq("course_id", courseId)
-        .maybeSingle();
-      if (!enrollment || (enrollment.progress ?? 0) < 100) return null;
-
-      const { data, error } = await db
-        .from("certificates")
-        .insert({
-          user_id: user.id,
-          course_id: courseId,
-          certificate_number: makeCertificateNumber(),
-        })
-        .select()
-        .maybeSingle();
-      if (error) {
-        // A concurrent insert (or a race with the progress trigger) — re-read.
-        const { data: retry } = await db
-          .from("certificates")
-          .select("*")
-          .eq("user_id", user.id)
-          .eq("course_id", courseId)
-          .maybeSingle();
-        if (retry) return retry;
-        throw error;
-      }
-      return data;
+      // Issued by the server only after it recomputes course progress.
+      const { data, error } = await db.rpc("issue_certificate", { _course_id: courseId });
+      if (error) throw error;
+      return data && (data as { id?: string }).id ? data : null;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
   });
