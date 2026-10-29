@@ -15,6 +15,13 @@
       "when": 1793280049893,
       "tag": "0001_tighten_public_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793280629956,
+      "tag": "0002_server_verified_completion_and_certificates",
+      "breakpoints": true
     }
   ]
 }

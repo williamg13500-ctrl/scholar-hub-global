@@ -1167,6 +1167,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      issue_certificate: {
+        Args: { _course_id: string }
+        Returns: {
+          certificate_number: string
+          course_id: string
+          created_at: string
+          id: string
+          issued_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "certificates"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       recalc_course_progress: {
         Args: { _course_id: string; _user_id: string }
         Returns: undefined
