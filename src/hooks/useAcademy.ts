@@ -43,6 +43,8 @@ export interface AcademyLesson {
   objective: string | null;
   content: string | null;
   video_url: string | null;
+  transcript?: string | null;
+  video_caption_note?: string | null;
   reading_url: string | null;
   estimated_minutes: number;
   order_index: number;
