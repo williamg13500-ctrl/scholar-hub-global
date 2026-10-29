@@ -74,11 +74,12 @@ export const slugify = (s: string) =>
 /** First validation message, safe to show users (never raw DB errors). */
 export const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? "Please check the form";
 
-export const friendlyDbError = (err: { code?: string; message?: string } | null | undefined) => {
+export const friendlyDbError = (err: unknown) => {
   if (!err) return "Something went wrong. Please try again.";
-  if (err.code === "23505") return "That slug is already in use. Choose another.";
-  if (err.code === "23514") return "One of the fields is not in an accepted format.";
-  if (err.code === "42501") return "You do not have permission to make this change.";
+  const code = (err as { code?: string }).code;
+  if (code === "23505") return "That slug is already in use. Choose another.";
+  if (code === "23514") return "One of the fields is not in an accepted format.";
+  if (code === "42501") return "You do not have permission to make this change.";
   return "The change could not be saved. Please try again.";
 };
 
