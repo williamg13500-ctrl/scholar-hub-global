@@ -373,9 +373,6 @@ export const useCourseCertificate = (courseId?: string) => {
   });
 };
 
-const makeCertificateNumber = () =>
-  `AIS-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-
 /**
  * Issues the course certificate once the enrollment really is at 100%.
  * Safe to call repeatedly — returns the existing certificate if there is one.
