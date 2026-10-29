@@ -200,7 +200,10 @@ export const useManageAssignment = () => {
         if (error) throw error;
         return data;
       },
-      onSuccess: () => qc.invalidateQueries({ queryKey: ["assignments"] }),
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["assignments"] });
+        qc.invalidateQueries({ queryKey: ["admin-assignments"] });
+      },
     }),
     update: useMutation({
       mutationFn: async ({
@@ -224,14 +227,20 @@ export const useManageAssignment = () => {
         if (error) throw error;
         return data;
       },
-      onSuccess: () => qc.invalidateQueries({ queryKey: ["assignments"] }),
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["assignments"] });
+        qc.invalidateQueries({ queryKey: ["admin-assignments"] });
+      },
     }),
     remove: useMutation({
       mutationFn: async (id: string) => {
         const { error } = await supabase.from("assignments").delete().eq("id", id);
         if (error) throw error;
       },
-      onSuccess: () => qc.invalidateQueries({ queryKey: ["assignments"] }),
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["assignments"] });
+        qc.invalidateQueries({ queryKey: ["admin-assignments"] });
+      },
     }),
   };
 };
