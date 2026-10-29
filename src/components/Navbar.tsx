@@ -29,7 +29,9 @@ const navItems: NavItem[] = [
   {
     label: "Research",
     items: [
+      { label: "Research overview", to: "/research", hint: "Areas of inquiry by school" },
       { label: "Projects & labs", to: "/labs", hint: "Applied research and build work" },
+      { label: "Lecture library", to: "/lectures", hint: "Published lectures by course" },
       { label: "Interdisciplinary programs", to: "/interdisciplinary", hint: "Cross-school pathways" },
       { label: "Faculty & scholars", to: "/faculty", hint: "Distinguished scholar directory" },
     ],
@@ -37,6 +39,7 @@ const navItems: NavItem[] = [
   {
     label: "Community",
     items: [
+      { label: "Community", to: "/community", hint: "Ways to connect today" },
       { label: "Contact us", to: "/contact" },
       { label: "Student portal", to: "/dashboard" },
     ],

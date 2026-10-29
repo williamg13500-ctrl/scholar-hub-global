@@ -28,6 +28,9 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 const AdmissionsPage = lazy(() => import("./pages/AdmissionsPage"));
 const ExperiencePage = lazy(() => import("./pages/ExperiencePage"));
 const LabsPage = lazy(() => import("./pages/LabsPage"));
+const ResearchPage = lazy(() => import("./pages/ResearchPage"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage"));
+const PublicLecturesPage = lazy(() => import("./pages/PublicLecturesPage"));
 const StudioPage = lazy(() => import("./pages/StudioPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -113,6 +116,9 @@ const App = () => (
             <Route path="/admissions" element={<AdmissionsPage />} />
             <Route path="/experience" element={<ExperiencePage />} />
             <Route path="/labs" element={<LabsPage />} />
+            <Route path="/research" element={<ResearchPage />} />
+            <Route path="/community" element={<CommunityPage />} />
+            <Route path="/lectures" element={<PublicLecturesPage />} />
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
