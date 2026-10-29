@@ -73,13 +73,13 @@ const Broadcasting = () => {
       controls={controls}
       minHeight={230}
     >
-      <svg viewBox="0 0 340 220" className="h-auto w-full max-w-[340px]" aria-hidden="true">
-        <text x={80} y={24} textAnchor="middle" fill={MUTED} fontSize={11}>A (3, 4)</text>
+      <svg viewBox="0 0 340 220" width={340} aria-hidden="true">
+        <text x={80} y={24} textAnchor="middle" fill={MUTED} fontSize={12}>A (3, 4)</text>
         {Array.from({ length: 12 }, (_, i) => (
           <rect key={i} x={14 + (i % 4) * (S + 4)} y={40 + Math.floor(i / 4) * (S + 4)} width={S} height={S} rx={5} fill={NAVY_CELL} stroke={LINE} />
         ))}
         <text x={160} y={95} textAnchor="middle" fill={TEXT} fontSize={20}>+</text>
-        <text x={245} y={24} textAnchor="middle" fill={MUTED} fontSize={11}>B {cs.label.split(" + ")[1]}</text>
+        <text x={245} y={24} textAnchor="middle" fill={MUTED} fontSize={12}>B {cs.label.split(" + ")[1]}</text>
         {cells}
         <text x={170} y={175} textAnchor="middle" fill={cs.ok ? GOLD : ERROR} fontSize={12}>
           {step === 0 && `compare right-aligned: ${cs.label.replace(" + ", "  vs  ")}`}

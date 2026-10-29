@@ -73,7 +73,7 @@ const ArrayShapes = () => {
       controls={controls}
       minHeight={240}
     >
-      <svg key={runKey} viewBox="0 0 340 230" className="h-auto w-full max-w-[340px]" aria-hidden="true">
+      <svg key={runKey} viewBox="0 0 340 230" width={340} aria-hidden="true">
         {step === 0 &&
           [0, 1, 2].map((i) => <Cell key={i} x={100 + i * 48} y={80} v={String(DATA[0][i])} />)}
         {step === 0 && <text x={170} y={160} textAnchor="middle" fill={GOLD} fontSize={14}>shape (3,)</text>}
@@ -83,8 +83,8 @@ const ArrayShapes = () => {
             {DATA.map((row, r) =>
               row.map((v, c) => <Cell key={`${r}${c}`} x={70 + c * 50} y={30 + r * 50} v={String(v)} hi={isHi(r, c)} />),
             )}
-            <text x={40} y={80} textAnchor="middle" fill={MUTED} fontSize={11} transform="rotate(-90 40 80)">axis 0 (rows)</text>
-            <text x={145} y={22} textAnchor="middle" fill={MUTED} fontSize={11}>axis 1 (columns) →</text>
+            <text x={40} y={80} textAnchor="middle" fill={MUTED} fontSize={12} transform="rotate(-90 40 80)">axis 0 (rows)</text>
+            <text x={145} y={22} textAnchor="middle" fill={MUTED} fontSize={12}>axis 1 (columns) →</text>
             {step === 1 && <text x={145} y={160} textAnchor="middle" fill={GOLD} fontSize={14}>shape (2, 3)</text>}
             {step === 3 && (
               <g>
@@ -94,7 +94,7 @@ const ArrayShapes = () => {
                 {result.map((v, i) => (
                   <Cell key={i} x={axis === 0 ? 70 + i * 50 : 95 + i * 50} y={165} v={v} hi={i === g} />
                 ))}
-                <text x={145} y={226} textAnchor="middle" fill={MUTED} fontSize={11}>
+                <text x={145} y={226} textAnchor="middle" fill={MUTED} fontSize={12}>
                   {axis === 0 ? "rows removed — one mean per column" : "columns removed — one mean per row"}
                 </text>
               </g>
@@ -107,13 +107,13 @@ const ArrayShapes = () => {
             {[1, 0].map((sheet) =>
               [0, 1, 2].map((r) =>
                 [0, 1, 2, 3].map((c) => (
-                  <Cell key={`${sheet}${r}${c}`} s={30} x={80 + c * 34 + sheet * 24} y={30 + r * 34 + sheet * 24} v={`${sheet}`} hi={sheet === 0 && false} />
+                  <Cell key={`${sheet}${r}${c}`} s={30} x={80 + c * 34 + sheet * 24} y={30 + r * 34 + sheet * 24} v={`${sheet}`} />
                 )),
               ),
             )}
             <text x={170} y={180} textAnchor="middle" fill={GOLD} fontSize={14}>shape (2, 3, 4)</text>
-            <text x={170} y={200} textAnchor="middle" fill={MUTED} fontSize={11}>numbers show which sheet (axis 0) a cell is in</text>
-            <text x={170} y={216} textAnchor="middle" fill={MUTED} fontSize={11}>.sum(axis=2) removes the 4 columns → shape (2, 3)</text>
+            <text x={170} y={200} textAnchor="middle" fill={MUTED} fontSize={12}>numbers show which sheet (axis 0) a cell is in</text>
+            <text x={170} y={216} textAnchor="middle" fill={MUTED} fontSize={12}>.sum(axis=2) removes the 4 columns → shape (2, 3)</text>
           </g>
         )}
       </svg>

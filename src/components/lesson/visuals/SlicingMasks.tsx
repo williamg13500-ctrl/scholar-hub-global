@@ -50,7 +50,7 @@ const SlicingMasks = () => {
       controls={controls}
       minHeight={230}
     >
-      <svg viewBox="0 0 320 220" className="h-auto w-full max-w-[320px]" aria-hidden="true">
+      <svg viewBox="0 0 320 220" width={320} aria-hidden="true">
         {step > 0 && (
           <text x={160} y={18} textAnchor="middle" fill={GOLD} fontSize={13}>
             {active.code}
@@ -73,7 +73,7 @@ const SlicingMasks = () => {
           {step === 2 && "view → original m now contains 99"}
           {step === 3 && "copy = [99 99 99 99]; original m unchanged"}
         </text>
-        {step === 2 && <text x={160} y={210} textAnchor="middle" fill={ERROR} fontSize={11}>use .copy() if you need independent data</text>}
+        {step === 2 && <text x={160} y={210} textAnchor="middle" fill={ERROR} fontSize={12}>use .copy() if you need independent data</text>}
       </svg>
     </VisualFrame>
   );
