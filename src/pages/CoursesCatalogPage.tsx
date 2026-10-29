@@ -1,6 +1,8 @@
 import TopicArt from "@/components/visuals/TopicArt";
 import { topicFor } from "@/lib/topicArt";
 import { useMemo, useState } from "react";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
@@ -60,6 +62,35 @@ const CoursesCatalogPage = () => {
   const visible = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   const onQuery = (v: string) => { setQuery(v); setPage(1); };
+
+  useWebMCP({
+    name: "list_visible_courses",
+    description: "List the catalog courses currently shown on this page, respecting the active search and filters.",
+    annotations: { readOnlyHint: true },
+    execute: () =>
+      runWebMCPTool("list_visible_courses", () =>
+        visible.length === 0
+          ? "No courses shown."
+          : `Page ${current} of ${pages}, ${results.length} matching courses:\n` +
+            visible.map((c) => `${c.code}: ${c.title} (${c.level})`).join("\n"),
+      ),
+  });
+
+  useWebMCP({
+    name: "search_catalog",
+    description: "Change the course catalog search text on this page. Use an empty string to clear the search.",
+    inputSchema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Words to match in course code, title, summary or skills." } },
+      required: ["query"],
+    },
+    execute: ({ query: next }: { query: string }) =>
+      runWebMCPTool("search_catalog", () => {
+        if (typeof next !== "string" || next.length > 200) throw new Error("Query must be text of at most 200 characters.");
+        onQuery(next);
+        return next ? `Searching the catalog for "${next}".` : "Cleared the catalog search.";
+      }),
+  });
   const onSchool = (v: string) => { setSchool(v); setDept("all"); setPage(1); };
   const onDept = (v: string) => { setDept(v); setPage(1); };
   const onLevel = (v: Level | "all") => { setLevel(v); setPage(1); };
