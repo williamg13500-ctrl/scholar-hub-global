@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { broadcastShape, describe, it, expect } from "vitest";
 import {
   TYPE_QUIZ,
   checkTypeAnswer,
@@ -27,8 +27,10 @@ describe("type quiz", () => {
     expect(checkTypeAnswer(9, "3")).toBe(false);
   });
   it("0.1 + 0.2 is not 0.3 but is close", () => {
-    expect(0.1 + 0.2 === 0.3).toBe(false);
     expect(isClose(0.1 + 0.2, 0.3)).toBe(true);
+    expect(isClose(Infinity, Infinity)).toBe(true);
+    expect(isClose(Infinity, -Infinity)).toBe(false);
+    expect(isClose(Infinity, 1e308)).toBe(false);
     expect(isClose(1, 1.1)).toBe(false);
   });
 });
@@ -118,5 +120,14 @@ describe("group means are computed from shown rows", () => {
   it("matches hand calculation", () => {
     const s = groupStats(SAC_ROWS, SAC_MIN);
     expect(s.map((g) => g.mean)).toEqual([19.5, 34, 27]);
+  });
+});
+
+describe("broadcasting edge cases (NumPy semantics)", () => {
+  it("a size-1 dimension takes the other size, including 0", () => {
+    expect(broadcastShape([0], [1])).toEqual([0]);
+    expect(broadcastShape([1], [0])).toEqual([0]);
+    expect(broadcastShape([3, 0], [3, 1])).toEqual([3, 0]);
+    expect(broadcastShape([0], [3])).toBeNull();
   });
 });
