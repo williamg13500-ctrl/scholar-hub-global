@@ -1,12 +1,13 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
-Disallow: /portal/
+Disallow: /portal
 Disallow: /admin
 Disallow: /chat
 Disallow: /profile
 Disallow: /projects
 Disallow: /auth
 Disallow: /certificates/
+Disallow: /.lovable/
 
 Sitemap: https://aischolarhub.online/sitemap.xml
