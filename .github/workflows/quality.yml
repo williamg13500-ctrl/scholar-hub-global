@@ -30,8 +30,8 @@ jobs:
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
-        run: bun run typecheck
+        run: bunx tsc --noEmit
       - name: Build production bundle and generate sitemap
         run: bun run build
       - name: Verify SEO metadata, sitemap and social image
-        run: bun run node scripts/verify-seo-assets.mjs
+        run: node scripts/verify-seo-assets.mjs
