@@ -16,7 +16,7 @@ interface SeoProps {
 }
 
 const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd }: SeoProps) => {
-  const url = `${SITE_URL}${path}`;
+  const url = path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
   const img = image ?? DEFAULT_IMAGE;
   const alt = imageAlt ?? (image ? title : DEFAULT_IMAGE_ALT);
   return (
