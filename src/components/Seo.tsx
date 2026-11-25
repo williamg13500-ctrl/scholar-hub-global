@@ -16,7 +16,8 @@ interface SeoProps {
 }
 
 const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd }: SeoProps) => {
-  const url = path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+  const normalizedPath = path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}`;
+  const url = `${SITE_URL}${normalizedPath === "/" ? "/" : normalizedPath}`;
   const img = image ?? DEFAULT_IMAGE;
   const alt = imageAlt ?? (image ? title : DEFAULT_IMAGE_ALT);
   return (
@@ -32,6 +33,7 @@ const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd }: Seo
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={img} />
+      <meta property="og:image:type" content="image/jpeg" />
       <meta property="og:image:alt" content={alt} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
