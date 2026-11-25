@@ -31,8 +31,8 @@ while (offset < data.length) {
   offset += length;
 }
 if (!dimensions) throw new Error("Could not read JPEG dimensions from public/og-image.jpg.");
-if (dimensions.width < 1200 || dimensions.height < 630) {
-  throw new Error(`Social preview image is ${dimensions.width}x${dimensions.height}; expected at least 1200x630.`);
+if (dimensions.width !== 1200 || dimensions.height !== 630) {
+  throw new Error(`Social preview image is ${dimensions.width}x${dimensions.height}; metadata declares 1200x630.`);
 }
 
 const html = readFileSync(join(process.cwd(), "index.html"), "utf8");
