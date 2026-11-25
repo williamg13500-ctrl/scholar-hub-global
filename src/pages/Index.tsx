@@ -5,7 +5,7 @@ import { WhatWeOffer, MissionAndFAQ } from "@/components/home/UniversityEssentia
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
-import { POSITIONING, FOUNDER } from "@/data/schools";
+import { POSITIONING, FOUNDER, CONTACT_EMAIL, CONTACT_PHONE_RAW } from "@/data/schools";
 
 const Index = () => (
   <div className="min-h-screen overflow-x-hidden bg-background">
@@ -21,8 +21,8 @@ const Index = () => (
             "@id": "https://aischolarhub.online/#organization",
             name: "Scholars University",
             url: "https://aischolarhub.online/",
-            email: "kscholar796@gmail.com",
-            telephone: "+13327773936",
+            email: CONTACT_EMAIL,
+            telephone: CONTACT_PHONE_RAW,
             founder: { "@type": "Person", name: FOUNDER },
             description: POSITIONING,
             knowsAbout: [
