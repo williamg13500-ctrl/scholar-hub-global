@@ -45,3 +45,5 @@ jobs:
         run: bun run build
       - name: Verify SEO metadata, sitemap and social image
         run: node scripts/verify-seo-assets.mjs
+      - name: Verify live production sitemap and critical routes
+        run: node scripts/verify-production-sitemap.mjs
