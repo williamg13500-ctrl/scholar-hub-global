@@ -160,7 +160,7 @@ export const useReviewApplication = () => {
         _course_slugs: input.courseSlugs ?? [],
       } as any);
       if (error) throw error;
-      return data as { status: string; enrolled_courses: number };
+      return data as { status: string; enrolled_courses: number; student_id: string | null };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admissions-queue"] });
