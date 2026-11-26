@@ -15,25 +15,38 @@ jobs:
   disposable-rls:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: scholars_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d scholars_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Check out tested commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
 
-      - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Start disposable local Supabase stack
-        run: supabase start -x studio,inbucket,storage-api,edge-runtime,logflare,vector,supavisor
+      - name: Wait for disposable Postgres
+        run: |
+          for i in {1..30}; do
+            pg_isready -h localhost -p 5432 -U postgres -d scholars_test && exit 0
+            sleep 2
+          done
+          exit 1
 
       - name: Bootstrap pre-migration base schema from live catalog metadata
         shell: bash
         run: |
           set -euo pipefail
-          eval "$(supabase status -o env)"
+          export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           -- The checked-in history starts with an assignments FK to courses,
           -- while the original base schema was created before migration export.
@@ -175,13 +188,19 @@ jobs:
           SQL
 
       - name: Apply every repository migration in order
-        run: supabase migration up --local
+        run: |
+          set -euo pipefail
+          export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
 
       - name: Seed isolated users and learning records, then assert RLS behavior
         shell: bash
         run: |
           set -euo pipefail
-          eval "$(supabase status -o env)"
+          export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           -- Fixed IDs are confined to this disposable local database.
           INSERT INTO auth.users
@@ -459,9 +478,6 @@ jobs:
       - name: Verify migration is idempotent
         run: |
           set -euo pipefail
-          eval "$(supabase status -o env)"
+          export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261126170000_enable_missing_rls.sql
 
-      - name: Stop disposable stack
-        if: always()
-        run: supabase stop --no-backup
