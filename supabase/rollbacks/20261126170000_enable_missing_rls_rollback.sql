@@ -17,8 +17,25 @@ DROP TRIGGER IF EXISTS zz_guard_student_enrollment_fields_20261126170000
   ON public.enrollments;
 DROP FUNCTION IF EXISTS public.guard_student_enrollment_fields_20261126170000();
 
-DROP POLICY IF EXISTS "Require published course for self-enrollment"
-  ON public.enrollments;
+-- Remove only policies that this migration actually created. Policies
+-- already present in the live database were skipped and carry no marker.
+DO $rollback$
+DECLARE
+  p record;
+BEGIN
+  FOR p IN
+    SELECT n.nspname, c.relname, pol.polname
+    FROM pg_catalog.pg_policy AS pol
+    JOIN pg_catalog.pg_class AS c ON c.oid = pol.polrelid
+    JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND pg_catalog.obj_description(pol.oid, 'pg_policy') =
+        'created by migration 20261126170000_enable_missing_rls'
+  LOOP
+    EXECUTE pg_catalog.format('DROP POLICY %I ON %I.%I', p.polname, p.nspname, p.relname);
+  END LOOP;
+END;
+$rollback$;
 
 -- Restore the exact direct-insert policy that existed before the hardening
 -- migration. This intentionally restores the vulnerable behavior and should
