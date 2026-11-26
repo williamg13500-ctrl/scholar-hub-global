@@ -18,7 +18,7 @@ describe("brand-entity SEO in index.html", () => {
     expect(html).toContain('property="og:site_name" content="Scholars University"');
     expect(html).toContain('name="application-name" content="Scholars University"');
     expect(html).toContain("aischolarhub.online");
-    expect(html).not.toContain('<link rel="canonical"');
+    expect(html).toContain('<link rel="canonical" href="https://aischolarhub.online/"');
   });
 
   it("embeds valid Organization/EducationalOrganization and WebSite JSON-LD with verified logo and no invented claims", () => {
