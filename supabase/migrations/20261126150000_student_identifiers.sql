@@ -80,7 +80,7 @@ BEGIN
     ON CONFLICT (user_id) DO UPDATE
       SET program_slug = EXCLUDED.program_slug,
           program_status = 'active',
-          student_id = COALESCE(public.profiles.student_id, EXCLUDED.student_id);
+          student_id = COALESCE(profiles.student_id, EXCLUDED.student_id);
 
     SELECT student_id INTO _student_id FROM public.profiles WHERE user_id = _app.user_id;
 
