@@ -66,7 +66,8 @@ if (!sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/
 }
 if (!sitemap.includes("<image:loc>https://aischolarhub.online/og-image.jpg</image:loc>")) {
   throw new Error("Generated sitemap is missing the official Scholars University image.");
-}\nif (!sitemap.includes("<loc>https://aischolarhub.online/</loc>")) {
+}
+if (!sitemap.includes("<loc>https://aischolarhub.online/</loc>")) {
   throw new Error("Generated sitemap is missing the canonical homepage.");
 }
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
