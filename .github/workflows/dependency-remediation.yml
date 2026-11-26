@@ -1,0 +1,34 @@
+name: Automated dependency remediation
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-vulnerable-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Apply safe compatible security updates
+        run: bun audit fix
+      - name: Create pull request for reviewed updates
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automated/bun-audit-remediation
+          delete-branch: true
+          title: "chore(security): update vulnerable dependencies"
+          commit-message: "chore(security): update vulnerable dependencies"
+          body: |
+            Automated compatible dependency updates from `bun audit fix`.
+            Review the lockfile changes and run the full quality workflow before merging.
+          add-paths: |
+            package.json
+            bun.lock
