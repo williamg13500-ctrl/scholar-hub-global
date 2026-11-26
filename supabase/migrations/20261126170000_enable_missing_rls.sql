@@ -141,6 +141,7 @@ BEGIN
     NEW.id := pg_catalog.gen_random_uuid();
     NEW.user_id := auth.uid();
     NEW.created_at := pg_catalog.now();
+    NEW.updated_at := pg_catalog.now();
     NEW.email := auth.jwt() ->> 'email';
     NEW.account_type := 'student'::public.account_type;
     NEW.program_status := NULL;
@@ -150,6 +151,7 @@ BEGIN
     NEW.id := OLD.id;
     NEW.user_id := OLD.user_id;
     NEW.created_at := OLD.created_at;
+    NEW.updated_at := pg_catalog.now();
     NEW.email := OLD.email;
     NEW.account_type := OLD.account_type;
     NEW.program_status := OLD.program_status;
