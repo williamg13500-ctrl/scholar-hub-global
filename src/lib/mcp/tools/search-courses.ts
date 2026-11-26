@@ -22,7 +22,7 @@ export default defineTool({
       .order("title")
       .limit(25);
     if (error) throw new ToolError("Could not search courses.");
-    const courses = (data ?? []).map((c: any) => ({
+    const courses = (data ?? []).map((c) => ({
       course_id: String(c.id),
       title: String(c.title),
       code: c.catalog_code ? String(c.catalog_code) : null,
