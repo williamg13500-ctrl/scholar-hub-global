@@ -270,6 +270,16 @@ jobs:
             ('00000000-0000-0000-0000-000000000003','authenticated','authenticated','admin@example.test','',now(),'{}','{"full_name":"Admin"}',now(),now()),
             ('00000000-0000-0000-0000-000000000004','authenticated','authenticated','student-c@example.test','',now(),'{}','{"full_name":"Student C"}',now(),now());
 
+          -- The live catalog has no auth.users trigger attached to handle_new_user().
+          -- Seed profile fixtures explicitly; signup auto-profile creation is a
+          -- separate pre-existing gap and is not simulated by this RLS test.
+          INSERT INTO public.profiles(user_id, full_name, email, account_type)
+          VALUES
+            ('00000000-0000-0000-0000-000000000001','Student A','student-a@example.test','student'::public.account_type),
+            ('00000000-0000-0000-0000-000000000002','Student B','student-b@example.test','student'::public.account_type),
+            ('00000000-0000-0000-0000-000000000003','Admin','admin@example.test','student'::public.account_type),
+            ('00000000-0000-0000-0000-000000000004','Student C','student-c@example.test','student'::public.account_type);
+
           INSERT INTO public.user_roles(user_id, role)
           VALUES
             ('00000000-0000-0000-0000-000000000001','user'::public.app_role),
