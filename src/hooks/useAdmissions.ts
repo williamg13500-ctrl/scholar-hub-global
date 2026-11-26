@@ -74,7 +74,7 @@ export const useApplicationEvents = (applicationId?: string) =>
     enabled: !!applicationId,
     queryFn: async (): Promise<ApplicationEvent[]> => {
       const { data, error } = await supabase
-        .from("application_events)
+        .from("application_events")
         .select("*")
         .eq("application_id", applicationId!)
         .order("created_at", { ascending: true });
