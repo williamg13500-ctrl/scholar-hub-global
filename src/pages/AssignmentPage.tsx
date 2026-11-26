@@ -68,8 +68,8 @@ const AssignmentPage = () => {
     try {
       await save.mutateAsync({ assignmentId, content, fileUrl, status });
       toast.success(status === "submitted" ? "Assignment submitted!" : "Draft saved");
-    } catch (e: any) {
-      toast.error(e.message || "Could not save submission");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not save submission");
     }
   };
 
