@@ -6,7 +6,6 @@ Disallow: /admin
 Disallow: /chat
 Disallow: /profile
 Disallow: /projects
-Disallow: /auth
 Disallow: /certificates/
 Disallow: /.lovable/
 
