@@ -22,7 +22,7 @@ export const useMyProjectRequests = () => {
     queryKey: ["project-requests", user?.id],
     queryFn: async (): Promise<ProjectRequest[]> => {
       const { data, error } = await supabase
-        .from("project_requests" as any)
+        .from("project_requests")
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -45,8 +45,8 @@ export const useCreateProjectRequest = () => {
     }) => {
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase
-        .from("project_requests" as any)
-        .insert({ ...input, user_id: user.id } as any);
+        .from("project_requests")
+        .insert({ ...input, user_id: user.id });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["project-requests", user?.id] }),
