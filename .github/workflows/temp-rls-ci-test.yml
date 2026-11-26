@@ -265,10 +265,10 @@ jobs:
             (id, aud, role, email, encrypted_password, email_confirmed_at,
              raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
           VALUES
-            ('00000000-0000-0000-0000-000000000001','authenticated','authenticated','student-a@example.test','','now()','{}','{"full_name":"Student A"}',now(),now()),
-            ('00000000-0000-0000-0000-000000000002','authenticated','authenticated','student-b@example.test','','now()','{}','{"full_name":"Student B"}',now(),now()),
-            ('00000000-0000-0000-0000-000000000003','authenticated','authenticated','admin@example.test','','now()','{}','{"full_name":"Admin"}',now(),now()),
-            ('00000000-0000-0000-0000-000000000004','authenticated','authenticated','student-c@example.test','','now()','{}','{"full_name":"Student C"}',now(),now());
+            ('00000000-0000-0000-0000-000000000001','authenticated','authenticated','student-a@example.test','',now(),'{}','{"full_name":"Student A"}',now(),now()),
+            ('00000000-0000-0000-0000-000000000002','authenticated','authenticated','student-b@example.test','',now(),'{}','{"full_name":"Student B"}',now(),now()),
+            ('00000000-0000-0000-0000-000000000003','authenticated','authenticated','admin@example.test','',now(),'{}','{"full_name":"Admin"}',now(),now()),
+            ('00000000-0000-0000-0000-000000000004','authenticated','authenticated','student-c@example.test','',now(),'{}','{"full_name":"Student C"}',now(),now());
 
           INSERT INTO public.user_roles(user_id, role)
           VALUES
