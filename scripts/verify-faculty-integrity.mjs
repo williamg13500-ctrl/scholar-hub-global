@@ -1,4 +1,5 @@
 import { faculty } from "../src/data/faculty.ts";
+import { JSDOM } from "jsdom";
 
 const TIMEOUT_MS = 15_000;
 const affiliationChecks = [
@@ -24,13 +25,9 @@ function slugify(value) {
 }
 
 function pageText(html) {
-  return normalize(
-    html
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&nbsp;/gi, " ")
-  );
+  const document = new JSDOM(html).window.document;
+  document.querySelectorAll("script, style, noscript").forEach((element) => element.remove());
+  return normalize(document.body?.textContent ?? document.documentElement.textContent ?? "");
 }
 
 function affiliationNeedles(affiliation) {
