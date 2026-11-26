@@ -1,0 +1,45 @@
+name: One-time ESLint safe fixes
+
+on:
+  push:
+    branches:
+      - chore/enforce-production-release-gates
+
+permissions:
+  contents: write
+
+jobs:
+  autofix:
+    if: contains(github.event.head_commit.message, '[eslint-autofix]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: chore/enforce-production-release-gates
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install the committed dependency graph
+        run: bun install --frozen-lockfile
+      - name: Apply only ESLint-provided safe fixes
+        id: lint
+        continue-on-error: true
+        run: bun run lint -- --fix
+      - name: Commit automatic fixes for review
+        if: steps.lint.outcome == 'failure' || steps.lint.outcome == 'success'
+        run: |
+          git diff --check
+          if git diff --quiet; then
+            echo "ESLint did not produce automatic fixes."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src supabase tailwind.config.ts
+          git commit -m "chore: apply safe ESLint autofixes"
+          git push origin chore/enforce-production-release-gates
+      - name: Keep remaining lint errors visibly failed
+        if: steps.lint.outcome == 'failure'
+        run: |
+          echo "ESLint still reports unresolved errors after safe autofixes."
+          exit 1
