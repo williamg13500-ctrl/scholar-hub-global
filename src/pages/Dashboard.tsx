@@ -39,7 +39,7 @@ const Dashboard = () => {
   const enriched = useMemo(() => {
     return enrollments.map((e) => {
       const course = courses.find((c) => c.id === e.course_id);
-      const dept = departments.find((d: any) => d.id === course?.department_id);
+      const dept = departments.find((d) => d.id === course?.department_id);
       return {
         ...e,
         course_title: course?.title || "Course",
@@ -199,7 +199,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {certificates.map((cert) => {
-                const course = courses.find((c: any) => c.id === cert.course_id);
+                const course = courses.find((c) => c.id === cert.course_id);
                 return (
                   <Link
                     to={`/certificates/${cert.id}`}
