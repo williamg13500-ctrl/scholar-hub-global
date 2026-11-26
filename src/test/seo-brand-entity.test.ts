@@ -14,10 +14,12 @@ describe("brand-entity SEO in index.html", () => {
   const html = rootRead("index.html");
 
   it("keeps Scholars University as primary brand and connects AI Scholar Hub and official domain", () => {
-    expect(html).toContain("<title>Scholars University — AI Scholar Hub");
+    expect(html).toContain("<title>Scholars University | Global Online Technology Education & AI Programs");
     expect(html).toContain('property="og:site_name" content="Scholars University"');
     expect(html).toContain('name="application-name" content="Scholars University"');
     expect(html).toContain("aischolarhub.online");
+    expect(html).toContain('name="author" content="Engineer Adediwura Adewale, Founder of Scholars University"');
+    expect(html).toContain("Founded by Engineer Adediwura Adewale, Scholars University");
     expect(html).toContain('<link rel="canonical" href="https://aischolarhub.online/"');
   });
 

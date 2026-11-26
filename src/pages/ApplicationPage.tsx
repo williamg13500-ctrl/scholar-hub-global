@@ -138,7 +138,7 @@ const ApplicationPage = () => {
           {application.status === "accepted" && (
             <div className="border-b border-border px-5 py-4">
               <p className="font-body text-sm text-foreground">
-                You have been accepted. Your program courses are now in your portal.
+                You have been accepted. Your program courses are now in your portal.\n                {profile?.student_id && (\n                  <span className="mt-2 block font-heading font-semibold text-primary">Student ID: {profile.student_id}</span>\n                )}
               </p>
               <Link
                 to="/portal/program"

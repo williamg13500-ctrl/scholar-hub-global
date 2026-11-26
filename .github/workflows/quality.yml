@@ -5,12 +5,13 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-${'{'}{ github.workflow }}-${'{'}{ github.ref }}
+  group: quality-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,6 +28,9 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install dependencies from the committed Bun lockfile
         run: bun install --frozen-lockfile
+      - name: Audit production dependencies
+        run: bun audit --prod
+        continue-on-error: true
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
