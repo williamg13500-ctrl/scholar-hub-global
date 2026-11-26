@@ -199,7 +199,7 @@ const AdminLessons = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await (supabase as any).from("lessons").delete().eq("id", id);
+    const { error } = await supabase.from("lessons").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     setLessons(lessons.filter((l) => l.id !== id));
     toast.success("Lesson deleted");
@@ -264,7 +264,7 @@ const AdminDepartments = () => {
 
   const handleCreate = async () => {
     if (!form.name) { toast.error("Name required"); return; }
-    const { data, error } = await supabase.from("departments").insert(form as any).select().single();
+    const { data, error } = await supabase.from("departments").insert(form).select().single();
     if (error) { toast.error(error.message); return; }
     setDepartments([...departments, data]);
     setShowForm(false);
@@ -409,7 +409,7 @@ const AdminAssignments = () => {
       await update.mutateAsync({ id: editingId, ...form, due_date: form.due_date || null });
       toast.success("Assignment updated!");
       resetForm();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not update assignment");
     }
   };
@@ -419,7 +419,7 @@ const AdminAssignments = () => {
       await remove.mutateAsync(id);
       toast.success("Assignment deleted");
       if (selectedAssignment === id) setSelectedAssignment(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not delete assignment");
     }
   };
@@ -428,8 +428,8 @@ const AdminAssignments = () => {
     try {
       await update.mutateAsync({ id, published: !published });
       toast.success(published ? "Assignment unpublished" : "Assignment published");
-    } catch (e: any) {
-      toast.error(e.message || "Could not update assignment");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not update assignment");
     }
   };
 
