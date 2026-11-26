@@ -1,0 +1,51 @@
+name: TEMP PR #17 quality validation
+
+on:
+  push:
+    branches: [deps/fix-advisories]
+    paths:
+      - "package.json"
+      - "bun.lock"
+      - "scripts/**"
+      - "src/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/temp-pr17-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact PR #17 head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies from the committed Bun lockfile
+        run: bun install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: bun audit --prod
+
+      - name: Run tests
+        run: bun run test
+
+      - name: Run TypeScript check
+        run: bunx tsc --noEmit
+
+      - name: Build production bundle and generate sitemap
+        run: bun run build
+
+      - name: Verify SEO metadata, sitemap and social image
+        run: node scripts/verify-seo-assets.mjs
