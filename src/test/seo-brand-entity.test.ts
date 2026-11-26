@@ -71,7 +71,11 @@ describe("sitemap and robots consistency", () => {
 
   it("points robots.txt to the canonical sitemap and disallows private paths", () => {
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
-    for (const priv of ["/dashboard", "/portal", "/admin", "/auth", "/.lovable/"]) {
+    // AuthPage intentionally emits noindex; it must remain crawlable so Google can
+    // process that directive and remove stale login-page search results.
+    expect(robots).not.toContain("Disallow: /auth");
+    expect(rootRead("src/pages/AuthPage.tsx")).toContain("noIndex");
+    for (const priv of ["/dashboard", "/portal", "/admin", "/.lovable/"]) {
       expect(robots).toContain(`Disallow: ${priv}`);
     }
   });
