@@ -11,7 +11,7 @@ export const useUserRoles = () => {
     queryFn: async () => {
       if (!user) return [] as AppRole[];
       const { data, error } = await supabase
-        .from("user_roles)
+        .from("user_roles")
         .select("role")
         .eq("user_id", user.id);
       if (error) throw error;
