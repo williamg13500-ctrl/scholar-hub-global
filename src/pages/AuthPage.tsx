@@ -311,8 +311,9 @@ const AuthPage = () => {
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <Seo
         title="Sign In or Create an Account — Scholars University"
-        description="Sign in or create an Scholars University account to take courses, submit assignments and request software projects."
+        description="Sign in or create a Scholars University account on AI Scholar Hub (aischolarhub.online) to take courses, submit assignments and request software projects."
         path="/auth"
+        noIndex
       />
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">

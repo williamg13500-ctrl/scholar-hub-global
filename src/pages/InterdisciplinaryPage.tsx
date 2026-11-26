@@ -23,6 +23,7 @@ const InterdisciplinaryPage = () => {
         title="Interdisciplinary Programs — Scholars University"
         description="Cross-school pathways at Scholars University: AI and medicine, robotics and agriculture, computer science and business, AI and psychology, engineering and climate technology, and more."
         path="/interdisciplinary"
+        breadcrumbs={[{ label: "Interdisciplinary" }]}
       />
       <PageHeader
         art="ai"

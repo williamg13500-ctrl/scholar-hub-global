@@ -28,6 +28,7 @@ const AdmissionsPage = () => (
       title="Admissions — Apply or Enquire | Scholars University"
       description="How to join Scholars University: who can apply, learning pathways, the enquiry and enrolment process, requirements, certificates of completion and frequently asked questions."
       path="/admissions"
+      breadcrumbs={[{ label: "Admissions" }]}
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -79,7 +80,7 @@ const AdmissionsPage = () => (
         <div className="gradient-card rounded-2xl border border-border/50 p-7">
           <h2 className="font-display text-xl font-bold text-foreground">About our certificates</h2>
           <p className="mt-3 font-body text-sm leading-relaxed text-muted-foreground">
-            On finishing a program's completion criteria you receive an Scholars University certificate of
+            On finishing a program's completion criteria you receive a Scholars University certificate of
             completion, verifiable through your student account. These certificates record the
             training you completed. They are not academic degrees, and Scholars University does not claim
             government accreditation or university charter status.

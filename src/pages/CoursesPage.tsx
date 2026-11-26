@@ -58,29 +58,10 @@ const CoursesPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Course Catalog — Scholars University Academy"
-        description="Browse Scholars University Academy courses in programming, data, mathematics, business and science, each with real lessons, exercises and graded knowledge checks."
+        title="My Courses — Scholars University"
+        description="Browse Scholars University courses in programming, data, mathematics, business and science inside your student portal."
         path="/portal/courses"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          name: "Scholars University Academy course catalog",
-          itemListElement: (catalog.data ?? []).slice(0, 25).map((course: any, i: number) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            item: {
-              "@type": "Course",
-              name: course.title,
-              description: course.description ?? undefined,
-              url: `https://aischolarhub.online/courses/${course.id}`,
-              provider: {
-                "@type": "Organization",
-                name: "Scholars University Academy",
-                url: "https://aischolarhub.online",
-              },
-            },
-          })),
-        }}
+        noIndex
       />
 
       <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">

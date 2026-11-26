@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from "@/data/schools";
 
 const PrivacyPage = () => (
   <PageLayout>
-    <Seo title="Privacy | Scholars University" description="How Scholars University uses account, application, learning and enquiry information, and how to contact us about your data." path="/privacy" />
+    <Seo title="Privacy | Scholars University" description="How Scholars University uses account, application, learning and enquiry information, and how to contact us about your data." path="/privacy" breadcrumbs={[{ label: "Privacy" }]} />
     <PageHeader eyebrow="University information" title="Privacy" crumbs={[{ label: "Privacy" }]} intro="Information you share with Scholars University and how it supports your experience." />
     <div className="container max-w-3xl space-y-8 px-5 py-10 text-sm leading-relaxed sm:px-6">
       <section><h2 className="mb-2 font-heading text-xl font-semibold">Information collected</h2><p className="text-muted-foreground">We store information you provide when creating an account, applying to a program, sending an enquiry or submitting academic work. Learning records include enrolments, lesson progress, quiz attempts, submissions, grades, feedback and issued credentials.</p></section>

@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
+import { organizationRef } from "@/lib/seoSchema";
 import { coursesByCodes } from "@/data/catalog";
 import { getInterdisciplinary, getDepartment } from "@/data/university";
 
@@ -20,13 +21,14 @@ const InterdisciplinaryDetailPage = () => {
         title={`${program.name} — Interdisciplinary Program — Scholars University`}
         description={program.summary}
         path={`/interdisciplinary/${program.slug}`}
+        breadcrumbs={[{ label: "Interdisciplinary", to: "/interdisciplinary" }, { label: program.name }]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOccupationalProgram",
           name: program.name,
           description: program.summary,
           timeToComplete: program.duration,
-          provider: { "@type": "EducationalOrganization", name: "Scholars University" },
+          provider: organizationRef,
         }}
       />
       <PageHeader

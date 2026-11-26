@@ -23,6 +23,7 @@ const ResearchPage = () => {
         title="Research — Scholars University"
         description="Areas of academic inquiry across Scholars University departments, with links to project labs, interdisciplinary programs and the scholar directory. No research outputs are claimed."
         path="/research"
+        breadcrumbs={[{ label: "Research" }]}
       />
       <PageHeader
         art="lab"

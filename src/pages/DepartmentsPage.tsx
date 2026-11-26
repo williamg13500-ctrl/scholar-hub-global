@@ -25,6 +25,7 @@ const DepartmentsPage = () => {
         title="Departments Directory — Scholars University"
         description={`All ${catalogStats.departments} departments at Scholars University, from artificial intelligence and software engineering to biomedical technology, climate systems and learning science.`}
         path="/departments"
+        breadcrumbs={[{ label: "Departments" }]}
       />
       <PageHeader
         art="data"

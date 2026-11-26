@@ -20,6 +20,7 @@ const ExperiencePage = () => (
       title="Learning Experience — Scholars University"
       description="How learning works at Scholars University: project-based programs, structured lessons, mentorship, an in-lesson AI tutor, portfolio building and career readiness."
       path="/experience"
+      breadcrumbs={[{ label: "Learning Experience" }]}
     />
     <PageHero
       eyebrow="Learning Experience"

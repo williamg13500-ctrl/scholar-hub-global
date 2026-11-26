@@ -75,21 +75,10 @@ const CourseDetailPage = () => {
     <div className="min-h-screen bg-background">
       {data && (
         <Seo
-          title={`${data.course.title} — Scholars University Academy`}
-          description={(data.course.description ?? `Learn ${data.course.title} with real lessons, exercises and graded knowledge checks at Scholars University Academy.`).slice(0, 155)}
+          title={`${data.course.title} — Scholars University`}
+          description={(data.course.description ?? `Study ${data.course.title} with lessons, exercises and graded knowledge checks at Scholars University.`).slice(0, 155)}
           path={`/portal/courses/${data.course.id}`}
-          jsonLd={{
-            "@context": "https://schema.org",
-            "@type": "Course",
-            name: data.course.title,
-            description: data.course.description ?? undefined,
-            url: `https://aischolarhub.online/courses/${data.course.id}`,
-            provider: {
-              "@type": "Organization",
-              name: "Scholars University Academy",
-              url: "https://aischolarhub.online",
-            },
-          }}
+          noIndex
         />
       )}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">

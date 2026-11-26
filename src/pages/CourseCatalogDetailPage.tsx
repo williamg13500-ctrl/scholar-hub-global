@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
+import { organizationRef } from "@/lib/seoSchema";
 import { useAuth } from "@/hooks/useAuth";
 import {
   getCourseByKey,
@@ -42,13 +43,18 @@ const CourseCatalogDetailPage = () => {
         title={`${course.title} (${course.code}) — Scholars University`}
         description={course.summary}
         path={`/courses/${course.key}`}
+        breadcrumbs={[
+          { label: "Courses", to: "/courses" },
+          ...(dept ? [{ label: dept.name, to: `/departments/${dept.slug}` }] : []),
+          { label: course.code },
+        ]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Course",
           name: course.title,
           courseCode: course.code,
           description: course.summary,
-          provider: { "@type": "EducationalOrganization", name: "Scholars University" },
+          provider: organizationRef,
         }}
       />
       <PageHeader

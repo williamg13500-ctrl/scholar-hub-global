@@ -1,7 +1,13 @@
 import { Helmet } from "react-helmet-async";
+import {
+  SITE_IMAGE_URL,
+  SITE_NAME,
+  buildBreadcrumbJsonLd,
+  normalizeSiteUrl,
+  type BreadcrumbItemInput,
+} from "@/lib/seoSchema";
 
-const SITE_URL = "https://aischolarhub.online";
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_IMAGE = SITE_IMAGE_URL;
 const DEFAULT_IMAGE_ALT = "A wolf approaching the moonlit Scholars University entrance at night";
 
 interface SeoProps {
@@ -13,13 +19,21 @@ interface SeoProps {
   image?: string;
   imageAlt?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  breadcrumbs?: BreadcrumbItemInput[];
 }
 
-const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd }: SeoProps) => {
-  const normalizedPath = path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}`;
-  const url = `${SITE_URL}${normalizedPath === "/" ? "/" : normalizedPath}`;
+const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd, breadcrumbs }: SeoProps) => {
+  const url = normalizeSiteUrl(path);
   const img = image ?? DEFAULT_IMAGE;
   const alt = imageAlt ?? (image ? title : DEFAULT_IMAGE_ALT);
+  const schemas: Record<string, unknown>[] = [];
+  if (jsonLd) {
+    if (Array.isArray(jsonLd)) schemas.push(...jsonLd);
+    else schemas.push(jsonLd);
+  }
+  if (breadcrumbs && breadcrumbs.length > 0) {
+    schemas.push(buildBreadcrumbJsonLd(breadcrumbs, path));
+  }
   return (
     <Helmet>
       <title>{title}</title>
@@ -27,7 +41,7 @@ const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd }: Seo
       <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
       <link rel="canonical" href={url} />
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Scholars University" />
+      <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content="en_US" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
@@ -40,9 +54,9 @@ const Seo = ({ title, description, path, noIndex, image, imageAlt, jsonLd }: Seo
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={img} />
       <meta name="twitter:image:alt" content={alt} />
-      {jsonLd && (
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      )}
+      {schemas.map((schema, i) => (
+        <script key={i} type="application/ld+json">{JSON.stringify(schema)}</script>
+      ))}
     </Helmet>
   );
 };

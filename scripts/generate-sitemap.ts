@@ -69,7 +69,13 @@ const entries: SitemapEntry[] = [
 ];
 
 function generateSitemap(items: SitemapEntry[]) {
-  const urls = items.map((e) =>
+  const seen = new Set<string>();
+  const unique = items.filter((e) => {
+    if (seen.has(e.path)) return false;
+    seen.add(e.path);
+    return true;
+  });
+  const urls = unique.map((e) =>
     [
       `  <url>`,
       `    <loc>${BASE_URL}${e.path}</loc>`,
@@ -89,5 +95,7 @@ function generateSitemap(items: SitemapEntry[]) {
   ].join("\n");
 }
 
-writeFileSync(resolve("public/sitemap.xml"), generateSitemap(entries));
-console.log(`sitemap.xml written (${entries.length} entries)`);
+const xml = generateSitemap(entries);
+const uniqueCount = (xml.match(/<loc>/g) ?? []).length;
+writeFileSync(resolve("public/sitemap.xml"), xml);
+console.log(`sitemap.xml written (${uniqueCount} unique entries)`);

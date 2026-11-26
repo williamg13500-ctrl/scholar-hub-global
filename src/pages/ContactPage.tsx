@@ -9,6 +9,7 @@ const ContactPage = () => (
       title="Contact Scholars University — Admissions & Studio Enquiries"
       description="Contact Scholars University for admissions, custom team training or software studio projects. Reach us by email or WhatsApp."
       path="/contact"
+      breadcrumbs={[{ label: "Contact" }]}
     />
     <PageHero
       eyebrow="Contact"

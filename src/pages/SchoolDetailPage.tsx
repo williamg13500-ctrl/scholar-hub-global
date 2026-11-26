@@ -5,6 +5,7 @@ import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import SectionTabs from "@/components/SectionTabs";
 import NotFound from "@/pages/NotFound";
+import { organizationRef } from "@/lib/seoSchema";
 import {
   getSchoolBySlug,
   coursesForSchool,
@@ -33,12 +34,13 @@ const SchoolDetailPage = () => {
         title={`${school.name} — Scholars University`}
         description={school.description}
         path={`/schools/${school.slug}`}
+        breadcrumbs={[{ label: "Schools", to: "/schools" }, { label: school.name }]}
         jsonLd={{
           "@context": "https://schema.org",
-          "@type": "CollegeOrUniversity",
+          "@type": "EducationalOrganization",
           name: school.name,
           description: school.description,
-          parentOrganization: { "@type": "EducationalOrganization", name: "Scholars University" },
+          parentOrganization: organizationRef,
         }}
       />
       <PageHeader

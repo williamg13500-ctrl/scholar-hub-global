@@ -26,6 +26,7 @@ const SchoolsPage = () => {
         title="Schools Directory — Scholars University"
         description={`Browse the ${catalogStats.schools} schools of Scholars University: artificial intelligence, computer science, software, engineering, sciences, life and health sciences, business, design and humanities.`}
         path="/schools"
+        breadcrumbs={[{ label: "Schools" }]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",

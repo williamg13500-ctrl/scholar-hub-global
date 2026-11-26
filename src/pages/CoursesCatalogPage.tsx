@@ -103,6 +103,7 @@ const CoursesCatalogPage = () => {
         title="Course Catalog — Scholars University"
         description={`Search ${catalogStats.courses} courses at Scholars University by school, department, level, credits and skills — from foundation programming to advanced AI, robotics, climate and health technology.`}
         path="/courses"
+        breadcrumbs={[{ label: "Courses" }]}
       />
       <PageHeader
         eyebrow="University catalog"

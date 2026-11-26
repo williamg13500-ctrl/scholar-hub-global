@@ -5,47 +5,25 @@ import { WhatWeOffer, MissionAndFAQ } from "@/components/home/UniversityEssentia
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
-import { POSITIONING, FOUNDER, CONTACT_EMAIL, CONTACT_PHONE_RAW } from "@/data/schools";
+import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID } from "@/lib/seoSchema";
 
 const Index = () => (
   <div className="min-h-screen overflow-x-hidden bg-background">
     <Seo
-      title="Scholars University | Online Technology, Science & Business Learning"
-      description="Explore online learning pathways, courses and practical projects in artificial intelligence, software engineering, data science, cybersecurity, engineering, science and business at Scholars University."
+      title="Scholars University — AI Scholar Hub | Online Technology & AI Learning"
+      description="Scholars University, online at AI Scholar Hub (aischolarhub.online), offers structured pathways, courses and practical projects in AI, software engineering, data science, cybersecurity, science and business."
       path="/"
       jsonLd={{
         "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "EducationalOrganization",
-            "@id": "https://aischolarhub.online/#organization",
-            name: "Scholars University",
-            url: "https://aischolarhub.online/",
-            email: CONTACT_EMAIL,
-            telephone: CONTACT_PHONE_RAW,
-            founder: { "@type": "Person", name: FOUNDER },
-            description: POSITIONING,
-            knowsAbout: [
-              "Artificial intelligence",
-              "Software engineering",
-              "Computer science",
-              "Data science",
-              "Cybersecurity",
-              "Web development",
-              "Robotics and engineering technology",
-              "Science",
-              "Digital business",
-            ],
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://aischolarhub.online/#website",
-            name: "Scholars University",
-            url: "https://aischolarhub.online/",
-            inLanguage: "en",
-            publisher: { "@id": "https://aischolarhub.online/#organization" },
-          },
-        ],
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: `${SITE_URL}/`,
+        name: "Scholars University — AI Scholar Hub | Online Technology & AI Learning",
+        description:
+          "Scholars University, online at AI Scholar Hub (aischolarhub.online), offers structured pathways, courses and practical projects in AI, software engineering, data science, cybersecurity, science and business.",
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORGANIZATION_ID },
       }}
     />
     <Navbar />

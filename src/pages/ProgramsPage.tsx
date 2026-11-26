@@ -57,6 +57,7 @@ const ProgramsPage = () => {
         title="Programs Directory — Scholars University"
         description={`Browse ${catalogStats.programs} programs at Scholars University across ${catalogStats.schools} schools — foundation to professional level, including interdisciplinary pathways.`}
         path="/programs"
+        breadcrumbs={[{ label: "Programs" }]}
       />
       <PageHeader
         eyebrow="Directory"

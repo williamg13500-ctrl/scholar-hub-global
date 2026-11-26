@@ -68,8 +68,9 @@ const Footer = () => (
       </div>
 
       <p className="mt-6 border-t border-border/40 pt-5 font-body text-[11px] leading-relaxed text-muted-foreground">
-        © {new Date().getFullYear()} Scholars University. Certificates of completion are issued for
-        programs; Scholars University is not a degree-awarding or government-accredited university.
+        © {new Date().getFullYear()} Scholars University (AI Scholar Hub · aischolarhub.online).
+        Certificates of completion are issued for programs; Scholars University is not a
+        degree-awarding or government-accredited university.
       </p>
     </div>
   </footer>

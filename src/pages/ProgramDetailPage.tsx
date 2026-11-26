@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
+import { organizationRef } from "@/lib/seoSchema";
 import {
   getProgramBySlug,
   getSchoolBySlug,
@@ -54,6 +55,11 @@ const ProgramDetailPage = () => {
         title={`${program.name} — Program — Scholars University`}
         description={program.summary}
         path={`/programs/${program.slug}`}
+        breadcrumbs={[
+          { label: "Programs", to: "/programs" },
+          ...(dept ? [{ label: dept.name, to: `/departments/${dept.slug}` }] : []),
+          { label: program.name },
+        ]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOccupationalProgram",
@@ -61,7 +67,7 @@ const ProgramDetailPage = () => {
           description: program.summary,
           timeToComplete: program.duration,
           educationalProgramMode: program.written?.delivery ?? "Online",
-          provider: { "@type": "EducationalOrganization", name: "Scholars University" },
+          provider: organizationRef,
         }}
       />
       <PageHeader

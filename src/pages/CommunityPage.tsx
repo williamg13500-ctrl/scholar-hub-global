@@ -13,6 +13,7 @@ const CommunityPage = () => (
       title="Community — Scholars University"
       description="How Scholars University learners and enquirers can reach the university and each other today. No events or member numbers are claimed."
       path="/community"
+      breadcrumbs={[{ label: "Community" }]}
     />
     <PageHeader
       art="collaboration"

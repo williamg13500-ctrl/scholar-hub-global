@@ -63,6 +63,7 @@ const FacultyPage = () => {
         title="Faculty & Scholars — Scholars University"
         description="Distinguished scholars and reference faculty referenced by Scholars University, including leading African technology researchers, each linked to their official public profile."
         path="/faculty"
+        breadcrumbs={[{ label: "Faculty" }]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ItemList",

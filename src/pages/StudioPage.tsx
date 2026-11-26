@@ -1,6 +1,7 @@
 import Seo from "@/components/Seo";
 import PageLayout, { PageHero } from "@/components/PageLayout";
 import { Link } from "react-router-dom";
+import { organizationRef } from "@/lib/seoSchema";
 import ServicesSection from "@/components/ServicesSection";
 import AISystemsSection from "@/components/AISystemsSection";
 import ProcessSection from "@/components/ProcessSection";
@@ -12,11 +13,12 @@ const StudioPage = () => (
       title="Software Studio — Custom Software & AI Systems | Scholars University"
       description="The Scholars University software studio designs and delivers custom applications, AI systems, automation and internal business tools for companies and organisations."
       path="/studio"
+      breadcrumbs={[{ label: "Software Studio" }]}
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "Service",
         serviceType: "Custom software and AI systems development",
-        provider: { "@type": "Organization", name: "Scholars University", url: "https://aischolarhub.online" },
+        provider: organizationRef,
       }}
     />
     <PageHero

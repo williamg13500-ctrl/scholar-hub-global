@@ -20,6 +20,7 @@ const LabsPage = () => (
       title="Projects & Labs — Scholars University"
       description="Example project areas Scholars University learners and studio teams work in: AI agents, SaaS products, websites, mobile apps, automation, dashboards and robotics prototypes."
       path="/labs"
+      breadcrumbs={[{ label: "Projects & Labs" }]}
     />
     <PageHero
       art="hardware"

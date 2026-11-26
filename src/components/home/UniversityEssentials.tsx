@@ -37,7 +37,7 @@ export const MissionAndFAQ = () => (
         <div>
           <p className="eyebrow">Our mission</p>
           <h2 id="mission-heading" className="section-title">Learn Today. Lead Tomorrow.</h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Scholars University connects technology education with software engineering. We don't only teach technology. We build with it.</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Scholars University — published online through AI Scholar Hub (aischolarhub.online) — connects technology education with software engineering. We don't only teach technology. We build with it.</p>
           <p className="mt-4 text-sm text-muted-foreground">Founded by <span className="text-foreground">{FOUNDER}</span>.</p>
           <Button asChild variant="link" className="mt-3 px-0"><Link to="/about">About Scholars University <ArrowRight /></Link></Button>
         </div>

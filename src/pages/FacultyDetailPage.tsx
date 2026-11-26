@@ -23,6 +23,7 @@ const FacultyDetailPage = () => {
         title={`${scholar.name} — Scholar Profile — Scholars University`}
         description={`${scholar.name}, ${scholar.title}. Distinguished scholar profile referenced by Scholars University, linked to the official public profile.`}
         path={`/faculty/${scholar.slug}`}
+        breadcrumbs={[{ label: "Faculty", to: "/faculty" }, { label: scholar.name }]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Person",

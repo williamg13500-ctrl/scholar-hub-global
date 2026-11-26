@@ -2,6 +2,7 @@ import Seo from "@/components/Seo";
 import PageLayout, { PageHero } from "@/components/PageLayout";
 import { Link } from "react-router-dom";
 import { POSITIONING, FOUNDER } from "@/data/schools";
+import { organizationSchema } from "@/lib/seoSchema";
 
 const values = [
   { title: "Practical First", body: "Every program is built around work students can actually produce, not theory alone." },
@@ -14,17 +15,12 @@ const AboutPage = () => (
   <PageLayout>
     <Seo
       title="About Scholars University — Technology Institution & Software Studio"
-      description="Scholars University is a global technology education institution and software studio. Learn our mission, vision, values and how our academy and studio work together."
+      description="Scholars University, online at AI Scholar Hub (aischolarhub.online), is a global technology education institution and software studio. Learn our mission, vision, values and how our academy and studio work together."
       path="/about"
+      breadcrumbs={[{ label: "About" }]}
       jsonLd={{
         "@context": "https://schema.org",
-        "@type": "EducationalOrganization",
-        name: "Scholars University",
-        url: "https://aischolarhub.online",
-        description: POSITIONING,
-        founder: { "@type": "Person", name: FOUNDER },
-        email: "kscholar796@gmail.com",
-        telephone: "+13327773936",
+        ...organizationSchema,
       }}
     />
     <PageHero eyebrow="About" title="A global technology institution built around real practice" intro={POSITIONING} />
@@ -53,7 +49,8 @@ const AboutPage = () => (
       <div className="container mx-auto px-5 sm:px-6">
         <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">Academy and Studio</h2>
         <p className="mt-4 max-w-3xl font-body text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Scholars University operates two connected sides. The academy trains learners through structured
+          Scholars University operates online through AI Scholar Hub (aischolarhub.online) across two
+          connected sides. The academy trains learners through structured
           programs, lessons, assessments and mentorship. The software studio designs and delivers
           custom applications, AI systems and internal tools for businesses. The studio keeps our
           teaching grounded in current engineering practice, and the academy supplies the disciplined

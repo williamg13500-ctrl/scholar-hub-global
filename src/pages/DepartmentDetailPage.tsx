@@ -5,6 +5,7 @@ import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import SectionTabs from "@/components/SectionTabs";
 import NotFound from "@/pages/NotFound";
+import { organizationRef, SITE_URL } from "@/lib/seoSchema";
 import { getSchoolBySlug, coursesForDepartment } from "@/data/catalog";
 import { getDepartment, interdisciplinaryForDepartment } from "@/data/university";
 
@@ -28,12 +29,24 @@ const DepartmentDetailPage = () => {
         title={`${dept.name} — Scholars University`}
         description={dept.description}
         path={`/departments/${dept.slug}`}
+        breadcrumbs={[
+          { label: "Schools", to: "/schools" },
+          ...(school ? [{ label: school.name, to: `/schools/${school.slug}` }] : []),
+          { label: dept.name },
+        ]}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOrganization",
           name: dept.name,
           description: dept.description,
-          parentOrganization: { "@type": "EducationalOrganization", name: school?.name ?? "Scholars University" },
+          parentOrganization: school
+            ? {
+                "@type": "EducationalOrganization",
+                name: school.name,
+                url: `${SITE_URL}/schools/${school.slug}`,
+                parentOrganization: organizationRef,
+              }
+            : organizationRef,
         }}
       />
       <PageHeader

@@ -23,6 +23,7 @@ const PublicLecturesPage = () => {
         title="Lectures — Scholars University"
         description="Browse the published lectures in Scholars University courses by course and topic. Sign in to study them with progress tracking."
         path="/lectures"
+        breadcrumbs={[{ label: "Lectures" }]}
       />
       <PageHeader
         art="code"
