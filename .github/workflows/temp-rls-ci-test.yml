@@ -316,20 +316,20 @@ jobs:
           -- Anonymous reads of private records must return no rows.
           SET ROLE anon;
           SELECT set_config('request.jwt.claim.role','anon',false);
-          DO $$
+          DO $
           BEGIN
-            IF EXISTS (SELECT 1 FROM public.profiles) THEN RAISE EXCEPTION 'FAIL anon profiles'; END IF;
-            IF EXISTS (SELECT 1 FROM public.user_roles) THEN RAISE EXCEPTION 'FAIL anon user_roles'; END IF;
-            IF EXISTS (SELECT 1 FROM public.enrollments) THEN RAISE EXCEPTION 'FAIL anon enrollments'; END IF;
-            IF EXISTS (SELECT 1 FROM public.lesson_progress) THEN RAISE EXCEPTION 'FAIL anon lesson_progress'; END IF;
-            IF EXISTS (SELECT 1 FROM public.quiz_attempts) THEN RAISE EXCEPTION 'FAIL anon quiz_attempts'; END IF;
-            IF EXISTS (SELECT 1 FROM public.certificates) THEN RAISE EXCEPTION 'FAIL anon certificates'; END IF;
+            BEGIN IF EXISTS (SELECT 1 FROM public.profiles) THEN RAISE EXCEPTION 'FAIL anon profiles'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN IF EXISTS (SELECT 1 FROM public.user_roles) THEN RAISE EXCEPTION 'FAIL anon user_roles'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN IF EXISTS (SELECT 1 FROM public.enrollments) THEN RAISE EXCEPTION 'FAIL anon enrollments'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN IF EXISTS (SELECT 1 FROM public.lesson_progress) THEN RAISE EXCEPTION 'FAIL anon lesson_progress'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN IF EXISTS (SELECT 1 FROM public.quiz_attempts) THEN RAISE EXCEPTION 'FAIL anon quiz_attempts'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN IF EXISTS (SELECT 1 FROM public.certificates) THEN RAISE EXCEPTION 'FAIL anon certificates'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
             IF NOT EXISTS (SELECT 1 FROM public.quiz_questions_public WHERE id='00000000-0000-0000-0000-000000000050') THEN RAISE EXCEPTION 'FAIL public quiz prompt view'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000020') THEN RAISE EXCEPTION 'FAIL published course catalogue'; END IF;
             IF EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000021') THEN RAISE EXCEPTION 'FAIL unpublished course hidden'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.lessons WHERE id='00000000-0000-0000-0000-000000000030') THEN RAISE EXCEPTION 'FAIL published lesson catalogue'; END IF;
             IF EXISTS (SELECT 1 FROM public.lessons WHERE id='00000000-0000-0000-0000-000000000031') THEN RAISE EXCEPTION 'FAIL unpublished lesson hidden'; END IF;
-          END $$;
+          END $;
           RESET ROLE;
           SELECT 'PASS anon private-row isolation and published catalogue' AS result;
 
