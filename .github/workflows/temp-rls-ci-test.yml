@@ -1,0 +1,322 @@
+name: TEMP disposable RLS hardening test
+
+on:
+  push:
+    branches: [deps/fix-advisories]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/temp-rls-ci-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disposable-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start disposable local Supabase stack
+        run: supabase start -x studio,inbucket,storage-api,edge-runtime,logflare,vector,supavisor
+
+      - name: Apply every repository migration in order
+        run: supabase db reset --local
+
+      - name: Seed isolated users and learning records, then assert RLS behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          -- Fixed IDs are confined to this disposable local database.
+          INSERT INTO auth.users
+            (id, aud, role, email, encrypted_password, email_confirmed_at,
+             raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+          VALUES
+            ('00000000-0000-0000-0000-000000000001','authenticated','authenticated','student-a@example.test','','now()','{}','{"full_name":"Student A"}',now(),now()),
+            ('00000000-0000-0000-0000-000000000002','authenticated','authenticated','student-b@example.test','','now()','{}','{"full_name":"Student B"}',now(),now()),
+            ('00000000-0000-0000-0000-000000000003','authenticated','authenticated','admin@example.test','','now()','{}','{"full_name":"Admin"}',now(),now()),
+            ('00000000-0000-0000-0000-000000000004','authenticated','authenticated','student-c@example.test','','now()','{}','{"full_name":"Student C"}',now(),now());
+
+          INSERT INTO public.user_roles(user_id, role)
+          VALUES
+            ('00000000-0000-0000-0000-000000000001','user'::public.app_role),
+            ('00000000-0000-0000-0000-000000000003','admin'::public.app_role);
+
+          INSERT INTO public.departments(id, name)
+          VALUES ('00000000-0000-0000-0000-000000000010','CI Test Department');
+
+          INSERT INTO public.courses(id, department_id, title, slug, published, status)
+          VALUES
+            ('00000000-0000-0000-0000-000000000020','00000000-0000-0000-0000-000000000010','Published CI Course','ci-published',true,'published'),
+            ('00000000-0000-0000-0000-000000000021','00000000-0000-0000-0000-000000000010','Unpublished CI Course','ci-unpublished',false,'draft');
+
+          INSERT INTO public.lessons(id, course_id, title, is_published, order_index)
+          VALUES
+            ('00000000-0000-0000-0000-000000000030','00000000-0000-0000-0000-000000000020','Published CI Lesson',true,1),
+            ('00000000-0000-0000-0000-000000000031','00000000-0000-0000-0000-000000000021','Unpublished CI Lesson',false,1);
+
+          INSERT INTO public.quizzes(id, lesson_id, title, passing_score)
+          VALUES ('00000000-0000-0000-0000-000000000040','00000000-0000-0000-0000-000000000030','CI Quiz',70);
+
+          INSERT INTO public.quiz_questions(id, lesson_id, quiz_id, question, options, correct_answer, explanation)
+          VALUES ('00000000-0000-0000-0000-000000000050','00000000-0000-0000-0000-000000000030','00000000-0000-0000-0000-000000000040','One plus one?', '[{"label":"2"},{"label":"3"}]'::jsonb,0,'Basic arithmetic');
+
+          INSERT INTO public.enrollments(user_id, course_id)
+          VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000020');
+
+          INSERT INTO public.lesson_progress(user_id, lesson_id, completed)
+          VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000030',false);
+
+          INSERT INTO public.quiz_attempts(user_id, lesson_id, quiz_id, answers, score, total, percent, passed)
+          VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000030','00000000-0000-0000-0000-000000000040','[0]'::jsonb,1,1,100,true);
+
+          INSERT INTO public.certificates(user_id, course_id, certificate_number)
+          VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000020','CI-STUDENT-B');
+
+          -- Anonymous reads of private records must return no rows.
+          SET ROLE anon;
+          SELECT set_config('request.jwt.claim.role','anon',false);
+          DO $$
+          BEGIN
+            IF EXISTS (SELECT 1 FROM public.profiles) THEN RAISE EXCEPTION 'FAIL anon profiles'; END IF;
+            IF EXISTS (SELECT 1 FROM public.user_roles) THEN RAISE EXCEPTION 'FAIL anon user_roles'; END IF;
+            IF EXISTS (SELECT 1 FROM public.enrollments) THEN RAISE EXCEPTION 'FAIL anon enrollments'; END IF;
+            IF EXISTS (SELECT 1 FROM public.lesson_progress) THEN RAISE EXCEPTION 'FAIL anon lesson_progress'; END IF;
+            IF EXISTS (SELECT 1 FROM public.quiz_attempts) THEN RAISE EXCEPTION 'FAIL anon quiz_attempts'; END IF;
+            IF EXISTS (SELECT 1 FROM public.certificates) THEN RAISE EXCEPTION 'FAIL anon certificates'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000020') THEN RAISE EXCEPTION 'FAIL published course catalogue'; END IF;
+            IF EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000021') THEN RAISE EXCEPTION 'FAIL unpublished course hidden'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.lessons WHERE id='00000000-0000-0000-0000-000000000030') THEN RAISE EXCEPTION 'FAIL published lesson catalogue'; END IF;
+            IF EXISTS (SELECT 1 FROM public.lessons WHERE id='00000000-0000-0000-0000-000000000031') THEN RAISE EXCEPTION 'FAIL unpublished lesson hidden'; END IF;
+          END $$;
+          RESET ROLE;
+          SELECT 'PASS anon private-row isolation and published catalogue' AS result;
+
+          -- Student A: owner access, sensitive profile protection, enrollment,
+          -- progress upsert and quiz RPC. Student B's rows remain inaccessible.
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+          SELECT set_config('request.jwt.claim.role','authenticated',false);
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","email":"student-a@example.test"}',false);
+          DO $$
+          DECLARE changed integer;
+          BEGIN
+            IF (SELECT count(*) FROM public.profiles WHERE user_id='00000000-0000-0000-0000-000000000001') <> 1 THEN RAISE EXCEPTION 'FAIL student A own profile'; END IF;
+            IF EXISTS (SELECT 1 FROM public.profiles WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B profile'; END IF;
+            IF EXISTS (SELECT 1 FROM public.enrollments WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B enrollment'; END IF;
+            IF EXISTS (SELECT 1 FROM public.lesson_progress WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B progress'; END IF;
+            IF EXISTS (SELECT 1 FROM public.quiz_attempts WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B attempts'; END IF;
+            IF EXISTS (SELECT 1 FROM public.certificates WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B certificates'; END IF;
+          END $$;
+
+          UPDATE public.profiles
+             SET id='00000000-0000-0000-0000-000000000099',
+                 user_id='00000000-0000-0000-0000-000000000002',
+                 created_at=now()-interval '10 years',
+                 email='attacker@example.test',
+                 account_type='staff'::public.account_type,
+                 program_status='active',
+                 program_slug='forged-program'
+           WHERE user_id='00000000-0000-0000-0000-000000000001';
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM public.profiles
+              WHERE user_id='00000000-0000-0000-0000-000000000001'
+                AND email='student-a@example.test'
+                AND account_type='student'::public.account_type
+                AND program_status IS NULL
+                AND program_slug IS NULL
+                AND id <> '00000000-0000-0000-0000-000000000099'
+            ) THEN RAISE EXCEPTION 'FAIL sensitive profile update guard'; END IF;
+          END $$;
+          SELECT 'PASS profile sensitive-column update guard' AS result;
+
+          INSERT INTO public.enrollments(user_id, course_id)
+          VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000020');
+          DO $$
+          BEGIN
+            BEGIN
+              INSERT INTO public.enrollments(user_id, course_id)
+              VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021');
+              RAISE EXCEPTION 'FAIL unpublished self-enrollment was allowed';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+            BEGIN
+              INSERT INTO public.enrollments(user_id, course_id)
+              VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000020');
+              RAISE EXCEPTION 'FAIL enrollment as student B was allowed';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+          END $$;
+          SELECT 'PASS published-course self-enrollment policy' AS result;
+
+          UPDATE public.enrollments
+             SET id='00000000-0000-0000-0000-000000000098',
+                 user_id='00000000-0000-0000-0000-000000000002',
+                 course_id='00000000-0000-0000-0000-000000000021',
+                 enrolled_at=now()-interval '10 years',
+                 progress=100,
+                 completed_at=now(),
+                 last_lesson_id='00000000-0000-0000-0000-000000000030'
+           WHERE user_id='00000000-0000-0000-0000-000000000001'
+             AND course_id='00000000-0000-0000-0000-000000000020';
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM public.enrollments
+              WHERE user_id='00000000-0000-0000-0000-000000000001'
+                AND course_id='00000000-0000-0000-0000-000000000020'
+                AND progress=0 AND completed_at IS NULL
+                AND last_lesson_id='00000000-0000-0000-0000-000000000030'
+                AND id <> '00000000-0000-0000-0000-000000000098'
+            ) THEN RAISE EXCEPTION 'FAIL enrollment protected-field guard'; END IF;
+          END $$;
+          SELECT 'PASS enrollment update allows only last_lesson_id' AS result;
+
+          INSERT INTO public.lesson_progress(user_id, lesson_id, last_opened_at)
+          VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000030',now())
+          ON CONFLICT (user_id, lesson_id)
+          DO UPDATE SET last_opened_at=EXCLUDED.last_opened_at;
+          SELECT 'PASS lesson_progress ON CONFLICT upsert' AS result;
+
+          DO $$
+          BEGIN
+            BEGIN
+              INSERT INTO public.quiz_attempts(user_id, lesson_id, quiz_id, answers, score, total, percent, passed)
+              VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000030','00000000-0000-0000-0000-000000000040','[0]'::jsonb,1,1,100,true);
+              RAISE EXCEPTION 'FAIL direct quiz attempt insertion was allowed';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+          END $$;
+          SELECT 'PASS direct quiz_attempts insertion denied' AS result;
+
+          SELECT public.grade_quiz(
+            '00000000-0000-0000-0000-000000000030',
+            '[0]'::jsonb,
+            '00000000-0000-0000-0000-000000000040'
+          );
+          SELECT public.recalc_course_progress(
+            '00000000-0000-0000-0000-000000000001',
+            '00000000-0000-0000-0000-000000000020'
+          );
+          SELECT pg_sleep(31);
+          UPDATE public.lesson_progress
+             SET completed=true, progress_percent=100
+           WHERE user_id='00000000-0000-0000-0000-000000000001'
+             AND lesson_id='00000000-0000-0000-0000-000000000030';
+          SELECT public.issue_certificate('00000000-0000-0000-0000-000000000020');
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM public.enrollments
+              WHERE user_id='00000000-0000-0000-0000-000000000001'
+                AND course_id='00000000-0000-0000-0000-000000000020'
+                AND progress=100
+            ) THEN RAISE EXCEPTION 'FAIL progress recalculation'; END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM public.certificates
+              WHERE user_id='00000000-0000-0000-0000-000000000001'
+                AND course_id='00000000-0000-0000-0000-000000000020'
+            ) THEN RAISE EXCEPTION 'FAIL certificate issuance'; END IF;
+          END $$;
+          SELECT 'PASS grade_quiz, recalc_course_progress and issue_certificate workflow' AS result;
+
+          -- Student A cannot create, elevate or remove user_roles.
+          DO $$
+          BEGIN
+            BEGIN
+              INSERT INTO public.user_roles(user_id, role)
+              VALUES ('00000000-0000-0000-0000-000000000001','admin'::public.app_role);
+              RAISE EXCEPTION 'FAIL student inserted user_roles';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+            UPDATE public.user_roles SET role='admin'::public.app_role
+              WHERE user_id='00000000-0000-0000-0000-000000000001';
+            IF EXISTS (SELECT 1 FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001' AND role='admin'::public.app_role) THEN
+              RAISE EXCEPTION 'FAIL student elevated user_roles';
+            END IF;
+            DELETE FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001';
+            IF NOT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001' AND role='user'::public.app_role) THEN
+              RAISE EXCEPTION 'FAIL student deleted user_roles';
+            END IF;
+          END $$;
+          SELECT 'PASS student user_roles write protection' AS result;
+          RESET ROLE;
+
+          -- A third ordinary user cannot insert a profile with forged identity
+          -- or academic fields. The trigger normalizes those fields.
+          DELETE FROM public.profiles WHERE user_id='00000000-0000-0000-0000-000000000004';
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
+          SELECT set_config('request.jwt.claim.role','authenticated',false);
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","email":"student-c@example.test"}',false);
+          INSERT INTO public.profiles(user_id,email,account_type,program_status,program_slug,student_id)
+          VALUES ('00000000-0000-0000-0000-000000000004','forged@example.test','staff','active','forged','SU-FAKE');
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM public.profiles
+              WHERE user_id='00000000-0000-0000-0000-000000000004'
+                AND email='student-c@example.test'
+                AND account_type='student'::public.account_type
+                AND program_status IS NULL
+                AND program_slug IS NULL
+                AND student_id IS NULL
+            ) THEN RAISE EXCEPTION 'FAIL profile insert guard'; END IF;
+          END $$;
+          RESET ROLE;
+          SELECT 'PASS profile sensitive-column insert guard' AS result;
+
+          -- Admin role can manage catalogue/certificate objects where the
+          -- live policies explicitly grant that capability.
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+          SELECT set_config('request.jwt.claim.role','authenticated',false);
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","email":"admin@example.test"}',false);
+          UPDATE public.courses SET title='Admin verified course'
+            WHERE id='00000000-0000-0000-0000-000000000020';
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000020' AND title='Admin verified course') THEN
+              RAISE EXCEPTION 'FAIL admin catalogue management';
+            END IF;
+          END $$;
+          RESET ROLE;
+          SELECT 'PASS admin catalogue management' AS result;
+
+          -- The security-invoker prompt view must not expose answer keys.
+          DO $$
+          BEGIN
+            IF EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public' AND table_name='quiz_questions_public'
+                AND column_name IN ('correct_answer','explanation')
+            ) THEN RAISE EXCEPTION 'FAIL answer key exposed by prompt view'; END IF;
+          END $$;
+
+          -- Reapply the hardening migration below from the shell to verify
+          -- idempotency after the first complete migration replay.
+          SELECT 'PASS prompt-view answer-key column check' AS result;
+          SQL
+
+      - name: Verify migration is idempotent
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261126170000_enable_missing_rls.sql
+
+      - name: Stop disposable stack
+        if: always()
+        run: supabase stop --no-backup
