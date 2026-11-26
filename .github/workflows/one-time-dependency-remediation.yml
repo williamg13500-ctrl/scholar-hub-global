@@ -1,3 +1,4 @@
+# One-time security remediation trigger.
 name: One-time dependency remediation
 
 on:
