@@ -14,7 +14,7 @@ describe("brand-entity SEO in index.html", () => {
   const html = rootRead("index.html");
 
   it("keeps Scholars University as primary brand and connects AI Scholar Hub and official domain", () => {
-    expect(html).toContain("<title>Scholars University | Global Online Technology Education &amp; AI Programs");
+    expect(html).toContain("<title>Scholars University | Global Online Technology Education & AI Programs");
     expect(html).toContain('property="og:site_name" content="Scholars University"');
     expect(html).toContain('name="application-name" content="Scholars University"');
     expect(html).toContain("aischolarhub.online");
