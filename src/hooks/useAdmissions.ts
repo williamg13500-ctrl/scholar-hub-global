@@ -153,7 +153,7 @@ export const useReviewApplication = () => {
       note?: string;
       courseSlugs?: string[];
     }) => {
-      const { data, error } = await supabase.rpc("review_application, {
+      const { data, error } = await supabase.rpc("review_application", {
         _application_id: input.applicationId,
         _status: input.status,
         _note: input.note ?? null,
