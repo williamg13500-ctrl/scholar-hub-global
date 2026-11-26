@@ -92,9 +92,9 @@ const LessonTutor = ({ context }: Props) => {
         setError("The assistant returned an empty answer. Please try again.");
       }
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    } catch (e: any) {
+    } catch (e: unknown) {
       setMessages(next);
-      setError(e.message || "The AI tutor is unavailable right now.");
+      setError(e instanceof Error ? e.message : "The AI tutor is unavailable right now.");
     } finally {
       setLoading(false);
     }
