@@ -18,6 +18,9 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable-key
     steps:
       - name: Check out exact PR #17 head
         uses: actions/checkout@v4
