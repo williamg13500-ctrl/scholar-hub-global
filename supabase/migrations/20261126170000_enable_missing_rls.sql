@@ -1,11 +1,10 @@
--- Enable RLS on queried public tables that lacked an explicit enablement
--- statement in the repository migration history. This migration is intentionally
--- not applied here; review and apply separately after validating the live schema.
---
--- quiz_questions_public is a VIEW (security_invoker=true), not a table. RLS is
--- enabled on its underlying quiz_questions table; the existing prompt-only SELECT
--- policy and column grants keep answer keys out of the public view.
+-- Scholars University security hardening.
+-- This migration mirrors the already-enabled live RLS baseline and adds only
+-- the missing protections confirmed by live catalog inspection.
+-- It does not modify quiz_questions_public, its grants, or prompt-read policy.
 
+-- These tables are already RLS-enabled in the live database. In repository
+-- replay, these statements reproduce that state and are harmless when repeated.
 ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
@@ -18,94 +17,164 @@ ALTER TABLE public.quizzes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quiz_questions ENABLE ROW LEVEL SECURITY;
 
--- Existing policies on courses, lessons, quizzes, and quiz_questions are retained
--- and become effective once RLS is enabled. Department catalogue rows are public.
-DROP POLICY IF EXISTS "Anyone can view departments" ON public.departments;
-CREATE POLICY "Anyone can view departments" ON public.departments
-  FOR SELECT TO anon, authenticated USING (true);
+-- Profile identity and academic-status columns are server/admin controlled.
+-- SECURITY INVOKER is intentional: current_user remains 'postgres' only when
+-- invoked through the existing postgres-owned SECURITY DEFINER RPC/trigger
+-- paths (handle_new_user, review_application), not for ordinary PostgREST users.
+CREATE OR REPLACE FUNCTION public.guard_profile_sensitive_columns_20261126170000()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $function$
+BEGIN
+  IF current_user = 'postgres'
+     OR auth.role() = 'service_role'
+     OR (auth.uid() IS NOT NULL AND public.has_role(auth.uid(), 'admin'::public.app_role)) THEN
+    RETURN NEW;
+  END IF;
 
--- Profiles: users can read/update only their own row; admins can manage all.
-DROP POLICY IF EXISTS "Users read own profile" ON public.profiles;
-CREATE POLICY "Users read own profile" ON public.profiles
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
+  IF TG_OP = 'INSERT' THEN
+    -- A user-created profile can contain editable presentation fields only.
+    -- Identity, email and academic standing are derived from the auth context
+    -- or assigned by trusted server-side workflows.
+    NEW.id := pg_catalog.gen_random_uuid();
+    NEW.user_id := auth.uid();
+    NEW.created_at := pg_catalog.now();
+    NEW.email := auth.jwt() ->> 'email';
+    NEW.account_type := 'student'::public.account_type;
+    NEW.program_status := NULL;
+    NEW.program_slug := NULL;
+    NEW.student_id := NULL;
+  ELSE
+    NEW.id := OLD.id;
+    NEW.user_id := OLD.user_id;
+    NEW.created_at := OLD.created_at;
+    NEW.email := OLD.email;
+    NEW.account_type := OLD.account_type;
+    NEW.program_status := OLD.program_status;
+    NEW.program_slug := OLD.program_slug;
+    -- student_id remains protected by the existing guard_profile_student_id trigger.
+  END IF;
 
-DROP POLICY IF EXISTS "Users update own profile" ON public.profiles;
-CREATE POLICY "Users update own profile" ON public.profiles
-  FOR UPDATE TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
+  RETURN NEW;
+END;
+$function$;
 
-DROP POLICY IF EXISTS "Admins manage profiles" ON public.profiles;
-CREATE POLICY "Admins manage profiles" ON public.profiles
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_trigger
+    WHERE tgrelid = 'public.profiles'::regclass
+      AND tgname = 'zz_guard_profile_sensitive_columns_20261126170000'
+      AND NOT tgisinternal
+  ) THEN
+    CREATE TRIGGER zz_guard_profile_sensitive_columns_20261126170000
+    BEFORE INSERT OR UPDATE ON public.profiles
+    FOR EACH ROW
+    EXECUTE FUNCTION public.guard_profile_sensitive_columns_20261126170000();
+  END IF;
+END;
+$migration$;
 
--- Role rows are never self-writable. The client can inspect its own roles;
--- existing admins may administer role assignments.
-DROP POLICY IF EXISTS "Users read own roles" ON public.user_roles;
-CREATE POLICY "Users read own roles" ON public.user_roles
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
+-- Students may update only last_lesson_id. The existing
+-- guard_enrollment_progress trigger runs first alphabetically; this guard
+-- runs afterwards and explicitly permits the trusted app.progress_recalc path.
+CREATE OR REPLACE FUNCTION public.guard_student_enrollment_fields_20261126170000()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $function$
+BEGIN
+  IF current_user = 'postgres'
+     OR auth.role() = 'service_role'
+     OR current_setting('app.progress_recalc', true) = 'on'
+     OR (auth.uid() IS NOT NULL AND public.has_role(auth.uid(), 'admin'::public.app_role)) THEN
+    RETURN NEW;
+  END IF;
 
-DROP POLICY IF EXISTS "Admins manage user roles" ON public.user_roles;
-CREATE POLICY "Admins manage user roles" ON public.user_roles
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+  IF TG_OP = 'INSERT' THEN
+    NEW.id := pg_catalog.gen_random_uuid();
+    NEW.user_id := auth.uid();
+    NEW.enrolled_at := pg_catalog.now();
+    NEW.progress := 0;
+    NEW.completed_at := NULL;
+    NEW.last_lesson_id := NULL;
+  ELSE
+    NEW.id := OLD.id;
+    NEW.user_id := OLD.user_id;
+    NEW.course_id := OLD.course_id;
+    NEW.enrolled_at := OLD.enrolled_at;
+    NEW.progress := OLD.progress;
+    NEW.completed_at := OLD.completed_at;
+    -- last_lesson_id is the sole student-editable enrollment field.
+  END IF;
 
--- Private learning records: owners can read their records. Progress can only be
--- created/updated by its owner; guard_lesson_progress validates completion server-side.
-DROP POLICY IF EXISTS "Users read own enrollments" ON public.enrollments;
-CREATE POLICY "Users read own enrollments" ON public.enrollments
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
+  RETURN NEW;
+END;
+$function$;
 
-DROP POLICY IF EXISTS "Admins manage enrollments" ON public.enrollments;
-CREATE POLICY "Admins manage enrollments" ON public.enrollments
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_trigger
+    WHERE tgrelid = 'public.enrollments'::regclass
+      AND tgname = 'zz_guard_student_enrollment_fields_20261126170000'
+      AND NOT tgisinternal
+  ) THEN
+    CREATE TRIGGER zz_guard_student_enrollment_fields_20261126170000
+    BEFORE INSERT OR UPDATE ON public.enrollments
+    FOR EACH ROW
+    EXECUTE FUNCTION public.guard_student_enrollment_fields_20261126170000();
+  END IF;
+END;
+$migration$;
 
-DROP POLICY IF EXISTS "Users read own lesson progress" ON public.lesson_progress;
-CREATE POLICY "Users read own lesson progress" ON public.lesson_progress
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
+-- The existing permissive self-enrollment policy checks ownership only.
+-- A restrictive policy adds the published-course requirement without
+-- replacing or dropping any pre-existing catalogue or enrollment policy.
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'enrollments'
+      AND policyname = 'Require published course for self-enrollment'
+  ) THEN
+    CREATE POLICY "Require published course for self-enrollment"
+      ON public.enrollments
+      AS RESTRICTIVE
+      FOR INSERT
+      TO public
+      WITH CHECK (
+        public.has_role(auth.uid(), 'admin'::public.app_role)
+        OR (
+          auth.uid() = user_id
+          AND EXISTS (
+            SELECT 1
+            FROM public.courses AS c
+            WHERE c.id = enrollments.course_id
+              AND c.published = true
+          )
+        )
+      );
+  END IF;
+END;
+$migration$;
 
-DROP POLICY IF EXISTS "Users create own lesson progress" ON public.lesson_progress;
-CREATE POLICY "Users create own lesson progress" ON public.lesson_progress
-  FOR INSERT TO authenticated
-  WITH CHECK (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
+-- Quiz attempts must be created by grade_quiz(), the SECURITY DEFINER RPC.
+-- Remove only the known direct-self-insert policy and the corresponding
+-- authenticated INSERT grant. UPDATE/DELETE were not granted to authenticated
+-- in the inspected live ACL, so they are deliberately left untouched.
+DROP POLICY IF EXISTS "Users insert own quiz attempts" ON public.quiz_attempts;
+REVOKE INSERT ON TABLE public.quiz_attempts FROM authenticated;
 
-DROP POLICY IF EXISTS "Users update own lesson progress" ON public.lesson_progress;
-CREATE POLICY "Users update own lesson progress" ON public.lesson_progress
-  FOR UPDATE TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
-
-DROP POLICY IF EXISTS "Admins manage lesson progress" ON public.lesson_progress;
-CREATE POLICY "Admins manage lesson progress" ON public.lesson_progress
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
-
--- Quiz attempts are inserted by the SECURITY DEFINER grade_quiz RPC. Direct
--- client access is read-only and restricted to the owning learner/admin.
-DROP POLICY IF EXISTS "Users read own quiz attempts" ON public.quiz_attempts;
-CREATE POLICY "Users read own quiz attempts" ON public.quiz_attempts
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
-
--- Certificates are issued by issue_certificate() and verified through the
--- SECURITY DEFINER verify_certificate() function; clients cannot insert/update.
-DROP POLICY IF EXISTS "Users read own certificates" ON public.certificates;
-CREATE POLICY "Users read own certificates" ON public.certificates
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::public.app_role));
-
--- Ensure only prompt columns are exposed via the security-invoker view.
-DROP POLICY IF EXISTS "Anyone can view quiz question prompts" ON public.quiz_questions;
-CREATE POLICY "Anyone can view quiz question prompts" ON public.quiz_questions
-  FOR SELECT TO anon, authenticated
-  USING (true);
+-- Defense in depth only: no anon write policies exist on these four tables.
+-- Preserve SELECT and the existing MAINTAIN privilege; do not touch any
+-- authenticated/service_role grants or quiz_questions_public.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+  ON TABLE public.application_events, public.applications,
+            public.faculty_lectures, public.faculty_members
+  FROM anon;
