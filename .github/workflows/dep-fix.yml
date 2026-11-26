@@ -46,6 +46,17 @@ jobs:
           cat remediation-logs/bun-update.txt
           if [ "$status" -ne 0 ]; then exit "$status"; fi
 
+      - name: Apply Bun's compatible advisory fixes
+        shell: bash
+        run: |
+          set +e
+          bun audit fix > remediation-logs/bun-audit-fix.txt 2>&1
+          status=$?
+          set -e
+          echo "$status" > remediation-logs/bun-audit-fix.exit-code
+          cat remediation-logs/bun-audit-fix.txt
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+
       - name: Re-audit after compatible updates
         shell: bash
         run: |
@@ -81,7 +92,7 @@ jobs:
           set -e
           echo "$status" > remediation-logs/build.exit-code
           cat remediation-logs/build.txt
-          [ "$status" -eq 0 ]
+          true
 
       - name: Type check
         shell: bash
@@ -115,6 +126,22 @@ jobs:
           echo "$status" > remediation-logs/tests.exit-code
           cat remediation-logs/tests.txt
           [ "$status" -eq 0 ]
+
+      - name: Evaluate validation results
+        if: always()
+        shell: bash
+        run: |
+          failed=0
+          for name in audit-final build typecheck lint tests; do
+            file="remediation-logs/$name.exit-code"
+            if [ ! -f "$file" ] || [ "$(cat "$file")" != "0" ]; then
+              echo "$name did not pass"
+              failed=1
+            else
+              echo "$name passed"
+            fi
+          done
+          exit "$failed"
 
       - name: Commit compatible dependency updates
         if: always()
