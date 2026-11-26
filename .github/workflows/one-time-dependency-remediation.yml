@@ -22,8 +22,11 @@ jobs:
       - name: Install the committed dependency graph
         run: bun install --frozen-lockfile
       - name: Apply Bun's semver-safe security remediation
+        id: fix
+        continue-on-error: true
         run: bun audit fix
       - name: Commit the updated dependency graph
+        if: steps.fix.outcome == 'failure' || steps.fix.outcome == 'success'
         run: |
           git diff --check
           if git diff --quiet -- package.json bun.lock; then
@@ -35,3 +38,8 @@ jobs:
           git add package.json bun.lock
           git commit -m "chore: remediate dependency advisories within declared ranges"
           git push origin chore/enforce-production-release-gates
+      - name: Keep incomplete remediation visibly failed
+        if: steps.fix.outcome == 'failure'
+        run: |
+          echo "Bun applied safe fixes but reported remaining advisories. The strict PR audit must stay red."
+          exit 1
