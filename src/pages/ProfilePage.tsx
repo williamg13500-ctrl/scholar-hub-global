@@ -26,8 +26,8 @@ const ProfilePage = () => {
     try {
       await update.mutateAsync({ full_name: fullName, bio, avatar_url: avatarUrl });
       toast.success("Profile updated");
-    } catch (e: any) {
-      toast.error(e.message || "Failed to update profile");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to update profile");
     }
   };
 
