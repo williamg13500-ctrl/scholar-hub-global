@@ -12,7 +12,8 @@ export interface Profile {
   account_type: "student" | "staff" | "client";
   company: string | null;
   job_title: string | null;
-  phone: string | null;\n  student_id: string | null;
+  phone: string | null;
+  student_id: string | null;
 }
 
 export const useProfile = () => {
