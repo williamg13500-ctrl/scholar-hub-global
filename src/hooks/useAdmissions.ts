@@ -57,7 +57,7 @@ export const useMyApplication = () => {
     enabled: !!user,
     queryFn: async (): Promise<Application | null> => {
       const { data, error } = await supabase
-        .from("applications" as any)
+        .from("applications")
         .select("*")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
@@ -74,7 +74,7 @@ export const useApplicationEvents = (applicationId?: string) =>
     enabled: !!applicationId,
     queryFn: async (): Promise<ApplicationEvent[]> => {
       const { data, error } = await supabase
-        .from("application_events" as any)
+        .from("application_events)
         .select("*")
         .eq("application_id", applicationId!)
         .order("created_at", { ascending: true });
@@ -103,8 +103,8 @@ export const useSubmitApplication = () => {
   return useMutation({
     mutationFn: async (input: ApplicationInput) => {
       const { error } = await supabase
-        .from("applications" as any)
-        .insert({ ...input, user_id: user!.id } as any);
+        .from("applications")
+        .insert({ ...input, user_id: user!.id });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -118,7 +118,7 @@ export const useWithdrawApplication = () => {
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase
-        .from("applications" as any)
+        .from("applications")
         .update({ status: "withdrawn" } as any)
         .eq("id", id);
       if (error) throw error;
@@ -136,7 +136,7 @@ export const useAdmissionsQueue = () =>
     queryKey: ["admissions-queue"],
     queryFn: async (): Promise<Application[]> => {
       const { data, error } = await supabase
-        .from("applications" as any)
+        .from("applications")
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -153,12 +153,12 @@ export const useReviewApplication = () => {
       note?: string;
       courseSlugs?: string[];
     }) => {
-      const { data, error } = await supabase.rpc("review_application" as any, {
+      const { data, error } = await supabase.rpc("review_application, {
         _application_id: input.applicationId,
         _status: input.status,
         _note: input.note ?? null,
         _course_slugs: input.courseSlugs ?? [],
-      } as any);
+      });
       if (error) throw error;
       return data as { status: string; enrolled_courses: number; student_id: string | null };
     },
