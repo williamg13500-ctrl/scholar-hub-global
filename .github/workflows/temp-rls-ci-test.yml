@@ -480,10 +480,18 @@ jobs:
             '[0]'::jsonb,
             '00000000-0000-0000-0000-000000000040'
           );
-          SELECT public.recalc_course_progress(
-            '00000000-0000-0000-0000-000000000001',
-            '00000000-0000-0000-0000-000000000020'
-          );
+          DO $
+          BEGIN
+            BEGIN
+              PERFORM public.recalc_course_progress(
+                '00000000-0000-0000-0000-000000000001',
+                '00000000-0000-0000-0000-000000000020'
+              );
+              RAISE EXCEPTION 'FAIL direct recalc_course_progress execution should remain restricted';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+          END $;
+          SELECT 'PASS recalc_course_progress direct execution remains restricted' AS result;
           SELECT pg_sleep(31);
           UPDATE public.lesson_progress
              SET completed=true, progress_percent=100
