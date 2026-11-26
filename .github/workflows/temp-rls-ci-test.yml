@@ -29,8 +29,153 @@ jobs:
       - name: Start disposable local Supabase stack
         run: supabase start -x studio,inbucket,storage-api,edge-runtime,logflare,vector,supavisor
 
+      - name: Bootstrap pre-migration base schema from live catalog metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          -- The checked-in history starts with an assignments FK to courses,
+          -- while the original base schema was created before migration export.
+          -- Recreate only structure (never live rows) from the authorized
+          -- metadata dump so the complete migration chain can be replayed.
+          CREATE TYPE public.app_role AS ENUM ('admin','moderator','user');
+
+          CREATE TABLE public.departments (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            name text NOT NULL,
+            description text,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+
+          CREATE TABLE public.courses (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            department_id uuid NOT NULL REFERENCES public.departments(id),
+            title text NOT NULL,
+            description text,
+            instructor text,
+            duration text,
+            level text DEFAULT 'Beginner',
+            is_live boolean NOT NULL DEFAULT false,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+
+          CREATE TABLE public.lessons (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            course_id uuid NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+            title text NOT NULL,
+            content text,
+            video_url text,
+            order_index integer NOT NULL DEFAULT 0,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+
+          CREATE TABLE public.profiles (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+            full_name text,
+            email text,
+            avatar_url text,
+            created_at timestamptz NOT NULL DEFAULT now(),
+            updated_at timestamptz NOT NULL DEFAULT now(),
+            bio text
+          );
+
+          CREATE TABLE public.user_roles (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+            role public.app_role NOT NULL,
+            created_at timestamptz NOT NULL DEFAULT now(),
+            UNIQUE(user_id, role)
+          );
+
+          CREATE TABLE public.enrollments (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+            course_id uuid NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+            enrolled_at timestamptz NOT NULL DEFAULT now(),
+            progress integer NOT NULL DEFAULT 0,
+            UNIQUE(user_id, course_id)
+          );
+
+          CREATE TABLE public.lesson_progress (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+            lesson_id uuid NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+            completed boolean NOT NULL DEFAULT false,
+            completed_at timestamptz,
+            created_at timestamptz NOT NULL DEFAULT now(),
+            UNIQUE(user_id, lesson_id)
+          );
+
+          CREATE TABLE public.quizzes (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            lesson_id uuid NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+            title text NOT NULL,
+            questions jsonb NOT NULL DEFAULT '[]'::jsonb,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+
+          CREATE TABLE public.quiz_questions (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            lesson_id uuid NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+            question text NOT NULL,
+            options jsonb NOT NULL DEFAULT '[]'::jsonb,
+            correct_answer integer NOT NULL,
+            explanation text,
+            order_index integer NOT NULL DEFAULT 0,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+
+          CREATE TABLE public.quiz_attempts (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+            lesson_id uuid NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+            answers jsonb NOT NULL DEFAULT '[]'::jsonb,
+            score integer NOT NULL DEFAULT 0,
+            total integer NOT NULL DEFAULT 0,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+
+          CREATE TABLE public.certificates (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+            course_id uuid NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+            certificate_number text NOT NULL UNIQUE,
+            issued_at timestamptz NOT NULL DEFAULT now(),
+            created_at timestamptz NOT NULL DEFAULT now(),
+            UNIQUE(user_id, course_id)
+          );
+
+          CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
+          RETURNS boolean
+          LANGUAGE sql
+          STABLE
+          SECURITY DEFINER
+          SET search_path = public
+          AS $function$
+            SELECT EXISTS (
+              SELECT 1 FROM public.user_roles
+              WHERE user_id = _user_id AND role = _role
+            )
+          $function$;
+
+          CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+          RETURNS trigger
+          LANGUAGE plpgsql
+          SET search_path = public
+          AS $function$
+          BEGIN
+            NEW.updated_at = now();
+            RETURN NEW;
+          END;
+          $function$;
+
+          GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+          SQL
+
       - name: Apply every repository migration in order
-        run: supabase db reset --local
+        run: supabase migration up --local
 
       - name: Seed isolated users and learning records, then assert RLS behavior
         shell: bash
