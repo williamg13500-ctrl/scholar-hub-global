@@ -65,14 +65,14 @@
     "react-hook-form": "^7.92.0",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^2.1.9",
-    "react-router-dom": "^7.18.0",
+    "react-router-dom": "^7.18.7",
     "recharts": "^2.15.4",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.2",
     "tailwindcss-animate": "^1.0.7",
     "use-webmcp-tool": "^0.3.1",
     "vaul": "^0.9.9",
-    "zod": "^4.6.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
