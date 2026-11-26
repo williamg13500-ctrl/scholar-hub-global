@@ -20,7 +20,19 @@ interface SitemapEntry {
 }
 
 const entries: SitemapEntry[] = [
-  { path: "/", changefreq: "weekly", priority: "1.0", images: [\n    { loc: `${BASE_URL}/og-image.jpg`, title: "Scholars University wolf crest and campus gateway", caption: "Official Scholars University brand image, founded by Engineer Adediwura Adewale." },\n    { loc: `${BASE_URL}/apple-touch-icon.png`, title: "Scholars University wolf crest", caption: "Official Scholars University crest." },\n  ] },
+  {
+    path: "/",
+    changefreq: "weekly",
+    priority: "1.0",
+    images: [
+      { loc: `${BASE_URL}/og-image.jpg`, title: "Scholars University wolf crest and campus gateway", caption: "Official Scholars University brand image, founded by Engineer Adediwura Adewale." },
+      { loc: `${BASE_URL}/apple-touch-icon.png`, title: "Scholars University wolf crest", caption: "Official Scholars University crest." },
+      { loc: `${BASE_URL}/assets/wolf-welcome-poster-D_EV-If1.jpg`, title: "Scholars University illuminated gateway and wolf mascot", caption: "The Scholars University welcome image." },
+      { loc: `${BASE_URL}/assets/university-research-B7DwcK45.jpg`, title: "Scholars University research and artificial intelligence school", caption: "Illustrative artwork for the School of Artificial Intelligence." },
+      { loc: `${BASE_URL}/assets/university-build-BRfJjeVI.jpg`, title: "Scholars University software engineering school", caption: "Illustrative artwork for the School of Software Engineering." },
+      { loc: `${BASE_URL}/assets/university-community-CsVVMGGi.jpg`, title: "Scholars University student community", caption: "Illustrative artwork for the student experience." },
+    ],
+  },
   { path: "/about", changefreq: "monthly", priority: "0.8" },
   { path: "/schools", changefreq: "weekly", priority: "0.9" },
   { path: "/departments", changefreq: "weekly", priority: "0.9" },
