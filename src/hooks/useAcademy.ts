@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { Tables } from "@/integrations/supabase/types";
 
-const db = supabase as any;
+const db = supabase;
 
 export interface AcademyCourse {
   id: string;
@@ -93,7 +94,7 @@ export const useCatalog = () =>
       if (error) throw error;
       if (le) throw le;
       const byCourse = new Map<string, { lessons: number; minutes: number }>();
-      for (const l of (lessons ?? []) as any[]) {
+      for (const l of (lessons ?? [])) {
         if (!l.is_published) continue;
         const cur = byCourse.get(l.course_id) ?? { lessons: 0, minutes: 0 };
         cur.lessons += 1;
@@ -140,11 +141,11 @@ export const useCourseDetail = (slugOrId?: string) => {
       const lessonIds = ((lessons ?? []) as AcademyLesson[]).map((l) => l.id);
       const { data: quizzes } = lessonIds.length
         ? await db.from("quizzes").select("id, lesson_id, title, passing_score").in("lesson_id", lessonIds)
-        : { data: [] as any[] };
+        : { data: [] as QuizSummary[] };
 
-      let enrollment: any = null;
-      let progress: any[] = [];
-      let attempts: any[] = [];
+      let enrollment: Tables<"enrollments"> | null = null;
+      let progress: Tables<"lesson_progress">[] = [];
+      let attempts: Tables<"quiz_attempts">[] = [];
       if (user) {
         const [enrRes, progRes, attRes] = await Promise.all([
           db.from("enrollments").select("*").eq("user_id", user.id).eq("course_id", course.id).maybeSingle(),
@@ -160,8 +161,9 @@ export const useCourseDetail = (slugOrId?: string) => {
         attempts = attRes.data ?? [];
       }
 
-      const quizByLesson = new Map<string, any>();
-      for (const q of (quizzes ?? []) as any[]) quizByLesson.set(q.lesson_id, q);
+      type QuizSummary = Pick<Tables<"quizzes">, "id" | "lesson_id" | "title" | "passing_score">;
+      const quizByLesson = new Map<string, QuizSummary>();
+      for (const q of (quizzes ?? [])) quizByLesson.set(q.lesson_id, q);
       const completedIds = new Set(progress.filter((p) => p.completed).map((p) => p.lesson_id));
       const passedLessonIds = new Set(attempts.filter((a) => a.passed).map((a) => a.lesson_id));
 
@@ -222,14 +224,14 @@ export const useLessonDetail = (lessonId?: string) => {
           .select("id, quiz_id, lesson_id, question, question_type, options, order_index")
           .eq("quiz_id", quiz.id)
           .order("order_index");
-        questions = ((data ?? []) as any[]).map((q) => ({
+        questions = ((data ?? [])).map((q) => ({
           ...q,
           options: Array.isArray(q.options) ? q.options : JSON.parse(q.options ?? "[]"),
         }));
       }
 
-      let attempts: any[] = [];
-      let progress: any = null;
+      let attempts: Tables<"quiz_attempts">[] = [];
+      let progress: Tables<"lesson_progress"> | null = null;
       if (user) {
         const [attRes, progRes] = await Promise.all([
           db
@@ -335,7 +337,7 @@ export const useSubmitQuizAttempt = () => {
       answers: (number | null)[];
     }) => {
       if (!user) throw new Error("Not signed in");
-      const { data, error } = await (db as any).rpc("grade_quiz", {
+      const { data, error } = await db.rpc("grade_quiz", {
         _lesson_id: lessonId,
         _answers: answers,
         _quiz_id: quiz.id,
@@ -406,7 +408,7 @@ export const useLearningOverview = () => {
         .eq("user_id", user!.id)
         .order("enrolled_at", { ascending: false });
       if (error) throw error;
-      const courseIds = ((enrollments ?? []) as any[]).map((e) => e.course_id);
+      const courseIds = ((enrollments ?? [])).map((e) => e.course_id);
       if (!courseIds.length) {
         return { courses: [], continueItem: null, lessonsCompleted: 0, quizzesPassed: 0, minutesStudied: 0 };
       }
@@ -421,14 +423,14 @@ export const useLearningOverview = () => {
         ]);
 
       const allLessons = (lessons ?? []) as AcademyLesson[];
-      const progressRows = (progress ?? []) as any[];
-      const attemptRows = (attempts ?? []) as any[];
+      const progressRows = (progress ?? []);
+      const attemptRows = (attempts ?? []);
       const completed = new Set(progressRows.filter((p) => p.completed).map((p) => p.lesson_id));
       const passedLessons = new Set(attemptRows.filter((a) => a.passed).map((a) => a.lesson_id));
       const moduleById = new Map(((modules ?? []) as AcademyModule[]).map((m) => [m.id, m]));
 
       const courseCards = ((courses ?? []) as AcademyCourse[]).map((c) => {
-        const enrollment = (enrollments as any[]).find((e) => e.course_id === c.id);
+        const enrollment = (enrollments).find((e) => e.course_id === c.id);
         const courseLessons = allLessons.filter((l) => l.course_id === c.id);
         const doneLessons = courseLessons.filter(
           (l) => completed.has(l.id) && (!l.id || true),
