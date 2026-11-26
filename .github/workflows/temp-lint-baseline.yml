@@ -1,0 +1,37 @@
+name: Temporary lint baseline
+on:
+  push:
+    branches: [temp/lint-baseline]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: original-pr16
+            ref: 3f15e71d1d5f054e8822290ae37d9b3d86c1b96e
+          - label: main
+            ref: main
+          - label: dependency-remediation
+            ref: d742a6296315c17807e1f216fb2cd577501f5e3a
+    name: lint ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Run unchanged lint script
+        shell: bash
+        run: |
+          set +e
+          bun run lint 2>&1 | tee lint.log
+          status=${PIPESTATUS[0]}
+          set -e
+          grep -E '[0-9]+ problems? \\(' lint.log | tail -1 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "Ref: ${{ matrix.ref }}" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
