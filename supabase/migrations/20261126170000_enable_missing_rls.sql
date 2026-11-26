@@ -17,6 +17,107 @@ ALTER TABLE public.quizzes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quiz_questions ENABLE ROW LEVEL SECURITY;
 
+-- Reproduce the live owner/catalogue policies that are absent from the older
+-- checked-in migration history. On the live database these names already
+-- exist, so each block deliberately skips them without changing their bodies.
+-- The marker comments let the manual rollback remove only policies this
+-- migration actually created on a fresh/rebuilt database.
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='departments' AND policyname='Anyone can view departments') THEN
+    CREATE POLICY "Anyone can view departments" ON public.departments FOR SELECT TO public USING (true);
+    COMMENT ON POLICY "Anyone can view departments" ON public.departments IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='profiles' AND policyname='Users can view own profile') THEN
+    CREATE POLICY "Users can view own profile" ON public.profiles FOR SELECT TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can view own profile" ON public.profiles IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='profiles' AND policyname='Users can create own profile') THEN
+    CREATE POLICY "Users can create own profile" ON public.profiles FOR INSERT TO public WITH CHECK (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can create own profile" ON public.profiles IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='profiles' AND policyname='Users can update own profile') THEN
+    CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can update own profile" ON public.profiles IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='user_roles' AND policyname='Users can view own roles') THEN
+    CREATE POLICY "Users can view own roles" ON public.user_roles FOR SELECT TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can view own roles" ON public.user_roles IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='enrollments' AND policyname='Users can view own enrollments') THEN
+    CREATE POLICY "Users can view own enrollments" ON public.enrollments FOR SELECT TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can view own enrollments" ON public.enrollments IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='enrollments' AND policyname='Users can enroll themselves') THEN
+    CREATE POLICY "Users can enroll themselves" ON public.enrollments FOR INSERT TO public WITH CHECK (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can enroll themselves" ON public.enrollments IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='enrollments' AND policyname='Users can update own enrollments') THEN
+    CREATE POLICY "Users can update own enrollments" ON public.enrollments FOR UPDATE TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can update own enrollments" ON public.enrollments IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='enrollments' AND policyname='Users can delete own enrollments') THEN
+    CREATE POLICY "Users can delete own enrollments" ON public.enrollments FOR DELETE TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can delete own enrollments" ON public.enrollments IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='lesson_progress' AND policyname='Users view own progress') THEN
+    CREATE POLICY "Users view own progress" ON public.lesson_progress FOR SELECT TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users view own progress" ON public.lesson_progress IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='lesson_progress' AND policyname='Users insert own progress') THEN
+    CREATE POLICY "Users insert own progress" ON public.lesson_progress FOR INSERT TO public WITH CHECK (auth.uid() = user_id);
+    COMMENT ON POLICY "Users insert own progress" ON public.lesson_progress IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='lesson_progress' AND policyname='Users update own progress') THEN
+    CREATE POLICY "Users update own progress" ON public.lesson_progress FOR UPDATE TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users update own progress" ON public.lesson_progress IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='lesson_progress' AND policyname='Users delete own progress') THEN
+    CREATE POLICY "Users delete own progress" ON public.lesson_progress FOR DELETE TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users delete own progress" ON public.lesson_progress IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='quiz_attempts' AND policyname='Users view own quiz attempts') THEN
+    CREATE POLICY "Users view own quiz attempts" ON public.quiz_attempts FOR SELECT TO public USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users view own quiz attempts" ON public.quiz_attempts IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='certificates' AND policyname='Users can view their own certificates') THEN
+    CREATE POLICY "Users can view their own certificates" ON public.certificates FOR SELECT TO authenticated USING (auth.uid() = user_id);
+    COMMENT ON POLICY "Users can view their own certificates" ON public.certificates IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
 -- Profile identity and academic-status columns are server/admin controlled.
 -- SECURITY INVOKER is intentional: current_user remains 'postgres' only when
 -- invoked through the existing postgres-owned SECURITY DEFINER RPC/trigger
