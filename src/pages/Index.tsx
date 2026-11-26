@@ -10,17 +10,17 @@ import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID } from "@/lib/seoSchema";
 const Index = () => (
   <div className="min-h-screen overflow-x-hidden bg-background">
     <Seo
-      title="Scholars University — AI Scholar Hub | Online Technology & AI Learning"
-      description="Scholars University, online at AI Scholar Hub (aischolarhub.online), offers structured pathways, courses and practical projects in AI, software engineering, data science, cybersecurity, science and business."
+      title="Scholars University | Global Online Technology Education & AI Programs"
+      description="Explore Scholars University, a global online technology education platform offering practical learning pathways, courses and projects in artificial intelligence, computer science, software engineering, data science, cybersecurity and robotics."
       path="/"
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${SITE_URL}/#webpage`,
         url: `${SITE_URL}/`,
-        name: "Scholars University — AI Scholar Hub | Online Technology & AI Learning",
+        name: "Scholars University | Global Online Technology Education & AI Programs",
         description:
-          "Scholars University, online at AI Scholar Hub (aischolarhub.online), offers structured pathways, courses and practical projects in AI, software engineering, data science, cybersecurity, science and business.",
+          "Explore Scholars University, a global online technology education platform offering practical learning pathways, courses and projects in artificial intelligence, computer science, software engineering, data science, cybersecurity and robotics.",
         inLanguage: "en",
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": ORGANIZATION_ID },
