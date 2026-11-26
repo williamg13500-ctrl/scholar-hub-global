@@ -107,6 +107,9 @@ jobs:
 
       - name: Tests
         shell: bash
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_placeholder
         run: |
           set +e
           bun run test > remediation-logs/tests.txt 2>&1
@@ -140,7 +143,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package.json bun.lock
-            git commit -m "chore(security): update compatible dependencies"
+            git commit -m "chore(security): update dependency lockfile"
             git push origin HEAD:deps/fix-advisories
           fi
 
