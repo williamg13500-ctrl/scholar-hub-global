@@ -24,10 +24,19 @@ function slugify(value) {
   return normalize(value).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function pageText(html) {
+function pageDetails(html) {
   const document = new JSDOM(html).window.document;
+  const title = document.title.trim();
+  const headings = [...document.querySelectorAll("h1, h2")]
+    .map((element) => element.textContent?.trim() ?? "")
+    .filter(Boolean)
+    .slice(0, 5);
   document.querySelectorAll("script, style, noscript").forEach((element) => element.remove());
-  return normalize(document.body?.textContent ?? document.documentElement.textContent ?? "");
+  return {
+    text: normalize(document.body?.textContent ?? document.documentElement.textContent ?? ""),
+    title,
+    headings,
+  };
 }
 
 function affiliationNeedles(affiliation) {
@@ -47,6 +56,8 @@ async function verifyProfile(profile) {
   }
 
   let page = "";
+  let pageTitle = "";
+  let pageHeadings = [];
   try {
     const response = await fetch(profile.profileUrl, {
       redirect: "follow",
@@ -56,7 +67,10 @@ async function verifyProfile(profile) {
     if (!response.ok) {
       problems.push(`official profile returned HTTP ${response.status}`);
     } else {
-      page = pageText(await response.text());
+      const details = pageDetails(await response.text());
+      page = details.text;
+      pageTitle = details.title;
+      pageHeadings = details.headings;
       const nameTokens = normalize(profile.name).split(" ").filter(Boolean);
       if (!nameTokens.every((token) => page.includes(token))) {
         problems.push("official profile page does not contain the listed scholar name");
@@ -74,7 +88,7 @@ async function verifyProfile(profile) {
     problems.push(`official profile could not be verified: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  return { name: profile.name, url: profile.profileUrl, problems };
+  return { name: profile.name, url: profile.profileUrl, pageTitle, pageHeadings, problems };
 }
 
 async function main() {
@@ -95,7 +109,7 @@ async function main() {
   const results = await Promise.all(faculty.map(verifyProfile));
   const failures = [
     ...duplicates,
-    ...results.flatMap((result) => result.problems.map((problem) => `${result.name}: ${problem} (${result.url})`)),
+    ...results.flatMap((result) => result.problems.map((problem) => `${result.name}: ${problem} (${result.url}; page title: ${result.pageTitle || "unavailable"}; headings: ${result.pageHeadings.join(" | ") || "none"})`)),
   ];
   if (failures.length) {
     console.error("Faculty identity verification failed:");
