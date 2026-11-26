@@ -27,18 +27,18 @@ const Dashboard = () => {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data } = await (supabase as any)
+      const { data } = await supabase
         .from("certificates")
         .select("id, course_id, issued_at, certificate_number")
         .eq("user_id", user.id)
         .order("issued_at", { ascending: false });
-      setCertificates((data || []) as any[]);
+      setCertificates(data ?? []);
     })();
   }, [user]);
 
   const enriched = useMemo(() => {
-    return enrollments.map((e: any) => {
-      const course = courses.find((c: any) => c.id === e.course_id);
+    return enrollments.map((e) => {
+      const course = courses.find((c) => c.id === e.course_id);
       const dept = departments.find((d: any) => d.id === course?.department_id);
       return {
         ...e,
@@ -212,7 +212,7 @@ const Dashboard = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-heading text-sm font-semibold text-foreground truncate">
-                          {(course as any)?.title || "Course"}
+                          {course?.title || "Course"}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
                           Issued {new Date(cert.issued_at).toLocaleDateString()}
