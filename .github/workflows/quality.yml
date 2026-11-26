@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   # Every check below is blocking; release approval requires all to pass.
+  # The committed Bun lockfile is installed frozen to prevent CI-only dependency drift.
   test-and-build:
     runs-on: ubuntu-latest
     steps:
