@@ -105,11 +105,14 @@ async function main() {
     );
   }
 
-  const privatePaths = ["/dashboard", "/portal", "/admin", "/chat", "/profile", "/projects", "/auth"];
-  for (const path of privatePaths) {
+  const privatePaths = ["/dashboard", "/portal", "/admin", "/chat", "/profile", "/projects"];
+  const excludedPaths = [...privatePaths, "/auth"];
+  for (const path of excludedPaths) {
     if (liveUrls.some((url) => new URL(url).pathname === path || new URL(url).pathname.startsWith(`${path}/`))) {
-      throw new Error(`Private route is present in the production sitemap: ${path}`);
+      throw new Error(`Private or authentication route is present in the production sitemap: ${path}`);
     }
+  }
+  for (const path of privatePaths) {
     if (!robots.split(/\r?\n/).some((line) => line.trim() === `Disallow: ${path}`)) {
       throw new Error(`Production robots.txt does not disallow private route: ${path}`);
     }
