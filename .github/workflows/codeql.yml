@@ -31,14 +31,16 @@ jobs:
           languages: javascript-typescript
           build-mode: none
       - name: Perform CodeQL analysis
+        id: analyze
         uses: github/codeql-action/analyze@v3
         with:
           upload: false
           upload-database: false
+          post-processed-sarif-path: ${{ runner.temp }}/codeql-sarif
       - name: Preserve CodeQL SARIF results
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: codeql-sarif-${{ github.sha }}
-          path: results/javascript.sarif
+          path: ${{ runner.temp }}/codeql-sarif
           if-no-files-found: error
