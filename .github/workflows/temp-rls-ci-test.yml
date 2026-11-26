@@ -79,8 +79,8 @@ jobs:
           AS $function$
             SELECT COALESCE(
               NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid,
-              NULLIF(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
-            )::uuid
+              NULLIF((NULLIF(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'), '')::uuid
+            )
           $function$;
 
           CREATE OR REPLACE FUNCTION auth.role()
