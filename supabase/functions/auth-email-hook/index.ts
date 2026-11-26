@@ -22,13 +22,16 @@ const FROM_DOMAIN = "aischolarhub.online"
 const SITE_URL = `https://${ROOT_DOMAIN}`
 
 // Template mapping for preview mode
-const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
-  signup: SignupEmail,
-  invite: InviteEmail,
-  magiclink: MagicLinkEmail,
-  recovery: RecoveryEmail,
-  email_change: EmailChangeEmail,
-  reauthentication: ReauthenticationEmail,
+type EmailTemplateProps = { siteName?: string; siteUrl?: string; recipient?: string; token?: string; confirmationUrl?: string; newEmail?: string };
+type EmailTemplateComponent = React.ComponentType<EmailTemplateProps>;
+
+const EMAIL_TEMPLATES: Record<string, EmailTemplateComponent> = {
+  signup: SignupEmail as EmailTemplateComponent,
+  invite: InviteEmail as EmailTemplateComponent,
+  magiclink: MagicLinkEmail as EmailTemplateComponent,
+  recovery: RecoveryEmail as EmailTemplateComponent,
+  email_change: EmailChangeEmail as EmailTemplateComponent,
+  reauthentication: ReauthenticationEmail as EmailTemplateComponent,
 }
 
 // Sample data for preview mode ONLY (not used in actual email sending).
@@ -38,7 +41,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 // even if the project's domain has changed since the template was scaffolded.
 const SAMPLE_PROJECT_URL = "https://scholar-hub-global.lovable.app"
 const SAMPLE_EMAIL = "user@example.test"
-const SAMPLE_DATA: Record<string, object> = {
+const SAMPLE_DATA: Record<string, EmailTemplateProps> = {
   signup: {
     siteName: SITE_NAME,
     siteUrl: SAMPLE_PROJECT_URL,
