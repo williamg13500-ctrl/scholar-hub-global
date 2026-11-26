@@ -111,6 +111,17 @@ $policy$;
 
 DO $policy$
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='certificates' AND policyname='Admins can manage all certificates') THEN
+    CREATE POLICY "Admins can manage all certificates" ON public.certificates FOR ALL TO authenticated
+      USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+      WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+    COMMENT ON POLICY "Admins can manage all certificates" ON public.certificates IS 'created by migration 20261126170000_enable_missing_rls';
+  END IF;
+END;
+$policy$;
+
+DO $policy$
+BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies WHERE schemaname='public' AND tablename='certificates' AND policyname='Users can view their own certificates') THEN
     CREATE POLICY "Users can view their own certificates" ON public.certificates FOR SELECT TO authenticated USING (auth.uid() = user_id);
     COMMENT ON POLICY "Users can view their own certificates" ON public.certificates IS 'created by migration 20261126170000_enable_missing_rls';
