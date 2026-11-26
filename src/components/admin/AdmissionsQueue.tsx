@@ -44,7 +44,7 @@ const AdmissionsQueue = () => {
       setNote("");
       toast.success(
         status === "accepted"
-          ? `Accepted — ${result?.enrolled_courses ?? 0} course enrolment(s) created.`
+          ? `Accepted — student ID ${result?.student_id ?? "pending"}; ${result?.enrolled_courses ?? 0} course enrolment(s) created.`
           : `Application marked "${STATUS_LABEL[status]}".`,
       );
     } catch (err) {
