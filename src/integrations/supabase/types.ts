@@ -823,6 +823,7 @@ export type Database = {
           phone: string | null
           program_slug: string | null
           program_status: string | null
+          student_id: string | null
           updated_at: string
           user_id: string
         }
@@ -839,6 +840,7 @@ export type Database = {
           phone?: string | null
           program_slug?: string | null
           program_status?: string | null
+          student_id?: string | null
           updated_at?: string
           user_id: string
         }
