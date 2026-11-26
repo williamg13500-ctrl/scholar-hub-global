@@ -1,4 +1,5 @@
 name: TEMP PR #17 quality validation
+# Runs the repository's quality.yml command sequence against this exact PR head; CI-only Supabase values are placeholders.
 
 on:
   push:
