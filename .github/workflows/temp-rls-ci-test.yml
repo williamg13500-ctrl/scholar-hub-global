@@ -572,14 +572,22 @@ jobs:
           SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","email":"admin@example.test"}',false);
           UPDATE public.courses SET title='Admin verified course'
             WHERE id='00000000-0000-0000-0000-000000000020';
-          DO $$
+          DO $
           BEGIN
             IF NOT EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000020' AND title='Admin verified course') THEN
               RAISE EXCEPTION 'FAIL admin catalogue management';
             END IF;
-          END $$;
+          END $;
+          UPDATE public.certificates SET certificate_number='CI-ADMIN-MANAGED'
+            WHERE user_id='00000000-0000-0000-0000-000000000002';
+          DO $
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM public.certificates WHERE user_id='00000000-0000-0000-0000-000000000002' AND certificate_number='CI-ADMIN-MANAGED') THEN
+              RAISE EXCEPTION 'FAIL admin certificate management';
+            END IF;
+          END $;
           RESET ROLE;
-          SELECT 'PASS admin catalogue management' AS result;
+          SELECT 'PASS admin catalogue and certificate management' AS result;
 
           -- The security-invoker prompt view must not expose answer keys.
           DO $$
