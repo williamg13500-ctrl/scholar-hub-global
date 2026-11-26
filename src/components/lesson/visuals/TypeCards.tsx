@@ -65,7 +65,7 @@ const TypeCards = () => {
     <VisualFrame
       title="Types at a glance"
       caption="Four values that look similar, a quick prediction quiz, and why floats need a tolerance."
-      altText={'Four labelled cards: 3 is an int, \"3\" is a str, 3.0 is a float and True is a bool. Quiz: 7 / 2 returns 3.5 (float), 7 // 2 returns 3 (int), \"3\" * 3 returns \"333\" (str). Finally, 0.1 + 0.2 is stored as a binary approximation; with standard IEEE 754 double-precision floats (used by CPython on common platforms) it prints 0.30000000000000004, so 0.1 + 0.2 == 0.3 is False, while math.isclose(0.1 + 0.2, 0.3) is True.'}
+      altText={'Four labelled cards: 3 is an int, "3" is a str, 3.0 is a float and True is a bool. Quiz: 7 / 2 returns 3.5 (float), 7 // 2 returns 3 (int), "3" * 3 returns "333" (str). Finally, 0.1 + 0.2 is stored as a binary approximation; with standard IEEE 754 double-precision floats (used by CPython on common platforms) it prints 0.30000000000000004, so 0.1 + 0.2 == 0.3 is False, while math.isclose(0.1 + 0.2, 0.3) is True.'}
       steps={STEPS}
       step={step}
       onStepChange={setStep}
