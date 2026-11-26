@@ -46,17 +46,6 @@ jobs:
           cat remediation-logs/bun-update.txt
           if [ "$status" -ne 0 ]; then exit "$status"; fi
 
-      - name: Apply Bun's compatible advisory fixes
-        shell: bash
-        run: |
-          set +e
-          bun audit fix > remediation-logs/bun-audit-fix.txt 2>&1
-          status=$?
-          set -e
-          echo "$status" > remediation-logs/bun-audit-fix.exit-code
-          cat remediation-logs/bun-audit-fix.txt
-          if [ "$status" -ne 0 ]; then exit "$status"; fi
-
       - name: Re-audit after compatible updates
         shell: bash
         run: |
