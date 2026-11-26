@@ -94,6 +94,13 @@ function generateSitemap(items: SitemapEntry[]) {
       `    <loc>${BASE_URL}${e.path}</loc>`,
       e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
       e.priority ? `    <priority>${e.priority}</priority>` : null,
+      ...(e.images ?? []).flatMap((image) => [
+        `    <image:image>`,
+        `      <image:loc>${image.loc}</image:loc>`,
+        `      <image:title>${image.title}</image:title>`,
+        `      <image:caption>${image.caption}</image:caption>`,
+        `    </image:image>`,
+      ]),
       `  </url>`,
     ]
       .filter(Boolean)
