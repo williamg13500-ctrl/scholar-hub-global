@@ -119,7 +119,7 @@ export const useWithdrawApplication = () => {
     mutationFn: async (id: string) => {
       const { error } = await supabase
         .from("applications")
-        .update({ status: "withdrawn" } as any)
+        .update({ status: "withdrawn" })
         .eq("id", id);
       if (error) throw error;
     },
