@@ -11,7 +11,7 @@ const Index = () => (
   <div className="min-h-screen overflow-x-hidden bg-background">
     <Seo
       title="Scholars University | Global Online Technology Education & AI Programs"
-      description="Explore Scholars University, a global online technology education platform offering practical learning pathways, courses and projects in artificial intelligence, computer science, software engineering, data science, cybersecurity and robotics."
+      description="Founded by Engineer Adediwura Adewale, Scholars University is a global online technology education platform offering practical learning pathways, courses and projects in artificial intelligence, computer science, software engineering, data science, cybersecurity and robotics."
       path="/"
       jsonLd={{
         "@context": "https://schema.org",
@@ -20,7 +20,7 @@ const Index = () => (
         url: `${SITE_URL}/`,
         name: "Scholars University | Global Online Technology Education & AI Programs",
         description:
-          "Explore Scholars University, a global online technology education platform offering practical learning pathways, courses and projects in artificial intelligence, computer science, software engineering, data science, cybersecurity and robotics.",
+          "Founded by Engineer Adediwura Adewale, Scholars University is a global online technology education platform offering practical learning pathways, courses and projects in artificial intelligence, computer science, software engineering, data science, cybersecurity and robotics.",
         inLanguage: "en",
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": ORGANIZATION_ID },
