@@ -48,4 +48,5 @@ jobs:
       - name: Verify live production sitemap and critical routes
         run: node scripts/verify-production-sitemap.mjs
       - name: Verify faculty identities against official profiles
+        if: always()
         run: bun scripts/verify-faculty-integrity.mjs
