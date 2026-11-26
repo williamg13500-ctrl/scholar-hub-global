@@ -18,8 +18,11 @@ ALTER TABLE public.quizzes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quiz_questions ENABLE ROW LEVEL SECURITY;
 
--- Existing policies on courses, departments, lessons, quizzes, and quiz_questions
--- are retained and become effective once RLS is enabled.
+-- Existing policies on courses, lessons, quizzes, and quiz_questions are retained
+-- and become effective once RLS is enabled. Department catalogue rows are public.
+DROP POLICY IF EXISTS "Anyone can view departments" ON public.departments;
+CREATE POLICY "Anyone can view departments" ON public.departments
+  FOR SELECT TO anon, authenticated USING (true);
 
 -- Profiles: users can read/update only their own row; admins can manage all.
 DROP POLICY IF EXISTS "Users read own profile" ON public.profiles;
