@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies from the committed Bun lockfile
         run: bun install --frozen-lockfile
       - name: Audit production dependencies
-        run: bun audit
+        run: bun audit --prod
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
