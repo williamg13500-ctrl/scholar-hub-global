@@ -1,0 +1,35 @@
+name: One-time security override lock refresh
+
+on:
+  push:
+    branches:
+      - chore/enforce-production-release-gates
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: contains(github.event.head_commit.message, '[refresh-overrides]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out remediation branch
+        uses: actions/checkout@v4
+        with:
+          ref: chore/enforce-production-release-gates
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Resolve patched transitive dependency overrides
+        run: bun install
+      - name: Commit the matching lockfile
+        run: |
+          git diff --check
+          if git diff --quiet -- package.json bun.lock; then
+            echo "No lockfile changes were needed."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json bun.lock
+          git commit -m "chore: apply patched transitive dependency versions"
+          git push origin chore/enforce-production-release-gates
