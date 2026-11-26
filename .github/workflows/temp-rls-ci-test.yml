@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
-          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
           DO $roles$
           BEGIN
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
@@ -259,7 +259,7 @@ jobs:
         run: |
           set -euo pipefail
           export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
-          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
           -- Fixed IDs are confined to this disposable local database.
           INSERT INTO auth.users
             (id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -537,5 +537,5 @@ jobs:
         run: |
           set -euo pipefail
           export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/scholars_test
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261126170000_enable_missing_rls.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261126170000_enable_missing_rls.sql
 
