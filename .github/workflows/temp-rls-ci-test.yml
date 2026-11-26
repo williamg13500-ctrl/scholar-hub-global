@@ -349,21 +349,31 @@ jobs:
             IF EXISTS (SELECT 1 FROM public.quiz_attempts WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B attempts'; END IF;
             IF EXISTS (SELECT 1 FROM public.certificates WHERE user_id='00000000-0000-0000-0000-000000000002') THEN RAISE EXCEPTION 'FAIL student A read B certificates'; END IF;
 
-            UPDATE public.profiles SET full_name='stolen' WHERE user_id='00000000-0000-0000-0000-000000000002';
-            GET DIAGNOSTICS changed = ROW_COUNT;
-            IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B profile'; END IF;
-            UPDATE public.enrollments SET progress=100 WHERE user_id='00000000-0000-0000-0000-000000000002';
-            GET DIAGNOSTICS changed = ROW_COUNT;
-            IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B enrollment'; END IF;
-            UPDATE public.lesson_progress SET completed=true WHERE user_id='00000000-0000-0000-0000-000000000002';
-            GET DIAGNOSTICS changed = ROW_COUNT;
-            IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B progress'; END IF;
-            UPDATE public.quiz_attempts SET score=999 WHERE user_id='00000000-0000-0000-0000-000000000002';
-            GET DIAGNOSTICS changed = ROW_COUNT;
-            IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B attempt'; END IF;
-            UPDATE public.certificates SET certificate_number='STOLEN' WHERE user_id='00000000-0000-0000-0000-000000000002';
-            GET DIAGNOSTICS changed = ROW_COUNT;
-            IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B certificate'; END IF;
+            BEGIN
+              UPDATE public.profiles SET full_name='stolen' WHERE user_id='00000000-0000-0000-0000-000000000002';
+              GET DIAGNOSTICS changed = ROW_COUNT;
+              IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B profile'; END IF;
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN
+              UPDATE public.enrollments SET progress=100 WHERE user_id='00000000-0000-0000-0000-000000000002';
+              GET DIAGNOSTICS changed = ROW_COUNT;
+              IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B enrollment'; END IF;
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN
+              UPDATE public.lesson_progress SET completed=true WHERE user_id='00000000-0000-0000-0000-000000000002';
+              GET DIAGNOSTICS changed = ROW_COUNT;
+              IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B progress'; END IF;
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN
+              UPDATE public.quiz_attempts SET score=999 WHERE user_id='00000000-0000-0000-0000-000000000002';
+              GET DIAGNOSTICS changed = ROW_COUNT;
+              IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B attempt'; END IF;
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN
+              UPDATE public.certificates SET certificate_number='STOLEN' WHERE user_id='00000000-0000-0000-0000-000000000002';
+              GET DIAGNOSTICS changed = ROW_COUNT;
+              IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B certificate'; END IF;
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
           END $test$;
 
           UPDATE public.profiles
@@ -488,12 +498,16 @@ jobs:
               RAISE EXCEPTION 'FAIL student inserted user_roles';
             EXCEPTION WHEN insufficient_privilege THEN NULL;
             END;
-            UPDATE public.user_roles SET role='admin'::public.app_role
-              WHERE user_id='00000000-0000-0000-0000-000000000001';
+            BEGIN
+              UPDATE public.user_roles SET role='admin'::public.app_role
+                WHERE user_id='00000000-0000-0000-0000-000000000001';
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
             IF EXISTS (SELECT 1 FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001' AND role='admin'::public.app_role) THEN
               RAISE EXCEPTION 'FAIL student elevated user_roles';
             END IF;
-            DELETE FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001';
+            BEGIN
+              DELETE FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001';
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
             IF NOT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id='00000000-0000-0000-0000-000000000001' AND role='user'::public.app_role) THEN
               RAISE EXCEPTION 'FAIL student deleted user_roles';
             END IF;
