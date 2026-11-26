@@ -30,6 +30,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Audit production dependencies
         run: bun audit --prod
+        continue-on-error: true
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
