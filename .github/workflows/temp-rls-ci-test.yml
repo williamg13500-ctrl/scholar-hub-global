@@ -329,7 +329,7 @@ jobs:
             IF EXISTS (SELECT 1 FROM public.courses WHERE id='00000000-0000-0000-0000-000000000021') THEN RAISE EXCEPTION 'FAIL unpublished course hidden'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.lessons WHERE id='00000000-0000-0000-0000-000000000030') THEN RAISE EXCEPTION 'FAIL published lesson catalogue'; END IF;
             IF EXISTS (SELECT 1 FROM public.lessons WHERE id='00000000-0000-0000-0000-000000000031') THEN RAISE EXCEPTION 'FAIL unpublished lesson hidden'; END IF;
-          END $;
+          END $test$;
           RESET ROLE;
           SELECT 'PASS anon private-row isolation and published catalogue' AS result;
 
@@ -364,7 +364,7 @@ jobs:
             UPDATE public.certificates SET certificate_number='STOLEN' WHERE user_id='00000000-0000-0000-0000-000000000002';
             GET DIAGNOSTICS changed = ROW_COUNT;
             IF changed <> 0 THEN RAISE EXCEPTION 'FAIL student A updated B certificate'; END IF;
-          END $;
+          END $test$;
 
           UPDATE public.profiles
              SET id='00000000-0000-0000-0000-000000000099',
