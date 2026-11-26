@@ -55,7 +55,9 @@ const AuthPage = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const nextParam = searchParams.get("next");
-  const from = nextParam ? oauthReturnPath(nextParam) : (location.state as any)?.from?.pathname || "/dashboard";
+  type AuthLocationState = { from?: { pathname?: string } };
+  const locationState = location.state as AuthLocationState | null;
+  const from = nextParam ? oauthReturnPath(nextParam) : locationState?.from?.pathname || "/dashboard";
 
   const typeParam = searchParams.get("type") as AccountType | null;
   const [isLogin, setIsLogin] = useState(!typeParam);
