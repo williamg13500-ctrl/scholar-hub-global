@@ -55,7 +55,7 @@ function supabaseForUser(ctx) {
 }
 
 // src/lib/mcp/tools/list-my-courses.ts
-var list_my_courses_default = defineTool({
+const list_my_courses_default = defineTool({
   name: "list_my_courses",
   title: "List my courses",
   description: "List the signed-in student's enrolled courses with progress and completion date.",
@@ -82,7 +82,7 @@ var list_my_courses_default = defineTool({
 
 // src/lib/mcp/tools/list-my-assignments.ts
 import { defineTool as defineTool2, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.3.1";
-var list_my_assignments_default = defineTool2({
+const list_my_assignments_default = defineTool2({
   name: "list_my_assignments",
   title: "List my assignments",
   description: "List published assignments in the signed-in student's courses with their own submission status and grade.",
@@ -122,7 +122,7 @@ var list_my_assignments_default = defineTool2({
 // src/lib/mcp/tools/search-courses.ts
 import { defineTool as defineTool3, ToolError as ToolError3 } from "npm:@lovable.dev/mcp-js@3.3.1";
 import { z } from "npm:zod@^3.25.76";
-var search_courses_default = defineTool3({
+const search_courses_default = defineTool3({
   name: "search_courses",
   title: "Search courses",
   description: "Search published Scholars University courses by title or subject.",
@@ -150,8 +150,8 @@ var search_courses_default = defineTool3({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "hudwtgnqbboygcqzppgx";
-var mcp_default = defineMcp({
+const projectRef = "hudwtgnqbboygcqzppgx";
+const mcp_default = defineMcp({
   name: "scholars-university",
   title: "Scholars University",
   version: "0.1.0",
