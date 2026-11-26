@@ -196,7 +196,8 @@ BEGIN
 
   IF TG_OP = 'INSERT' THEN
     NEW.id := pg_catalog.gen_random_uuid();
-    NEW.user_id := auth.uid();
+    -- Preserve the supplied owner so the RLS WITH CHECK rejects attempts
+    -- to enroll another account; do not silently redirect them to the caller.
     NEW.enrolled_at := pg_catalog.now();
     NEW.progress := 0;
     NEW.completed_at := NULL;
