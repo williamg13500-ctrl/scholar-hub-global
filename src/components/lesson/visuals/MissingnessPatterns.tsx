@@ -3,8 +3,8 @@ import { useVisualSteps, GOLD, LINE, NAVY_CELL, TEXT, MUTED, ERROR } from "./use
 import { median, fitTransformMedian } from "./logic";
 
 /** Synthetic teaching values — not real observations. null = missing. */
-export const TRAIN: (number | null)[] = [10, 12, null, 14, 16];
-export const TEST: (number | null)[] = [40, null, 42];
+const TRAIN: (number | null)[] = [10, 12, null, 14, 16];
+const TEST: (number | null)[] = [40, null, 42];
 
 const SCENARIOS = [
   {
