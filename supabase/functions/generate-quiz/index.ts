@@ -1,5 +1,25 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@4.6.7";
+
+const requestSchema = z.object({
+  lessonId: z.string().uuid(),
+  lessonTitle: z.string().trim().min(1).max(200),
+  lessonContent: z.string().max(20000).nullable().optional(),
+});
+
+const generatedQuestionSchema = z.object({
+  question: z.string().trim().min(1).max(1000),
+  options: z.tuple([z.string(), z.string(), z.string(), z.string()]),
+  correct_answer: z.number().int().min(0).max(3),
+  explanation: z.string().trim().max(2000).optional().default(""),
+});
+
+const aiResponseSchema = z.object({
+  choices: z.array(z.object({
+    message: z.object({ content: z.string() }),
+  })).min(1),
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +54,13 @@ serve(async (req) => {
       });
     }
 
-    const { lessonId, lessonTitle, lessonContent } = await req.json();
+    const request = requestSchema.safeParse(await req.json());
+    if (!request.success) {
+      return new Response(JSON.stringify({ error: "Invalid lesson details" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { lessonId, lessonTitle, lessonContent } = request.data;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
@@ -77,29 +103,35 @@ Example:
       throw new Error("AI service error");
     }
 
-    const data = await response.json();
-    let content = data.choices?.[0]?.message?.content || "[]";
+    const responseData: unknown = await response.json();
+    const aiResponse = aiResponseSchema.safeParse(responseData);
+    if (!aiResponse.success) throw new Error("AI service returned an invalid response");
+    let content = aiResponse.data.choices[0].message.content;
     
     // Clean up response - remove markdown code blocks if present
     content = content.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
     
-    let questions;
+    let parsedQuestions: unknown;
     try {
-      questions = JSON.parse(content);
+      parsedQuestions = JSON.parse(content);
     } catch {
       console.error("Failed to parse AI response:", content);
-      questions = [];
+      return new Response(JSON.stringify({ error: "AI returned invalid question data" }), {
+        status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    if (!Array.isArray(questions) || questions.length === 0) {
-      return new Response(
-        JSON.stringify({ questions: [] }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const validatedQuestions = z.array(generatedQuestionSchema).length(5).safeParse(parsedQuestions);
+    if (!validatedQuestions.success) {
+      console.error("AI question validation failed:", validatedQuestions.error.issues);
+      return new Response(JSON.stringify({ error: "AI returned invalid question data" }), {
+        status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
+    const questions = validatedQuestions.data;
 
     // Save questions to database
-    const rows = questions.map((q: any) => ({
+    const rows = questions.map((q) => ({
       lesson_id: lessonId,
       question: q.question,
       options: q.options,
