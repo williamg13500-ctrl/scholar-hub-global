@@ -88,6 +88,9 @@ jobs:
       - name: Run lint
         run: bun run lint -- --max-warnings=0
       - name: Run tests
+        env:
+          VITE_SUPABASE_URL: https://placeholder.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-test-publishable-key
         run: bun run test
       - name: Run TypeScript check
         run: bunx tsc --noEmit
