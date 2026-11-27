@@ -39,3 +39,8 @@ jobs:
         run: bun run build
       - name: Verify SEO metadata, sitemap and social image
         run: node scripts/verify-seo-assets.mjs
+      - name: Verify live production sitemap and critical routes
+        run: node scripts/verify-production-sitemap.mjs
+      - name: Verify faculty identities against official profiles
+        if: always()
+        run: bun scripts/verify-faculty-integrity.mjs
