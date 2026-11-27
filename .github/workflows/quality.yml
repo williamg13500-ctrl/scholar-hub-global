@@ -27,22 +27,28 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
       - name: Refresh Bun lockfile from the existing package manifest
+        if: github.event_name == 'pull_request'
         run: bun install --lockfile-only
       - name: Refresh npm lockfile from the package manifest
+        if: github.event_name == 'pull_request'
         run: npm install --package-lock-only --ignore-scripts
       - name: Apply compatible npm security updates
+        if: github.event_name == 'pull_request'
         run: |
           npm audit fix --package-lock-only --ignore-scripts || {
             echo "::warning::Some advisories need separate compatibility review; the blocking audit remains below."
           }
       - name: Apply compatible Bun security updates
+        if: github.event_name == 'pull_request'
         run: |
           bun audit fix || {
             echo "::warning::Some Bun advisories need separate compatibility review; the blocking audit remains below."
           }
       - name: Regenerate Bun lockfile from compatible npm updates
+        if: github.event_name == 'pull_request'
         run: bun install --lockfile-only
       - name: Commit updated lockfiles to this review branch
+        if: github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -79,6 +85,8 @@ jobs:
             core.info(`Committed lockfile updates as ${commit.data.sha}`);
       - name: Install dependencies from the reconciled Bun lockfile
         run: bun install --frozen-lockfile
+      - name: Run lint
+        run: bun run lint
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
@@ -87,6 +95,11 @@ jobs:
         run: bun run build
       - name: Verify SEO metadata, sitemap and social image
         run: node scripts/verify-seo-assets.mjs
+      - name: Verify live production sitemap and critical routes
+        run: node scripts/verify-production-sitemap.mjs
+      - name: Verify faculty identities against official profiles
+        if: always()
+        run: bun scripts/verify-faculty-integrity.mjs
       - name: Audit npm production dependency lockfile
         run: npm audit --omit=dev
       - name: Audit Bun production dependencies
