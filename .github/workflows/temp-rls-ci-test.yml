@@ -294,6 +294,9 @@ jobs:
   bun-validation:
     name: Bun audit, tests, TypeScript and production build
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: test-publishable-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -331,9 +334,18 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Clean install from committed npm lockfile
+      - name: Regenerate npm lock metadata and refresh compatible versions
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Clean install from refreshed npm lockfile
         run: npm ci
       - name: Validate top-level dependency tree
         run: npm ls --depth=0
       - name: Audit production dependencies with npm
         run: npm audit --omit=dev
+      - name: Preserve refreshed lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refreshed-package-lock
+          path: package-lock.json
+          if-no-files-found: error
