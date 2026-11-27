@@ -43,7 +43,7 @@ export const useUpdateProfile = () => {
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("profiles")
-        .update(updates as any)
+        .update(updates)
         .eq("user_id", user.id);
       if (error) throw error;
     },

@@ -25,6 +25,7 @@ export interface FacultyProfile {
   expertise: string[];
   bio: string;
   profileUrl: string;
+  verificationUrls?: string[];
   relationshipStatus: RelationshipStatus;
   schools: string[];
   courses: string[];
@@ -114,7 +115,8 @@ export const faculty: FacultyProfile[] = [
     expertise: ["Machine Learning", "AI for Sustainable Development", "Optimisation"],
     bio:
       "Nelishia Pillay is a professor in the Department of Computer Science at the University of Pretoria, holding the NRF/DSI SARChI Chair in Artificial Intelligence for Sustainable Development and the MultiChoice Joint Chair in Machine Learning. Details per her official University of Pretoria Computer Science profile.",
-    profileUrl: "https://www.cs.up.ac.za/cs/npillay/Nelishia.htm",
+    profileUrl: "https://www.cs.up.ac.za/user/npillay",
+    verificationUrls: ["https://www.up.ac.za/news/womenofup-how-prof-nelishia-pillay-using-power-of-ai-solve-real-world-problems"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["artificial-intelligence", "digital-business"],
     courses: ["applied-machine-learning", "ai-for-business-leaders"],
@@ -131,7 +133,8 @@ export const faculty: FacultyProfile[] = [
     expertise: ["AI Systems", "Knowledge Representation", "Decision Support"],
     bio:
       "Deshen Moodley is an associate professor at the University of Cape Town and holds the DSI/NRF-UCT SARChI Research Chair in Artificial Intelligence Systems. Details per his official UCT profile.",
-    profileUrl: "https://sit.uct.ac.za/contacts/deshen-moodley",
+    profileUrl: "https://www.uct.ac.za/contacts/deshen-moodley",
+    verificationUrls: ["https://eraonline.uct.ac.za/converis/portal/detail/Person/20499626"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["artificial-intelligence", "software-engineering"],
     courses: ["ai-agents", "system-design"],
@@ -165,7 +168,7 @@ export const faculty: FacultyProfile[] = [
     expertise: ["Robotics", "Reinforcement Learning", "Decision Making"],
     bio:
       "Benjamin Rosman works on robotics, reinforcement learning and machine decision making at the University of the Witwatersrand. Details per his official Wits profile.",
-    profileUrl: "https://www.wits.ac.za/mind/full-profile/",
+    profileUrl: "https://www.wits.ac.za/people/academic-a-z-listing/r/benjaminrosman1witsacza/",
     relationshipStatus: "Distinguished Scholar",
     schools: ["robotics-iot", "artificial-intelligence"],
     courses: ["ai-agents", "robot-control-systems"],
