@@ -374,7 +374,6 @@ const AdminAssignments = () => {
   const { data: submissions = [] } = useAssignmentSubmissions(selectedAssignment || undefined);
   const { create, update, remove } = useManageAssignment();
   const grade = useGradeSubmission();
-  const { user } = useAuth();
 
   useEffect(() => {
     supabase.from("courses").select("id, title").order("title").then(({ data }) => setCourses(data || []));
