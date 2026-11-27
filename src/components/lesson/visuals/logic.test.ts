@@ -14,9 +14,7 @@ import {
   freshGrid,
   fitTransformMedian,
 } from "./logic";
-import { DF_ROWS, DF_COLUMNS } from "./DataFrameAnatomy";
-import { SAC_ROWS, SAC_MIN } from "./SplitApplyCombine";
-import { TRAIN, TEST } from "./MissingnessPatterns";
+import { DF_ROWS, DF_COLUMNS, SAC_ROWS, SAC_MIN, TRAIN, TEST } from "./data";
 
 describe("type quiz", () => {
   it("has Python's answers", () => {
