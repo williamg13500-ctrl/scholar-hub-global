@@ -182,7 +182,7 @@ export const useGradeSubmission = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: (...[, variables]) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["assignment-submissions"] });
     },
   });
