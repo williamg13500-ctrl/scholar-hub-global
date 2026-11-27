@@ -54,6 +54,6 @@ jobs:
       - name: Install committed Bun lockfile
         run: bun install --frozen-lockfile
       - name: Verify faculty identity and attribution
-        run: node scripts/verify-faculty-integrity.mjs
+        run: bun scripts/verify-faculty-integrity.mjs
       - name: Verify production sitemap, robots and critical routes
         run: node scripts/verify-production-sitemap.mjs
