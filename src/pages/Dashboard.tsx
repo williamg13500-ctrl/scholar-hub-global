@@ -2,7 +2,7 @@ import TopicArt from "@/components/visuals/TopicArt";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Sparkles, Award, PlayCircle, CheckCircle2, Clock } from "lucide-react";
+import { BookOpen, GraduationCap, MessageCircle, ChevronRight, Trophy, Award, PlayCircle, CheckCircle2, Clock } from "lucide-react";
 import { useProfile } from "@/hooks/useProfile";
 import { useCourses, useDepartments, useEnrollments } from "@/hooks/useCatalog";
 import { useLearningOverview } from "@/hooks/useAcademy";
@@ -49,10 +49,6 @@ const Dashboard = () => {
   }, [enrollments, courses, departments]);
 
   const completed = enriched.filter((e) => e.progress >= 100).length;
-  const avgProgress = enriched.length
-    ? Math.round(enriched.reduce((s, e) => s + (e.progress || 0), 0) / enriched.length)
-    : 0;
-
   return (
     <div className="min-h-screen bg-background">
 
