@@ -19,6 +19,8 @@ DROP FUNCTION IF EXISTS public.guard_student_enrollment_fields_20261126170000();
 
 -- Remove only policies that this migration actually created. Policies
 -- already present in the live database were skipped and carry no marker.
+-- This includes the restrictive self-enrollment policy, which is explicitly
+-- marked by the migration after creation.
 DO $rollback$
 DECLARE
   p record;
