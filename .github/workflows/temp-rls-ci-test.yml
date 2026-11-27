@@ -334,13 +334,16 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Apply non-breaking npm advisory fixes to lockfile only
+      - name: Attempt non-breaking npm lockfile advisory fixes
+        continue-on-error: true
         run: npm audit fix --package-lock-only --ignore-scripts
       - name: Clean install from refreshed npm lockfile
         run: npm ci
       - name: Validate top-level dependency tree
         run: npm ls --depth=0
-      - name: Audit production dependencies with npm
+      - name: Inspect production dependency paths for flagged packages
+        run: npm ls glob lodash minimatch postcss-selector-parser rollup vite yaml --omit=dev
+      - name: Audit production dependencies with npm (blocking)
         run: npm audit --omit=dev
       - name: Preserve refreshed lockfile for review
         if: always()
