@@ -1,6 +1,8 @@
 name: Reconcile dependency lockfiles
 
 on:
+  push:
+    branches: [security/audit-npm-lockfile]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -15,13 +17,13 @@ permissions:
 
 jobs:
   reconcile:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Check out the pull request branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
