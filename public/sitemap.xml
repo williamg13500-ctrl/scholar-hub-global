@@ -1,9 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://aischolarhub.online/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://aischolarhub.online/og-image.jpg</image:loc>
+      <image:title>Scholars University wolf crest and campus gateway</image:title>
+      <image:caption>Official Scholars University brand image, founded by Engineer Adediwura Adewale.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://aischolarhub.online/apple-touch-icon.png</image:loc>
+      <image:title>Scholars University wolf crest</image:title>
+      <image:caption>Official Scholars University crest.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://aischolarhub.online/assets/wolf-welcome-poster-D_EV-If1.jpg</image:loc>
+      <image:title>Scholars University illuminated gateway and wolf mascot</image:title>
+      <image:caption>The Scholars University welcome image.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://aischolarhub.online/assets/university-research-B7DwcK45.jpg</image:loc>
+      <image:title>Scholars University research and artificial intelligence school</image:title>
+      <image:caption>Illustrative artwork for the School of Artificial Intelligence.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://aischolarhub.online/assets/university-build-BRfJjeVI.jpg</image:loc>
+      <image:title>Scholars University software engineering school</image:title>
+      <image:caption>Illustrative artwork for the School of Software Engineering.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://aischolarhub.online/assets/university-community-CsVVMGGi.jpg</image:loc>
+      <image:title>Scholars University student community</image:title>
+      <image:caption>Illustrative artwork for the student experience.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://aischolarhub.online/about</loc>
