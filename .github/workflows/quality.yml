@@ -33,6 +33,8 @@ jobs:
           npm audit fix --package-lock-only --ignore-scripts || {
             echo "::warning::Some advisories need separate compatibility review; the blocking audit remains below."
           }
+      - name: Apply compatible Bun security updates
+        run: bun audit fix
       - name: Regenerate Bun lockfile from compatible npm updates
         run: bun install --lockfile-only
       - name: Commit updated lockfiles to this review branch
