@@ -86,7 +86,7 @@ jobs:
       - name: Install dependencies from the reconciled Bun lockfile
         run: bun install --frozen-lockfile
       - name: Run lint
-        run: bun run lint
+        run: bun run lint -- --max-warnings=0
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
