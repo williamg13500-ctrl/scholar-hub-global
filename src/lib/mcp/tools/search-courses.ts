@@ -2,6 +2,15 @@ import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
 
+interface CourseSearchRow {
+  id: string;
+  title: string;
+  catalog_code: string | null;
+  level: string | null;
+  subject: string | null;
+  description: string | null;
+}
+
 export default defineTool({
   name: "search_courses",
   title: "Search courses",
@@ -22,7 +31,7 @@ export default defineTool({
       .order("title")
       .limit(25);
     if (error) throw new ToolError("Could not search courses.");
-    const courses = (data ?? []).map((c: any) => ({
+    const courses = ((data ?? []) as CourseSearchRow[]).map((c) => ({
       course_id: String(c.id),
       title: String(c.title),
       code: c.catalog_code ? String(c.catalog_code) : null,

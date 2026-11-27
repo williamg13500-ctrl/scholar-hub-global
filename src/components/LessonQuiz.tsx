@@ -7,7 +7,7 @@ import { LessonQuiz as Quiz, useSubmitQuizAttempt } from "@/hooks/useAcademy";
 interface Props {
   quiz: Quiz;
   lessonId: string;
-  attempts: any[];
+  attempts: Array<{ percent?: number | null }>;
   onGraded: () => void;
 }
 
@@ -43,8 +43,8 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
       toast[r.passed ? "success" : "message"](
         r.passed ? `Passed with ${r.percent}%` : `Scored ${r.percent}% — ${quiz.passing_score}% needed to pass`,
       );
-    } catch (e: any) {
-      toast.error(e.message || "Could not save your attempt. Please try again.");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not save your attempt. Please try again.");
     }
   };
 

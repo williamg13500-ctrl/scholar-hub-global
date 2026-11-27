@@ -99,7 +99,12 @@ Example:
     }
 
     // Save questions to database
-    const rows = questions.map((q: any) => ({
+    const rows = (questions as Array<{
+      question: string;
+      options: string[];
+      correct_answer: number;
+      explanation?: string | null;
+    }>).map((q) => ({
       lesson_id: lessonId,
       question: q.question,
       options: q.options,

@@ -1,6 +1,14 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { supabaseForUser } from "../supabase";
 
+interface EnrolledCourseRow {
+  course_id: string;
+  progress: number | null;
+  enrolled_at: string;
+  completed_at: string | null;
+  courses: { title?: string; catalog_code?: string | null; level?: string | null } | null;
+}
+
 export default defineTool({
   name: "list_my_courses",
   title: "List my courses",
@@ -17,7 +25,7 @@ export default defineTool({
       .order("enrolled_at", { ascending: false })
       .limit(100);
     if (error) throw new ToolError("Could not load your courses.");
-    const courses = (data ?? []).map((e: any) => ({
+    const courses = ((data ?? []) as EnrolledCourseRow[]).map((e) => ({
       course_id: String(e.course_id),
       title: String(e.courses?.title ?? "Untitled course"),
       code: e.courses?.catalog_code ? String(e.courses.catalog_code) : null,

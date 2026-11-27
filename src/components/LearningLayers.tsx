@@ -14,7 +14,7 @@ export interface LearningLayer {
   description: string;
 }
 
-export const learningLayers: LearningLayer[] = [
+const learningLayers: LearningLayer[] = [
   {
     key: "simple",
     step: "01",

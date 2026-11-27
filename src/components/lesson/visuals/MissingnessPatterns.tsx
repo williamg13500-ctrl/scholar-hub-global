@@ -1,10 +1,7 @@
 import VisualFrame, { type VisualStep } from "./VisualFrame";
 import { useVisualSteps, GOLD, LINE, NAVY_CELL, TEXT, MUTED, ERROR } from "./useVisualSteps";
 import { median, fitTransformMedian } from "./logic";
-
-/** Synthetic teaching values — not real observations. null = missing. */
-export const TRAIN: (number | null)[] = [10, 12, null, 14, 16];
-export const TEST: (number | null)[] = [40, null, 42];
+import { TRAIN, TEST } from "./datasets";
 
 const SCENARIOS = [
   {
