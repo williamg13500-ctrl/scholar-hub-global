@@ -27,19 +27,19 @@ const Dashboard = () => {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data } = await (supabase as any)
+      const { data } = await supabase
         .from("certificates")
         .select("id, course_id, issued_at, certificate_number")
         .eq("user_id", user.id)
         .order("issued_at", { ascending: false });
-      setCertificates((data || []) as any[]);
+      setCertificates(data ?? []);
     })();
   }, [user]);
 
   const enriched = useMemo(() => {
-    return enrollments.map((e: any) => {
-      const course = courses.find((c: any) => c.id === e.course_id);
-      const dept = departments.find((d: any) => d.id === course?.department_id);
+    return enrollments.map((e) => {
+      const course = courses.find((c) => c.id === e.course_id);
+      const dept = departments.find((d) => d.id === course?.department_id);
       return {
         ...e,
         course_title: course?.title || "Course",
@@ -199,7 +199,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {certificates.map((cert) => {
-                const course = courses.find((c: any) => c.id === cert.course_id);
+                const course = courses.find((c) => c.id === cert.course_id);
                 return (
                   <Link
                     to={`/certificates/${cert.id}`}
@@ -212,7 +212,7 @@ const Dashboard = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-heading text-sm font-semibold text-foreground truncate">
-                          {(course as any)?.title || "Course"}
+                          {course?.title || "Course"}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
                           Issued {new Date(cert.issued_at).toLocaleDateString()}
