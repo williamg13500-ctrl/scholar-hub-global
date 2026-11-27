@@ -32,6 +32,10 @@ jobs:
         run: bun audit --prod
       - name: Run tests
         run: bun run test
+        env:
+          # Tests import the Supabase client but never contact a live project.
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_placeholder
       - name: Run TypeScript check
         run: bunx tsc --noEmit
       - name: Build production bundle and generate sitemap
