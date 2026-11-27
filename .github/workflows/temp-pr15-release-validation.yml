@@ -1,0 +1,59 @@
+name: TEMP PR15 release-gate verification
+
+on:
+  push:
+    branches: [chore/enforce-production-release-gates]
+
+permissions:
+  contents: read
+
+jobs:
+  code-and-build:
+    name: Audit, tests, lint, TypeScript and build
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: test-publishable-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: oven-sh/setup-bun@v2
+      - name: Install committed Bun lockfile
+        run: bun install --frozen-lockfile
+      - name: Audit production dependencies
+        run: bun audit --prod
+      - name: Run tests
+        run: bun run test
+      - name: TypeScript validation
+        run: bunx tsc --noEmit
+      - name: Production build
+        run: bun run build
+
+  lint:
+    name: Full lint (blocking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install committed Bun lockfile
+        run: bun install --frozen-lockfile
+      - name: Run full lint
+        run: bun run lint
+
+  release-gates:
+    name: Faculty integrity and live production sitemap
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: oven-sh/setup-bun@v2
+      - name: Install committed Bun lockfile
+        run: bun install --frozen-lockfile
+      - name: Verify faculty identity and attribution
+        run: node scripts/verify-faculty-integrity.mjs
+      - name: Verify production sitemap, robots and critical routes
+        run: node scripts/verify-production-sitemap.mjs
