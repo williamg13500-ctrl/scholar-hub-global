@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
@@ -28,6 +28,18 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install dependencies from the committed Bun lockfile
         run: bun install --frozen-lockfile
+      - name: Apply compatible npm security fixes without major upgrades
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts || {
+            echo "::warning::Some advisories require manual compatibility review; the blocking audit below remains authoritative."
+          }
+      - name: Reconcile Bun lockfile after npm security fixes
+        run: bun install --lockfile-only
+      - name: Commit reconciled lockfiles to the review branch
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(deps): apply compatible dependency security fixes"
+          file_pattern: package-lock.json bun.lock
       - name: Audit npm production dependency lockfile
         run: npm audit --omit=dev
       - name: Audit Bun production dependencies
