@@ -147,7 +147,7 @@ export const useSaveSubmission = () => {
         return data;
       }
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (...[, variables]) => {
       qc.invalidateQueries({ queryKey: ["my-submission", variables.assignmentId, user?.id] });
     },
   });
@@ -182,7 +182,7 @@ export const useGradeSubmission = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["assignment-submissions"] });
     },
   });
