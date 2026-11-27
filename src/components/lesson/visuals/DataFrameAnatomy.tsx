@@ -3,9 +3,9 @@ import VisualFrame, { type VisualStep } from "./VisualFrame";
 import { useVisualSteps, GOLD, LINE, NAVY_CELL, TEXT, MUTED } from "./useVisualSteps";
 import { firstContact, type Row } from "./logic";
 
-export const DF_COLUMNS = ["station", "temperature", "humidity"];
-export const DF_INDEX = [10, 11, 12, 13];
-export const DF_ROWS: Row[] = [
+const DF_COLUMNS = ["station", "temperature", "humidity"];
+const DF_INDEX = [10, 11, 12, 13];
+const DF_ROWS: Row[] = [
   { station: "S1", temperature: 21.5, humidity: 60 },
   { station: "S2", temperature: null, humidity: 55 },
   { station: "S3", temperature: 34.0, humidity: 20 },
