@@ -32,3 +32,12 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           upload: false
+          upload-database: false
+          post-processed-sarif-path: ${{ runner.temp }}/codeql-sarif
+      - name: Preserve CodeQL SARIF results
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-${{ github.sha }}
+          path: ${{ runner.temp }}/codeql-sarif
+          if-no-files-found: error
