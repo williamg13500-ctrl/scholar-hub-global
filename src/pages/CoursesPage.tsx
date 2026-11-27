@@ -19,7 +19,7 @@ const CoursesPage = () => {
   const [query, setQuery] = useState("");
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
 
-  const courses = catalog.data ?? [];
+  const courses = useMemo(() => catalog.data ?? [], [catalog.data]);
   const subjects = useMemo(
     () => Array.from(new Set(courses.map((c) => c.subject ?? c.category))).sort(),
     [courses],
