@@ -3,19 +3,7 @@ import VisualFrame, { type VisualStep } from "./VisualFrame";
 import { useVisualSteps, GOLD, LINE, NAVY_CELL, TEXT, MUTED, ERROR } from "./useVisualSteps";
 import { groupStats } from "./logic";
 
-/** Synthetic teaching values — not real observations. */
-export const SAC_ROWS = [
-  { group: "Group A", value: 18 },
-  { group: "Group B", value: 33 },
-  { group: "Group A", value: 20 },
-  { group: "Group C", value: 27 },
-  { group: "Group B", value: 35 },
-  { group: "Group A", value: 19 },
-  { group: "Group B", value: 34 },
-  { group: "Group A", value: 21 },
-];
-/** Only a single-row group is flagged: with n = 1 no spread can be estimated. Not a general threshold. */
-export const SAC_MIN = 2;
+import { SAC_ROWS, SAC_MIN } from "./data";
 
 const COLORS: Record<string, string> = { "Group A": GOLD, "Group B": "hsl(199 89% 60%)", "Group C": "hsl(150 60% 55%)" };
 
