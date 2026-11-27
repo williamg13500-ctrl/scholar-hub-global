@@ -221,7 +221,7 @@ const CourseDetailPage = () => {
                     </div>
                     {m.description && <p className="mb-3 text-xs text-muted-foreground">{m.description}</p>}
                     <div className="space-y-2">
-                      {m.lessons.map((lesson, li) => {
+                      {m.lessons.map((lesson) => {
                         const globalIndex = data.lessons.findIndex((l) => l.id === lesson.id);
                         const prev = globalIndex > 0 ? data.lessons[globalIndex - 1] : null;
                         const unlocked = !prev || prev.requirementsMet || prev.markedComplete;
