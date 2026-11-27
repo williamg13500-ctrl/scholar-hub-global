@@ -1,0 +1,257 @@
+name: TEMP PR17 live-shape RLS regression test
+
+on:
+  push:
+    branches: [deps/fix-advisories]
+
+permissions:
+  contents: read
+
+jobs:
+  rls-live-shape:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: scholars_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d scholars_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: scholars_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create fixture matching current live policy and trigger state
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN;
+          CREATE SCHEMA auth;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
+            SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
+          $$;
+          CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$
+            SELECT NULLIF(current_setting('request.jwt.claim.role', true), '')
+          $$;
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
+            SELECT jsonb_build_object('email', current_setting('request.jwt.claim.email', true))
+          $$;
+          CREATE TYPE public.app_role AS ENUM ('admin', 'moderator', 'user');
+          CREATE TYPE public.account_type AS ENUM ('student', 'staff', 'client');
+          CREATE TABLE public.user_roles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, role public.app_role NOT NULL);
+          CREATE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
+          RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+            SELECT EXISTS (SELECT 1 FROM public.user_roles
+              WHERE user_id = _user_id AND role = _role
+                AND (_user_id = auth.uid() OR auth.uid() IS NULL))
+          $$;
+
+          CREATE TABLE public.certificates (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, course_id uuid);
+          CREATE TABLE public.courses (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), published boolean NOT NULL DEFAULT false);
+          CREATE TABLE public.departments (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.enrollments (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, course_id uuid NOT NULL,
+            enrolled_at timestamptz NOT NULL DEFAULT now(), progress integer NOT NULL DEFAULT 0,
+            completed_at timestamptz, last_lesson_id uuid
+          );
+          CREATE TABLE public.lesson_progress (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL);
+          CREATE TABLE public.lessons (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), course_id uuid, is_published boolean DEFAULT true);
+          CREATE TABLE public.profiles (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL UNIQUE,
+            created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+            email text, account_type public.account_type NOT NULL DEFAULT 'student',
+            program_status text, program_slug text, student_id text, full_name text, bio text, avatar_url text
+          );
+          CREATE TABLE public.quiz_attempts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL);
+          CREATE TABLE public.quizzes (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.quiz_questions (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.application_events (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.project_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.faculty_lectures (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE public.faculty_members (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+
+          GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+          GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON public.enrollments TO authenticated;
+          GRANT SELECT ON public.courses TO authenticated;
+          GRANT SELECT, INSERT ON public.quiz_attempts TO authenticated;
+          GRANT SELECT ON public.faculty_lectures, public.faculty_members TO anon, authenticated;
+          GRANT INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+            ON public.application_events, public.applications, public.faculty_lectures, public.faculty_members TO anon;
+
+          ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.enrollments ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.lesson_progress ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.lessons ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.quiz_attempts ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.quizzes ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.quiz_questions ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.applications ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.application_events ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.project_requests ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.faculty_lectures ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.faculty_members ENABLE ROW LEVEL SECURITY;
+
+          CREATE POLICY "Anyone can view published courses" ON public.courses FOR SELECT TO anon, authenticated USING (published = true);
+          CREATE POLICY "Anyone can view departments" ON public.departments FOR SELECT TO public USING (true);
+          CREATE POLICY "Users can view own profile" ON public.profiles FOR SELECT TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Users can create own profile" ON public.profiles FOR INSERT TO public WITH CHECK (auth.uid() = user_id);
+          CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Users can view own roles" ON public.user_roles FOR SELECT TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Users can view own enrollments" ON public.enrollments FOR SELECT TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Users can enroll themselves" ON public.enrollments FOR INSERT TO public WITH CHECK (auth.uid() = user_id);
+          CREATE POLICY "Users can update own enrollments" ON public.enrollments FOR UPDATE TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Users can delete own enrollments" ON public.enrollments FOR DELETE TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Enrollment only in published courses" ON public.enrollments AS RESTRICTIVE
+            FOR INSERT TO public WITH CHECK (
+              public.has_role(auth.uid(), 'admin'::public.app_role)
+              OR EXISTS (SELECT 1 FROM public.courses c WHERE c.id = enrollments.course_id AND c.published = true)
+            );
+          CREATE POLICY "Users view own quiz attempts" ON public.quiz_attempts FOR SELECT TO public USING (auth.uid() = user_id);
+          CREATE POLICY "Users insert own quiz attempts" ON public.quiz_attempts FOR INSERT TO public WITH CHECK (auth.uid() = user_id);
+
+          CREATE FUNCTION public.guard_profile_student_id() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$
+          BEGIN
+            IF current_setting('app.student_id_assignment', true) IS DISTINCT FROM 'on' THEN
+              IF TG_OP = 'INSERT' THEN NEW.student_id := NULL; ELSE NEW.student_id := OLD.student_id; END IF;
+            END IF;
+            RETURN NEW;
+          END $$;
+          CREATE TRIGGER guard_profile_student_id BEFORE INSERT OR UPDATE OF student_id ON public.profiles
+            FOR EACH ROW EXECUTE FUNCTION public.guard_profile_student_id();
+
+          CREATE FUNCTION public.guard_enrollment_progress() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+          BEGIN
+            IF public.has_role(auth.uid(), 'admin'::public.app_role)
+               OR current_setting('app.progress_recalc', true) = 'on' THEN RETURN NEW; END IF;
+            IF TG_OP = 'INSERT' THEN NEW.progress := 0; NEW.completed_at := NULL;
+            ELSE NEW.progress := OLD.progress; NEW.completed_at := OLD.completed_at;
+              NEW.user_id := OLD.user_id; NEW.course_id := OLD.course_id; END IF;
+            RETURN NEW;
+          END $$;
+          CREATE TRIGGER guard_enrollment_progress BEFORE INSERT OR UPDATE ON public.enrollments
+            FOR EACH ROW EXECUTE FUNCTION public.guard_enrollment_progress();
+
+          CREATE FUNCTION public.guard_application_insert() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
+          BEGIN NEW.status := 'submitted'; RETURN NEW; END $$;
+          CREATE TRIGGER guard_application_insert BEFORE INSERT ON public.applications
+            FOR EACH ROW EXECUTE FUNCTION public.guard_application_insert();
+          CREATE FUNCTION public.guard_project_request_insert() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
+          BEGIN NEW.status := 'new'; RETURN NEW; END $$;
+          CREATE TRIGGER guard_project_request_insert BEFORE INSERT ON public.project_requests
+            FOR EACH ROW EXECUTE FUNCTION public.guard_project_request_insert();
+
+          CREATE FUNCTION public.grade_quiz() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+          BEGIN INSERT INTO public.quiz_attempts(user_id) VALUES (auth.uid()); END $$;
+          GRANT EXECUTE ON FUNCTION public.grade_quiz() TO authenticated;
+          SQL
+      - name: Apply migration twice and exercise live-shape policies
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261126170000_enable_missing_rls.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261126170000_enable_missing_rls.sql
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO public.courses(id, published) VALUES
+            ('10000000-0000-0000-0000-000000000001', true),
+            ('10000000-0000-0000-0000-000000000002', false);
+          INSERT INTO public.lessons(id, course_id, is_published)
+            VALUES ('20000000-0000-0000-0000-000000000001',
+                    '10000000-0000-0000-0000-000000000001', true);
+          DO $$
+          BEGIN
+            IF (SELECT permissive FROM pg_catalog.pg_policies
+                WHERE schemaname='public' AND tablename='enrollments'
+                  AND policyname='Enrollment only in published courses') <> 'RESTRICTIVE' THEN
+              RAISE EXCEPTION 'live baseline publication policy is not restrictive';
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policy p
+              WHERE p.polrelid='public.enrollments'::regclass
+                AND p.polname='Require published course for self-enrollment'
+                AND pg_catalog.obj_description(p.oid,'pg_policy') =
+                  'created by migration 20261126170000_enable_missing_rls') THEN
+              RAISE EXCEPTION 'new restrictive enrollment policy lacks rollback marker';
+            END IF;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          SET request.jwt.claim.sub = '30000000-0000-0000-0000-000000000001';
+          SET request.jwt.claim.email = 'student@example.test';
+          SET request.jwt.claim.role = 'authenticated';
+          SET ROLE authenticated;
+          DO $$
+          DECLARE _profile public.profiles; _enrollment public.enrollments;
+          BEGIN
+            INSERT INTO public.profiles(user_id,email,account_type,program_status,program_slug,student_id,full_name)
+            VALUES ('30000000-0000-0000-0000-000000000099','attacker@example.test','staff','active','admin-program','FAKE','Student')
+            RETURNING * INTO _profile;
+            IF _profile.user_id <> auth.uid() OR _profile.email <> 'student@example.test'
+              OR _profile.account_type <> 'student' OR _profile.program_status IS NOT NULL
+              OR _profile.program_slug IS NOT NULL OR _profile.student_id IS NOT NULL THEN
+              RAISE EXCEPTION 'profile INSERT accepted forged sensitive fields';
+            END IF;
+            INSERT INTO public.enrollments(user_id,course_id)
+              VALUES (auth.uid(),'10000000-0000-0000-0000-000000000001')
+              RETURNING * INTO _enrollment;
+            BEGIN
+              INSERT INTO public.enrollments(user_id,course_id)
+                VALUES (auth.uid(),'10000000-0000-0000-0000-000000000002');
+              RAISE EXCEPTION 'unpublished self-enrollment unexpectedly succeeded';
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN
+              INSERT INTO public.enrollments(user_id,course_id)
+                VALUES ('30000000-0000-0000-0000-000000000099','10000000-0000-0000-0000-000000000001');
+              RAISE EXCEPTION 'cross-user published enrollment unexpectedly succeeded';
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN
+              INSERT INTO public.quiz_attempts(user_id) VALUES (auth.uid());
+              RAISE EXCEPTION 'direct quiz attempt insertion unexpectedly succeeded';
+            EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            PERFORM public.grade_quiz();
+          END $$;
+          RESET ROLE;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f supabase/rollbacks/20261126170000_enable_missing_rls_rollback.sql
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies
+              WHERE schemaname='public' AND tablename='enrollments'
+                AND policyname='Enrollment only in published courses'
+                AND permissive='RESTRICTIVE') THEN
+              RAISE EXCEPTION 'rollback removed the pre-existing main-branch restrictive policy';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_catalog.pg_policies
+              WHERE schemaname='public' AND tablename='enrollments'
+                AND policyname='Require published course for self-enrollment') THEN
+              RAISE EXCEPTION 'rollback left the PR17 policy behind';
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger
+              WHERE tgname='guard_application_insert' AND NOT tgisinternal)
+              OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger
+              WHERE tgname='guard_project_request_insert' AND NOT tgisinternal) THEN
+              RAISE EXCEPTION 'rollback removed pre-existing main-branch triggers';
+            END IF;
+            IF NOT pg_catalog.has_table_privilege('authenticated','public.quiz_attempts','INSERT')
+              OR NOT pg_catalog.has_table_privilege('anon','public.application_events','INSERT') THEN
+              RAISE EXCEPTION 'rollback did not restore pre-migration grants';
+            END IF;
+          END $$;
+          SQL
