@@ -34,7 +34,10 @@ jobs:
             echo "::warning::Some advisories need separate compatibility review; the blocking audit remains below."
           }
       - name: Apply compatible Bun security updates
-        run: bun audit fix
+        run: |
+          bun audit fix || {
+            echo "::warning::Some Bun advisories need separate compatibility review; the blocking audit remains below."
+          }
       - name: Regenerate Bun lockfile from compatible npm updates
         run: bun install --lockfile-only
       - name: Commit updated lockfiles to this review branch
@@ -74,10 +77,6 @@ jobs:
             core.info(`Committed lockfile updates as ${commit.data.sha}`);
       - name: Install dependencies from the reconciled Bun lockfile
         run: bun install --frozen-lockfile
-      - name: Audit npm production dependency lockfile
-        run: npm audit --omit=dev
-      - name: Audit Bun production dependencies
-        run: bun audit --prod
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
@@ -86,3 +85,7 @@ jobs:
         run: bun run build
       - name: Verify SEO metadata, sitemap and social image
         run: node scripts/verify-seo-assets.mjs
+      - name: Audit npm production dependency lockfile
+        run: npm audit --omit=dev
+      - name: Audit Bun production dependencies
+        run: bun audit --prod
