@@ -25,6 +25,7 @@ export interface FacultyProfile {
   expertise: string[];
   bio: string;
   profileUrl: string;
+  verificationUrls?: string[];
   relationshipStatus: RelationshipStatus;
   schools: string[];
   courses: string[];
@@ -90,14 +91,15 @@ export const faculty: FacultyProfile[] = [
     id: "vukosi-marivate",
     slug: "vukosi-marivate",
     name: "Vukosi Marivate",
-    title: "Professor of Computer Science; ABSA UP Chair of Data Science; Director of AfriDSAI",
+    title: "Professor of Computer Science; ABSA UP Chair of Data Science",
     affiliation: "University of Pretoria",
     region: "Africa",
     country: "South Africa",
     expertise: ["Machine Learning", "Natural Language Processing", "Data Science for Development"],
     bio:
-      "Vukosi Marivate is a Professor of Computer Science, holds the ABSA UP Chair of Data Science, and directs the African Institute of Data Science and Artificial Intelligence (AfriDSAI) at the University of Pretoria. His research focuses on machine learning and natural language processing for African and low-resource languages. Details per his official University of Pretoria staff profile.",
-    profileUrl: "https://www.up.ac.za/computer-science/staff-profiles/vukosi-marivate",
+      "Vukosi Marivate is a professor of computer science and the ABSA UP Chair of Data Science at the University of Pretoria, working on machine learning, natural language processing and data science applied to African contexts. Details per his official University of Pretoria staff profile.",
+    profileUrl: "https://www.cs.up.ac.za/user/vmarivate/",
+    verificationUrls: ["https://www.up.ac.za/afridsai/staff", "https://www.up.ac.za/news/ups-prof-vukosi-marivate-marks-six-years-absa-chair-of-data-science"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["artificial-intelligence", "data-cybersecurity"],
     courses: ["applied-machine-learning", "llm-engineering", "data-analysis-foundations"],
@@ -107,14 +109,15 @@ export const faculty: FacultyProfile[] = [
     id: "nelishia-pillay",
     slug: "nelishia-pillay",
     name: "Nelishia Pillay",
-    title: "Professor of Computer Science",
+    title: "Professor of Computer Science; NRF/DSI SARChI Chair in AI for Sustainable Development; MultiChoice Joint Chair in Machine Learning",
     affiliation: "University of Pretoria",
     region: "Africa",
     country: "South Africa",
     expertise: ["Machine Learning", "AI for Sustainable Development", "Optimisation"],
     bio:
-      "Nelishia Pillay is a Professor in the Department of Computer Science at the University of Pretoria. She holds the NRF/DSI SARChI Chair in Artificial Intelligence for Sustainable Development and the MultiChoice Joint Chair in Machine Learning. Details per her official University of Pretoria profile.",
-    profileUrl: "https://www.cs.up.ac.za/cs/npillay/",
+      "Nelishia Pillay is a Professor in the Department of Computer Science at the University of Pretoria. She holds the NRF/DSI SARChI Chair in Artificial Intelligence for Sustainable Development and the MultiChoice Joint Chair in Machine Learning. Details per her official University of Pretoria staff profile and institutional research-chair pages.",
+    profileUrl: "https://www.cs.up.ac.za/user/npillay",
+    verificationUrls: ["https://www.up.ac.za/news/womenofup-how-prof-nelishia-pillay-using-power-of-ai-solve-real-world-problems"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["artificial-intelligence", "digital-business"],
     courses: ["applied-machine-learning", "ai-for-business-leaders"],
@@ -158,13 +161,13 @@ export const faculty: FacultyProfile[] = [
     id: "benjamin-rosman",
     slug: "benjamin-rosman",
     name: "Benjamin Rosman",
-    title: "Professor; Director of the Wits Machine Intelligence and Neural Discovery (MIND) Institute",
+    title: "Professor, School of Computer Science and Applied Mathematics",
     affiliation: "University of the Witwatersrand",
     region: "Africa",
     country: "South Africa",
     expertise: ["Robotics", "Reinforcement Learning", "Decision Making"],
     bio:
-      "Benjamin Rosman is a Professor in the School of Computer Science and Applied Mathematics at the University of the Witwatersrand, where he directs the MIND Institute and leads the RAIL Laboratory. His research focuses on reinforcement learning, robotics and autonomous decision making. Details per his official Wits profile.",
+      "Benjamin Rosman works on robotics, reinforcement learning and machine decision making at the University of the Witwatersrand. Details per his official Wits profile.",
     profileUrl: "https://www.wits.ac.za/people/academic-a-z-listing/r/benjaminrosman1witsacza/",
     relationshipStatus: "Distinguished Scholar",
     schools: ["robotics-iot", "artificial-intelligence"],
