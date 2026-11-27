@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
@@ -28,9 +28,52 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install dependencies from the committed Bun lockfile
         run: bun install --frozen-lockfile
-      - name: Audit production dependencies
+      - name: Apply compatible npm security updates
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts || {
+            echo "::warning::Some advisories need separate compatibility review; the blocking audit remains below."
+          }
+      - name: Regenerate Bun lockfile from compatible npm updates
+        run: bun install --lockfile-only
+      - name: Commit updated lockfiles to this review branch
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const status = execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" });
+            if (!status.trim()) {
+              core.info("No lockfile changes to commit.");
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const branch = context.payload.pull_request.head.ref;
+            const ref = await github.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
+            const parentSha = ref.data.object.sha;
+            const parent = await github.rest.git.getCommit({ owner, repo, commit_sha: parentSha });
+            const treeEntries = [];
+            for (const path of ["package-lock.json", "bun.lock"]) {
+              const blob = await github.rest.git.createBlob({
+                owner, repo, content: fs.readFileSync(path, "utf8"), encoding: "utf-8"
+              });
+              treeEntries.push({ path, mode: "100644", type: "blob", sha: blob.data.sha });
+            }
+            const tree = await github.rest.git.createTree({
+              owner, repo, base_tree: parent.data.tree.sha, tree: treeEntries
+            });
+            const commit = await github.rest.git.createCommit({
+              owner, repo, message: "chore(deps): apply compatible production security fixes",
+              tree: tree.data.sha, parents: [parentSha]
+            });
+            await github.rest.git.updateRef({
+              owner, repo, ref: `heads/${branch}`, sha: commit.data.sha, force: false
+            });
+            core.info(`Committed lockfile updates as ${commit.data.sha}`);
+      - name: Audit npm production dependency lockfile
+        run: npm audit --omit=dev
+      - name: Audit Bun production dependencies
         run: bun audit --prod
-        continue-on-error: true
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
