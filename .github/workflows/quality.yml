@@ -26,8 +26,8 @@ jobs:
           node-version: 20
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
-      - name: Install dependencies from the committed Bun lockfile
-        run: bun install --frozen-lockfile
+      - name: Refresh Bun lockfile from the existing package manifest
+        run: bun install --lockfile-only
       - name: Apply compatible npm security updates
         run: |
           npm audit fix --package-lock-only --ignore-scripts || {
@@ -70,6 +70,8 @@ jobs:
               owner, repo, ref: `heads/${branch}`, sha: commit.data.sha, force: false
             });
             core.info(`Committed lockfile updates as ${commit.data.sha}`);
+      - name: Install dependencies from the reconciled Bun lockfile
+        run: bun install --frozen-lockfile
       - name: Audit npm production dependency lockfile
         run: npm audit --omit=dev
       - name: Audit Bun production dependencies
