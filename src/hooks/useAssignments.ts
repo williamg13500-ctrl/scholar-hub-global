@@ -147,7 +147,7 @@ export const useSaveSubmission = () => {
         return data;
       }
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-submission", variables.assignmentId, user?.id] });
     },
   });
