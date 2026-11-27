@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { type LucideIcon, Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2, Inbox, GraduationCap, Video } from "lucide-react";
 import { toast } from "sonner";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
-import { useAuth } from "@/hooks/useAuth";
 import AdmissionsQueue from "@/components/admin/AdmissionsQueue";
 import AdminGuard from "@/components/admin/AdminGuard";
 import { FacultyAdmin, LecturesAdmin } from "@/components/admin/FacultyLecturesAdmin";
