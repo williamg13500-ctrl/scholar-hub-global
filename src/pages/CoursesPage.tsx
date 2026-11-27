@@ -19,13 +19,13 @@ const CoursesPage = () => {
   const [query, setQuery] = useState("");
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
 
-  const courses = catalog.data ?? [];
+  const courses = useMemo(() => catalog.data ?? [], [catalog.data]);
   const subjects = useMemo(
     () => Array.from(new Set(courses.map((c) => c.subject ?? c.category))).sort(),
     [courses],
   );
   const enrolled = useMemo(
-    () => new Map((enrollments as any[]).map((e) => [e.course_id, e])),
+    () => new Map(enrollments.map((e) => [e.course_id, e])),
     [enrollments],
   );
 
@@ -48,8 +48,8 @@ const CoursesPage = () => {
     try {
       await enroll.mutateAsync(courseId);
       toast.success("Enrolled — open the course to start Lesson 1");
-    } catch (e: any) {
-      toast.error(e.message || "Could not enroll");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not enroll");
     } finally {
       setEnrollingId(null);
     }

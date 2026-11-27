@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2, Inbox } from "lucide-react";
+import { type LucideIcon, Plus, Trash2, BookOpen, Users, Layers, FileText, Save, X, ClipboardList, CheckCircle2, Loader2, Inbox, GraduationCap, Video } from "lucide-react";
 import { toast } from "sonner";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
-import { useAuth } from "@/hooks/useAuth";
 import AdmissionsQueue from "@/components/admin/AdmissionsQueue";
 import AdminGuard from "@/components/admin/AdminGuard";
 import { FacultyAdmin, LecturesAdmin } from "@/components/admin/FacultyLecturesAdmin";
-import { GraduationCap, Video } from "lucide-react";
+import type { Tables } from "@/integrations/supabase/types";
 
 type Tab = "admissions" | "faculty" | "lectures" | "courses" | "lessons" | "departments" | "users" | "assignments";
+type SubmissionWithProfile = Tables<"submissions"> & {
+  profiles: Pick<Tables<"profiles">, "id" | "full_name" | "email"> | null;
+};
 
 const AdminPage = () => (
   <AdminGuard>
@@ -21,7 +23,7 @@ const AdminPage = () => (
 const AdminPanel = () => {
   const [tab, setTab] = useState<Tab>("admissions");
 
-  const tabs: { key: Tab; label: string; icon: any }[] = [
+  const tabs: { key: Tab; label: string; icon: LucideIcon }[] = [
     { key: "admissions", label: "Admissions", icon: Inbox },
     { key: "courses", label: "Courses", icon: BookOpen },
     { key: "lessons", label: "Lessons", icon: FileText },
@@ -71,8 +73,8 @@ const AdminPanel = () => {
 };
 
 const AdminCourses = () => {
-  const [courses, setCourses] = useState<any[]>([]);
-  const [departments, setDepartments] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Tables<"courses">[]>([]);
+  const [departments, setDepartments] = useState<Tables<"departments">[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: "", description: "", instructor: "", duration: "", level: "Beginner", department_id: "", is_live: true });
 
@@ -84,14 +86,14 @@ const AdminCourses = () => {
       ]);
       setCourses(c || []);
       setDepartments(d || []);
-      if (d && d.length > 0 && !form.department_id) setForm(f => ({ ...f, department_id: d[0].id }));
+      if (d && d.length > 0) setForm((f) => f.department_id ? f : { ...f, department_id: d[0].id });
     };
     fetch();
   }, []);
 
   const handleCreate = async () => {
     if (!form.title || !form.department_id) { toast.error("Title and department required"); return; }
-    const { data, error } = await supabase.from("courses").insert(form as any).select().single();
+    const { data, error } = await supabase.from("courses").insert(form).select().single();
     if (error) { toast.error(error.message); return; }
     setCourses([data, ...courses]);
     setShowForm(false);
@@ -167,9 +169,9 @@ const AdminCourses = () => {
 };
 
 const AdminLessons = () => {
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Tables<"courses">[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<string>("");
-  const [lessons, setLessons] = useState<any[]>([]);
+  const [lessons, setLessons] = useState<Tables<"lessons">[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: "", content: "", video_url: "", order_index: 0 });
 
@@ -179,7 +181,7 @@ const AdminLessons = () => {
 
   useEffect(() => {
     if (!selectedCourse) return;
-    (supabase as any).from("lessons").select("*").eq("course_id", selectedCourse).order("order_index").then(({ data }: any) => {
+    supabase.from("lessons").select("*").eq("course_id", selectedCourse).order("order_index").then(({ data }) => {
       setLessons(data || []);
       setForm(f => ({ ...f, order_index: (data || []).length }));
     });
@@ -187,7 +189,7 @@ const AdminLessons = () => {
 
   const handleCreate = async () => {
     if (!form.title || !selectedCourse) { toast.error("Title required"); return; }
-    const { data, error } = await (supabase as any).from("lessons").insert({ ...form, course_id: selectedCourse }).select().single();
+    const { data, error } = await supabase.from("lessons").insert({ ...form, course_id: selectedCourse }).select().single();
     if (error) { toast.error(error.message); return; }
     setLessons([...lessons, data]);
     setShowForm(false);
@@ -196,9 +198,9 @@ const AdminLessons = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await (supabase as any).from("lessons").delete().eq("id", id);
+    const { error } = await supabase.from("lessons").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
-    setLessons(lessons.filter((l: any) => l.id !== id));
+    setLessons(lessons.filter((l) => l.id !== id));
     toast.success("Lesson deleted");
   };
 
@@ -208,7 +210,7 @@ const AdminLessons = () => {
 
       <select value={selectedCourse} onChange={e => setSelectedCourse(e.target.value)} className="mb-6 w-full rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none">
         <option value="">Select a course...</option>
-        {courses.map((c: any) => <option key={c.id} value={c.id}>{c.title}</option>)}
+        {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
       </select>
 
       {selectedCourse && (
@@ -234,7 +236,7 @@ const AdminLessons = () => {
           )}
 
           <div className="space-y-3">
-            {lessons.map((lesson: any) => (
+            {lessons.map((lesson) => (
               <div key={lesson.id} className="flex items-center justify-between gradient-card rounded-xl border border-border/50 p-4">
                 <div>
                   <h3 className="font-heading text-sm font-semibold text-foreground">{lesson.order_index}. {lesson.title}</h3>
@@ -251,7 +253,7 @@ const AdminLessons = () => {
 };
 
 const AdminDepartments = () => {
-  const [departments, setDepartments] = useState<any[]>([]);
+  const [departments, setDepartments] = useState<Tables<"departments">[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", description: "" });
 
@@ -261,7 +263,7 @@ const AdminDepartments = () => {
 
   const handleCreate = async () => {
     if (!form.name) { toast.error("Name required"); return; }
-    const { data, error } = await supabase.from("departments").insert(form as any).select().single();
+    const { data, error } = await supabase.from("departments").insert(form).select().single();
     if (error) { toast.error(error.message); return; }
     setDepartments([...departments, data]);
     setShowForm(false);
@@ -312,8 +314,8 @@ const AdminDepartments = () => {
 };
 
 const AdminUsers = () => {
-  const [profiles, setProfiles] = useState<any[]>([]);
-  const [enrollments, setEnrollments] = useState<any[]>([]);
+  const [profiles, setProfiles] = useState<Tables<"profiles">[]>([]);
+  const [enrollments, setEnrollments] = useState<Tables<"enrollments">[]>([]);
 
   useEffect(() => {
     const fetch = async () => {
@@ -353,7 +355,7 @@ const AdminUsers = () => {
 };
 
 const AdminAssignments = () => {
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Pick<Tables<"courses">, "id" | "title">[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<string>("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -371,7 +373,6 @@ const AdminAssignments = () => {
   const { data: submissions = [] } = useAssignmentSubmissions(selectedAssignment || undefined);
   const { create, update, remove } = useManageAssignment();
   const grade = useGradeSubmission();
-  const { user } = useAuth();
 
   useEffect(() => {
     supabase.from("courses").select("id, title").order("title").then(({ data }) => setCourses(data || []));
@@ -395,8 +396,8 @@ const AdminAssignments = () => {
       await create.mutateAsync({ ...form, due_date: form.due_date || null, course_id: selectedCourse });
       toast.success("Assignment created!");
       resetForm();
-    } catch (e: any) {
-      toast.error(e.message || "Could not create assignment");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not create assignment");
     }
   };
 
@@ -406,8 +407,8 @@ const AdminAssignments = () => {
       await update.mutateAsync({ id: editingId, ...form, due_date: form.due_date || null });
       toast.success("Assignment updated!");
       resetForm();
-    } catch (e: any) {
-      toast.error(e.message || "Could not update assignment");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not update assignment");
     }
   };
 
@@ -416,8 +417,8 @@ const AdminAssignments = () => {
       await remove.mutateAsync(id);
       toast.success("Assignment deleted");
       if (selectedAssignment === id) setSelectedAssignment(null);
-    } catch (e: any) {
-      toast.error(e.message || "Could not delete assignment");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not delete assignment");
     }
   };
 
@@ -425,12 +426,12 @@ const AdminAssignments = () => {
     try {
       await update.mutateAsync({ id, published: !published });
       toast.success(published ? "Assignment unpublished" : "Assignment published");
-    } catch (e: any) {
-      toast.error(e.message || "Could not update assignment");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not update assignment");
     }
   };
 
-  const startEdit = (assignment: any) => {
+  const startEdit = (assignment: Tables<"assignments">) => {
     setEditingId(assignment.id);
     setForm({
       title: assignment.title,
@@ -567,7 +568,7 @@ const AdminAssignments = () => {
                       <p className="text-sm text-muted-foreground">No submissions yet.</p>
                     ) : (
                       <div className="space-y-3">
-                        {submissions.map((sub: any) => (
+                        {submissions.map((sub) => (
                           <SubmissionGrader
                             key={sub.id}
                             submission={sub}
@@ -591,7 +592,7 @@ const AdminAssignments = () => {
   );
 };
 
-const SubmissionGrader = ({ submission, maxPoints, onGrade }: { submission: any; maxPoints: number; onGrade: (grade: number, feedback: string) => Promise<void> }) => {
+const SubmissionGrader = ({ submission, maxPoints, onGrade }: { submission: SubmissionWithProfile; maxPoints: number; onGrade: (grade: number, feedback: string) => Promise<void> }) => {
   const [grade, setGrade] = useState<number>(submission.grade ?? 0);
   const [feedback, setFeedback] = useState<string>(submission.feedback || "");
   const [saving, setSaving] = useState(false);

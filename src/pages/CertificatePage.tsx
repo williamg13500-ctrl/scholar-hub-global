@@ -26,7 +26,7 @@ const CertificatePage = () => {
   useEffect(() => {
     if (!certificateId || !user) return;
     (async () => {
-      const { data: cert } = await (supabase as any)
+      const { data: cert } = await supabase
         .from("certificates")
         .select("id, certificate_number, issued_at, course_id")
         .eq("id", certificateId)
@@ -45,8 +45,8 @@ const CertificatePage = () => {
         id: cert.id,
         certificate_number: cert.certificate_number,
         issued_at: cert.issued_at,
-        course: course as any,
-        fullName: (profile as any)?.full_name || user.email || "Student",
+        course,
+        fullName: profile?.full_name || user.email || "Student",
       });
       setLoadingData(false);
     })();

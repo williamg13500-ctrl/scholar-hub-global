@@ -17,7 +17,7 @@ export default defineTool({
       .order("enrolled_at", { ascending: false })
       .limit(100);
     if (error) throw new ToolError("Could not load your courses.");
-    const courses = (data ?? []).map((e: any) => ({
+    const courses = (data ?? []).map((e) => ({
       course_id: String(e.course_id),
       title: String(e.courses?.title ?? "Untitled course"),
       code: e.courses?.catalog_code ? String(e.courses.catalog_code) : null,

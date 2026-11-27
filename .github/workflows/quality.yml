@@ -31,6 +31,8 @@ jobs:
       - name: Audit production dependencies
         run: bun audit --prod
         continue-on-error: true
+      - name: Run lint
+        run: bun run lint -- --max-warnings=0
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check

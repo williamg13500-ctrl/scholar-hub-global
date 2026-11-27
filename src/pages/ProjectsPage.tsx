@@ -46,8 +46,8 @@ const ProjectsPage = () => {
       toast.success("Project request sent — our team will reach out.");
       setForm({ project_name: "", project_type: "web_app", description: "", budget_range: "", timeline: "" });
       setOpen(false);
-    } catch (err: any) {
-      toast.error(err.message || "Could not send request");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not send request");
     }
   };
 

@@ -3,11 +3,12 @@ import { motion } from "framer-motion";
 import { Brain, CheckCircle2, XCircle, RefreshCw, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { LessonQuiz as Quiz, useSubmitQuizAttempt } from "@/hooks/useAcademy";
+import type { Tables } from "@/integrations/supabase/types";
 
 interface Props {
   quiz: Quiz;
   lessonId: string;
-  attempts: any[];
+  attempts: Tables<"quiz_attempts">[];
   onGraded: () => void;
 }
 
@@ -43,8 +44,8 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
       toast[r.passed ? "success" : "message"](
         r.passed ? `Passed with ${r.percent}%` : `Scored ${r.percent}% — ${quiz.passing_score}% needed to pass`,
       );
-    } catch (e: any) {
-      toast.error(e.message || "Could not save your attempt. Please try again.");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not save your attempt. Please try again.");
     }
   };
 

@@ -66,8 +66,8 @@ const CourseDetailPage = () => {
       await enroll.mutateAsync(data.course.id);
       await query.refetch();
       toast.success("Enrolled — start with Lesson 1");
-    } catch (e: any) {
-      toast.error(e.message || "Could not enroll");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not enroll");
     }
   };
 
@@ -221,7 +221,7 @@ const CourseDetailPage = () => {
                     </div>
                     {m.description && <p className="mb-3 text-xs text-muted-foreground">{m.description}</p>}
                     <div className="space-y-2">
-                      {m.lessons.map((lesson, li) => {
+                      {m.lessons.map((lesson) => {
                         const globalIndex = data.lessons.findIndex((l) => l.id === lesson.id);
                         const prev = globalIndex > 0 ? data.lessons[globalIndex - 1] : null;
                         const unlocked = !prev || prev.requirementsMet || prev.markedComplete;
@@ -282,7 +282,7 @@ const CourseDetailPage = () => {
                   <ClipboardList size={20} className="mr-2 inline" /> Projects ({assignments.length})
                 </h2>
                 <div className="space-y-3">
-                  {assignments.map((a: any) => (
+                  {assignments.map((a) => (
                     <Link
                       key={a.id}
                       to={`/portal/courses/${data.course.id}/assignments/${a.id}`}
