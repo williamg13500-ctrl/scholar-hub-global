@@ -31,6 +31,11 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Regenerate npm lockfile without changing package ranges
         run: npm install --package-lock-only --ignore-scripts
+      - name: Apply compatible npm security updates
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts || {
+            echo "::warning::Some remaining advisories need a separate compatibility decision; the blocking audit in the generated PR will still fail until resolved."
+          }
       - name: Regenerate Bun lockfile without changing package ranges
         run: bun install --lockfile-only
       - name: Create a reviewable lockfile reconciliation pull request
