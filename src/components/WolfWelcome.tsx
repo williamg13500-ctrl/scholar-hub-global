@@ -14,7 +14,7 @@ import wolfVideoAsset from "@/assets/media/wolf-welcome.mp4.asset.json";
  * component gracefully degrades to the cinematic poster artwork — it never
  * pretends a video exists.
  */
-export const WELCOME_VIDEO = {
+const WELCOME_VIDEO = {
   mp4: (wolfVideoAsset as { url: string }).url,
   webm: "",
   poster: wolfPoster,
