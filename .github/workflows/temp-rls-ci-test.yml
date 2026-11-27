@@ -87,7 +87,10 @@ jobs:
           GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
           GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
           GRANT SELECT, INSERT, UPDATE, DELETE ON public.enrollments TO authenticated;
+          GRANT SELECT ON public.courses TO authenticated;
           GRANT SELECT, INSERT ON public.quiz_attempts TO authenticated;
+          CREATE POLICY "Anyone can view published courses" ON public.courses
+            FOR SELECT TO anon, authenticated USING (published = true);
           GRANT SELECT ON public.faculty_lectures, public.faculty_members TO anon, authenticated;
           GRANT INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
             ON public.application_events, public.applications, public.faculty_lectures, public.faculty_members TO anon;
