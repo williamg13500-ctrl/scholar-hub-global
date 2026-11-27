@@ -13,16 +13,16 @@ export default defineTool({
     const uid = ctx.getUserId()!;
     const { data: enr, error: e1 } = await db.from("enrollments").select("course_id").eq("user_id", uid);
     if (e1) throw new ToolError("Could not load your assignments.");
-    const ids = (enr ?? []).map((r: any) => r.course_id);
+    const ids = (enr ?? []).map((r) => r.course_id);
     if (ids.length === 0) return { content: [{ type: "text", text: "No assignments — you are not enrolled in any courses." }], structuredContent: { assignments: [] } };
     const [{ data: asg, error: e2 }, { data: subs, error: e3 }] = await Promise.all([
       db.from("assignments").select("id, title, due_date, max_points, course_id, courses(title)").in("course_id", ids).eq("published", true).order("due_date").limit(200),
       db.from("submissions").select("assignment_id, status, grade, submitted_at").eq("user_id", uid),
     ]);
     if (e2 || e3) throw new ToolError("Could not load your assignments.");
-    const byId = new Map((subs ?? []).map((s: any) => [s.assignment_id, s]));
-    const assignments = (asg ?? []).map((a: any) => {
-      const s: any = byId.get(a.id);
+    const byId = new Map((subs ?? []).map((s) => [s.assignment_id, s]));
+    const assignments = (asg ?? []).map((a) => {
+      const s = byId.get(a.id);
       return {
         assignment_id: String(a.id),
         title: String(a.title),

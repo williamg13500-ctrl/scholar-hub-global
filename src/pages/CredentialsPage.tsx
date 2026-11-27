@@ -40,7 +40,7 @@ const CredentialsPage = () => {
 
       {certificates && certificates.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {certificates.map((c: any) => (
+          {certificates.map((c) => (
             <Link
               key={c.id}
               to={`/certificates/${c.id}`}

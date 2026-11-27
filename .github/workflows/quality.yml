@@ -15,6 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Every check below is blocking; release approval requires all to pass.
+  # The committed Bun lockfile is installed frozen to prevent CI-only dependency drift.
+  # Security overrides are pinned to the patched versions in the lockfile.
+  # Generated bundles are excluded; their maintained source remains linted.
+  # TypeScript data access is checked against the generated Supabase schema.
   test-and-build:
     runs-on: ubuntu-latest
     steps:
@@ -28,9 +33,10 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install dependencies from the committed Bun lockfile
         run: bun install --frozen-lockfile
-      - name: Audit production dependencies
-        run: bun audit --prod
-        continue-on-error: true
+      - name: Audit all dependencies
+        run: bun audit
+      - name: Run lint
+        run: bun run lint
       - name: Run tests
         run: bun run test
       - name: Run TypeScript check
@@ -39,3 +45,8 @@ jobs:
         run: bun run build
       - name: Verify SEO metadata, sitemap and social image
         run: node scripts/verify-seo-assets.mjs
+      - name: Verify live production sitemap and critical routes
+        run: node scripts/verify-production-sitemap.mjs
+      - name: Verify faculty identities against official profiles
+        if: always()
+        run: bun scripts/verify-faculty-integrity.mjs
