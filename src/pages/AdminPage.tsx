@@ -86,7 +86,7 @@ const AdminCourses = () => {
       ]);
       setCourses(c || []);
       setDepartments(d || []);
-      if (d && d.length > 0 && !form.department_id) setForm(f => ({ ...f, department_id: d[0].id }));
+      if (d && d.length > 0) setForm((f) => f.department_id ? f : { ...f, department_id: d[0].id });
     };
     fetch();
   }, []);
