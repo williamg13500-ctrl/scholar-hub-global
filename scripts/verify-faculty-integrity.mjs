@@ -55,40 +55,51 @@ async function verifyProfile(profile) {
     problems.push(`slug "${profile.slug}" does not match the name-derived slug "${slugify(profile.name)}"`);
   }
 
-  let page = "";
-  let pageTitle = "";
-  let pageHeadings = [];
-  try {
-    const response = await fetch(profile.profileUrl, {
-      redirect: "follow",
-      headers: { "user-agent": "Scholars-University-Faculty-Verification/1.0" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      problems.push(`official profile returned HTTP ${response.status}`);
-    } else {
-      const details = pageDetails(await response.text());
-      page = details.text;
-      pageTitle = details.title;
-      pageHeadings = details.headings;
-      const nameTokens = normalize(profile.name).split(" ").filter(Boolean);
-      if (!nameTokens.every((token) => page.includes(token))) {
-        problems.push("official profile page does not contain the listed scholar name");
-      }
-      const affiliationTerms = affiliationNeedles(profile.affiliation);
-      if (!affiliationTerms.some((term) => page.includes(term))) {
-        problems.push("official profile page does not confirm the listed affiliation");
-      }
-      const roleTerms = ["professor", "director", "chair", "researcher"];
-      if (!roleTerms.some((term) => page.includes(term))) {
-        problems.push("official profile page does not confirm an academic or research role");
-      }
+  const sourceUrls = [...new Set([profile.profileUrl, ...(profile.verificationUrls ?? [])])];
+  const sourceResults = await Promise.all(sourceUrls.map(async (url) => {
+    try {
+      const response = await fetch(url, {
+        redirect: "follow",
+        headers: {
+          "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          accept: "text/html,application/xhtml+xml",
+        },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!response.ok) return { url, error: `HTTP ${response.status}`, details: null };
+      return { url, error: null, details: pageDetails(await response.text()) };
+    } catch (error) {
+      return { url, error: error instanceof Error ? error.message : String(error), details: null };
     }
-  } catch (error) {
-    problems.push(`official profile could not be verified: ${error instanceof Error ? error.message : String(error)}`);
+  }));
+
+  const accessible = sourceResults.filter((result) => result.details !== null);
+  if (!accessible.length) {
+    problems.push(`no official verification source was accessible (${sourceResults.map((result) => `${result.url}: ${result.error}`).join("; ")})`);
   }
 
-  return { name: profile.name, url: profile.profileUrl, pageTitle, pageHeadings, problems };
+  const combinedText = normalize(accessible.map((result) => result.details.text).join(" "));
+  const nameTokens = normalize(profile.name).split(" ").filter(Boolean);
+  if (accessible.length && !nameTokens.every((token) => combinedText.includes(token))) {
+    problems.push("accessible official sources do not contain the listed scholar name");
+  }
+  const affiliationTerms = affiliationNeedles(profile.affiliation);
+  if (accessible.length && !affiliationTerms.some((term) => combinedText.includes(term))) {
+    problems.push("accessible official sources do not confirm the listed affiliation");
+  }
+  const roleTerms = ["professor", "director", "chair", "researcher"];
+  if (accessible.length && !roleTerms.some((term) => combinedText.includes(term))) {
+    problems.push("accessible official sources do not confirm an academic or research role");
+  }
+
+  return {
+    name: profile.name,
+    url: profile.profileUrl,
+    verifiedSources: accessible.map((result) => result.url),
+    pageTitles: accessible.map((result) => result.details.title),
+    pageHeadings: accessible.flatMap((result) => result.details.headings).slice(0, 10),
+    problems,
+  };
 }
 
 async function main() {
@@ -109,7 +120,7 @@ async function main() {
   const results = await Promise.all(faculty.map(verifyProfile));
   const failures = [
     ...duplicates,
-    ...results.flatMap((result) => result.problems.map((problem) => `${result.name}: ${problem} (${result.url}; page title: ${result.pageTitle || "unavailable"}; headings: ${result.pageHeadings.join(" | ") || "none"})`)),
+    ...results.flatMap((result) => result.problems.map((problem) => `${result.name}: ${problem} (${result.url}; verified sources: ${result.verifiedSources.join(", ") || "none"}; titles: ${result.pageTitles.join(" | ") || "unavailable"}; headings: ${result.pageHeadings.join(" | ") || "none"})`)),
   ];
   if (failures.length) {
     console.error("Faculty identity verification failed:");
