@@ -25,7 +25,7 @@ const CoursesPage = () => {
     [courses],
   );
   const enrolled = useMemo(
-    () => new Map((enrollments as any[]).map((e) => [e.course_id, e])),
+    () => new Map(enrollments.map((e) => [e.course_id, e])),
     [enrollments],
   );
 
@@ -48,8 +48,8 @@ const CoursesPage = () => {
     try {
       await enroll.mutateAsync(courseId);
       toast.success("Enrolled — open the course to start Lesson 1");
-    } catch (e: any) {
-      toast.error(e.message || "Could not enroll");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not enroll");
     } finally {
       setEnrollingId(null);
     }
