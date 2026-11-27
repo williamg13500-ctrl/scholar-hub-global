@@ -334,8 +334,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Regenerate npm lock metadata and refresh compatible versions
-        run: npm install --package-lock-only --ignore-scripts
+      - name: Apply non-breaking npm advisory fixes to lockfile only
+        run: npm audit fix --package-lock-only --ignore-scripts
       - name: Clean install from refreshed npm lockfile
         run: npm ci
       - name: Validate top-level dependency tree
