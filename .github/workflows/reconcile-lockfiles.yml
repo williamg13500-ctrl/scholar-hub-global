@@ -1,0 +1,51 @@
+name: Reconcile dependency lockfiles
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "bun.lock"
+      - ".github/workflows/reconcile-lockfiles.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  reconcile:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Regenerate npm lockfile without changing package ranges
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Regenerate Bun lockfile without changing package ranges
+        run: bun install --lockfile-only
+      - name: Create a reviewable lockfile reconciliation pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: security/reconciled-lockfiles
+          base: main
+          commit-message: "chore(deps): reconcile npm and Bun lockfiles"
+          title: "Reconcile npm and Bun dependency lockfiles"
+          body: |
+            Regenerate both committed lockfiles from the existing package.json semver ranges.
+            No forced major upgrades or package manifest changes are included.
+            The blocking npm and Bun production audits must pass before merge.
+          add-paths: |
+            package-lock.json
+            bun.lock
+            .github/workflows/quality.yml
