@@ -27,7 +27,9 @@ serve(async (req) => {
     }
 
     const body = await req.json();
-    const lessonContext = body?.lessonContext;
+    const rawLessonId = typeof body?.lessonId === "string" ? body.lessonId.trim() : "";
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const lessonId = UUID_RE.test(rawLessonId) ? rawLessonId : null;
     // Only user/assistant turns with plain text are accepted; the system prompt is server-owned.
     const rawMessages: unknown[] = Array.isArray(body?.messages) ? body.messages.slice(-30) : [];
     const messages = rawMessages
@@ -55,28 +57,57 @@ You help students with:
 
 Keep answers clear, encouraging, and concise. Use markdown formatting.`;
 
-    const lessonPrompt = lessonContext
-      ? `
+    // Load lesson context server-side using the caller's authenticated client so RLS applies
+    // and untrusted client text can never be injected into the system prompt.
+    let lessonPrompt = "";
+    if (lessonId) {
+      const { data: lesson } = await supabase
+        .from("lessons")
+        .select("id, title, objective, content, order_index, course_id, module_id")
+        .eq("id", lessonId)
+        .maybeSingle();
+
+      if (lesson) {
+        const [courseRes, moduleRes, prevRes] = await Promise.all([
+          supabase.from("courses").select("title").eq("id", lesson.course_id).maybeSingle(),
+          lesson.module_id
+            ? supabase.from("modules").select("title").eq("id", lesson.module_id).maybeSingle()
+            : Promise.resolve({ data: null }),
+          supabase
+            .from("lessons")
+            .select("title")
+            .eq("course_id", lesson.course_id)
+            .lt("order_index", lesson.order_index)
+            .order("order_index", { ascending: true })
+            .limit(25),
+        ]);
+
+        const courseTitle = courseRes.data?.title ?? "Unknown";
+        const moduleTitle = moduleRes.data?.title ?? "n/a";
+        const previousLessons = (prevRes.data ?? []).map((l: { title: string }) => l.title);
+
+        lessonPrompt = `
 
 You are tutoring INSIDE a specific lesson. Ground every answer in this lesson; do not answer as a generic chatbot.
 
-Course: ${lessonContext.courseTitle ?? "Unknown"}
-Module: ${lessonContext.moduleTitle ?? "n/a"}
-Lesson: ${lessonContext.lessonTitle ?? "Unknown"}
-Learning objective: ${lessonContext.objective ?? "n/a"}
-Previously covered lessons: ${(lessonContext.previousLessons ?? []).join("; ") || "none"}
+Course: ${courseTitle}
+Module: ${moduleTitle}
+Lesson: ${lesson.title ?? "Unknown"}
+Learning objective: ${lesson.objective ?? "n/a"}
+Previously covered lessons: ${previousLessons.join("; ") || "none"}
 
 LESSON CONTENT (authoritative source):
 """
-${(lessonContext.lessonContent ?? "").slice(0, 8000)}
+${(lesson.content ?? "").slice(0, 8000)}
 """
 
 Rules:
 - Explain, simplify and give new examples based on this lesson's material.
 - If asked to "quiz me", generate questions from this lesson and reveal answers only after the student replies.
 - Never hand over complete solutions to graded assignments — give hints and guide the reasoning.
-- If a question is outside this lesson, answer briefly and connect it back to the lesson.`
-      : "";
+- If a question is outside this lesson, answer briefly and connect it back to the lesson.`;
+      }
+    }
 
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",

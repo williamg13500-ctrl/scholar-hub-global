@@ -5,12 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
   context: {
+    lessonId: string;
     courseTitle: string;
     moduleTitle?: string | null;
     lessonTitle: string;
-    objective?: string | null;
-    lessonContent?: string | null;
-    previousLessons?: string[];
   };
 }
 
@@ -51,7 +49,7 @@ const LessonTutor = ({ context }: Props) => {
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${sessionData.session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages: next, lessonContext: context }),
+        body: JSON.stringify({ messages: next, lessonId: context.lessonId }),
       });
 
       if (!res.ok || !res.body) {

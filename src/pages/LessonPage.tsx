@@ -233,12 +233,10 @@ const LessonPage = () => {
 
             <LessonTutor
               context={{
+                lessonId: lessonData.lesson.id,
                 courseTitle: courseData.course.title,
                 moduleTitle: lessonData.module?.title,
                 lessonTitle: lessonData.lesson.title,
-                objective: lessonData.lesson.objective,
-                lessonContent: lessonData.lesson.content?.slice(0, 6000) ?? null,
-                previousLessons: lessons.slice(0, Math.max(index, 0)).map((l) => l.title),
               }}
             />
 
