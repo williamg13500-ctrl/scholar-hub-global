@@ -275,6 +275,7 @@ BEGIN
           )
         )
       );
+    COMMENT ON POLICY "Require published course for self-enrollment" ON public.enrollments IS 'created by migration 20261126170000_enable_missing_rls';
   END IF;
 END;
 $migration$;
