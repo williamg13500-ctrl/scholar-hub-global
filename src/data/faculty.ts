@@ -134,7 +134,8 @@ export const faculty: FacultyProfile[] = [
     expertise: ["AI Systems", "Knowledge Representation", "Decision Support"],
     bio:
       "Deshen Moodley is an associate professor at the University of Cape Town and holds the DSI/NRF-UCT SARChI Research Chair in Artificial Intelligence Systems. Details per his official UCT profile.",
-    profileUrl: "https://sit.uct.ac.za/contacts/deshen-moodley",
+    profileUrl: "https://www.uct.ac.za/contacts/deshen-moodley",
+    verificationUrls: ["https://eraonline.uct.ac.za/converis/portal/detail/Person/20499626"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["artificial-intelligence", "software-engineering"],
     courses: ["ai-agents", "system-design"],
