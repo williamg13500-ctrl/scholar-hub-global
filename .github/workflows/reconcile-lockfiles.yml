@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   reconcile:
@@ -38,19 +37,8 @@ jobs:
           }
       - name: Regenerate Bun lockfile without changing package ranges
         run: bun install --lockfile-only
-      - name: Create a reviewable lockfile reconciliation pull request
-        uses: peter-evans/create-pull-request@v7
+      - name: Commit reconciled lockfiles to this review branch
+        uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: security/reconciled-lockfiles
-          base: main
-          commit-message: "chore(deps): reconcile npm and Bun lockfiles"
-          title: "Reconcile npm and Bun dependency lockfiles"
-          body: |
-            Regenerate both committed lockfiles from the existing package.json semver ranges.
-            No forced major upgrades or package manifest changes are included.
-            The blocking npm and Bun production audits must pass before merge.
-          add-paths: |
-            package-lock.json
-            bun.lock
-            .github/workflows/quality.yml
+          commit_message: "chore(deps): apply compatible security fixes and reconcile lockfiles"
+          file_pattern: package-lock.json bun.lock
