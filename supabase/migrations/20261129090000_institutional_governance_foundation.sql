@@ -90,28 +90,52 @@ create policy "Public can read approved institutional policies"
 -- Admin-only management uses the repository's existing role helper.
 create policy "Admins manage governance bodies"
   on public.governance_bodies for all to authenticated
-  using (public.has_role('admin'::public.app_role, auth.uid()))
-  with check (public.has_role('admin'::public.app_role, auth.uid()));
+  using (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ))
+  with check (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ));
 
 create policy "Admins manage governance memberships"
   on public.governance_memberships for all to authenticated
-  using (public.has_role('admin'::public.app_role, auth.uid()))
-  with check (public.has_role('admin'::public.app_role, auth.uid()));
+  using (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ))
+  with check (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ));
 
 create policy "Admins manage institutional policies"
   on public.institutional_policies for all to authenticated
-  using (public.has_role('admin'::public.app_role, auth.uid()))
-  with check (public.has_role('admin'::public.app_role, auth.uid()));
+  using (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ))
+  with check (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ));
 
 create policy "Admins read policy approval history"
   on public.policy_approvals for select to authenticated
-  using (public.has_role('admin'::public.app_role, auth.uid()));
+  using (exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  ));
 
 create policy "Admins record policy approvals"
   on public.policy_approvals for insert to authenticated
   with check (
     actor_id = auth.uid()
-    and public.has_role('admin'::public.app_role, auth.uid())
+    and exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = auth.uid() and ur.role = 'admin'
+  )
   );
 
 -- Approval events are append-only: no update/delete policies are intentionally defined.
