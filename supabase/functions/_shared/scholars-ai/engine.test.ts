@@ -14,14 +14,16 @@ Deno.test("jsonResponse serializes payload and preserves supplied headers", asyn
   if (body.ok !== true) throw new Error("Expected serialized JSON body");
 });
 
-Deno.test("getCorsHeaders reflects request origin and varies by origin", () => {
+Deno.test("getCorsHeaders allows cross-origin edge function requests", () => {
   const headers = getCorsHeaders(new Request("https://example.test", {
     headers: { Origin: "https://portal.example.test" },
   }));
-  if (headers["Access-Control-Allow-Origin"] !== "https://portal.example.test") {
-    throw new Error("Expected request origin to be reflected");
+  if (headers["Access-Control-Allow-Origin"] !== "*") {
+    throw new Error("Expected wildcard CORS origin");
   }
-  if (headers.Vary !== "Origin") throw new Error("Expected Vary: Origin");
+  if (!headers["Access-Control-Allow-Headers"].includes("authorization")) {
+    throw new Error("Expected authorization header to be allowed");
+  }
 });
 
 Deno.test("AIServiceError carries safe status and retry metadata", () => {
