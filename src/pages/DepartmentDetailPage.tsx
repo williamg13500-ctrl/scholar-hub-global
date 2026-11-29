@@ -1,4 +1,6 @@
 import { topicFor } from "@/lib/topicArt";
+import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
+import ProgramTeachingSummary from "@/components/ProgramTeachingSummary";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -120,6 +122,7 @@ const DepartmentDetailPage = () => {
                   >
                     <span className="font-heading text-[10px] uppercase tracking-[0.2em] text-primary">{p.level}</span>
                     <h2 className="mt-1.5 font-heading text-base font-semibold text-foreground">{p.name}</h2>
+                    <ProgramTeachingSummary codes={p.courses} />
                     <p className="mt-1.5 flex-1 font-body text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
                     <p className="mt-3 font-body text-xs text-muted-foreground">
                       {p.duration} • {p.courses.length} courses
@@ -141,13 +144,8 @@ const DepartmentDetailPage = () => {
                       <span className="font-heading text-sm text-foreground">{c.title}</span>
                       <span className="font-body text-xs text-muted-foreground">
                         {c.level}
-                        {c.credits ? ` • ${c.credits} credits` : ""}
                       </span>
-                      {c.written && (
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 font-body text-[10px] text-primary">
-                          Full syllabus
-                        </span>
-                      )}
+                      <CourseAvailabilityLabel course={c} />
                     </Link>
                   </li>
                 ))}

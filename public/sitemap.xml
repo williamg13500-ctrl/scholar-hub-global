@@ -711,6 +711,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://aischolarhub.online/courses/aiml-101</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://aischolarhub.online/courses/aiml-210</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -911,7 +916,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://aischolarhub.online/courses/data-analysis-foundations</loc>
+    <loc>https://aischolarhub.online/courses/data-101</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -957,6 +962,11 @@
   </url>
   <url>
     <loc>https://aischolarhub.online/courses/tech-entrepreneurship</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aischolarhub.online/courses/data-analysis-foundations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

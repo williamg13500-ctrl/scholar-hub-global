@@ -1,4 +1,6 @@
 import { topicFor } from "@/lib/topicArt";
+import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
+import ProgramTeachingSummary from "@/components/ProgramTeachingSummary";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -119,6 +121,7 @@ const SchoolDetailPage = () => {
                       {p.level}
                     </span>
                     <h2 className="mt-1.5 font-heading text-base font-semibold text-foreground">{p.name}</h2>
+                    <ProgramTeachingSummary codes={p.courses} />
                     <p className="mt-1.5 flex-1 font-body text-sm leading-relaxed text-muted-foreground">
                       {p.summary}
                     </p>
@@ -138,6 +141,7 @@ const SchoolDetailPage = () => {
                       <span className="font-heading text-xs text-primary">{c.code}</span>
                       <span className="font-heading text-sm text-foreground">{c.title}</span>
                       <span className="font-body text-xs text-muted-foreground">{c.level}</span>
+                      <CourseAvailabilityLabel course={c} />
                     </Link>
                   </li>
                 ))}

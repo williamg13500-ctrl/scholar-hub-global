@@ -157,7 +157,7 @@ export const departments: Department[] = [
       "Statistical learning, deep learning, language models and the evaluation practice that separates a demo from a dependable system.",
     themes: ["Machine learning", "Deep learning", "LLM engineering", "Evaluation & safety"],
     courses: [
-      c("AIML-101", "Foundations of Machine Learning", "Foundation", 10, 45, "Supervised and unsupervised learning, model fitting, and honest evaluation.", ["scikit-learn", "Model evaluation", "Feature work"], [], [], "python-for-ai"),
+      c("AIML-101", "Foundations of Machine Learning", "Foundation", 10, 45, "Supervised and unsupervised learning, model fitting, and honest evaluation.", ["scikit-learn", "Model evaluation", "Feature work"], [], []),
       c("AIML-210", "Deep Learning Systems", "Intermediate", 12, 60, "Neural network architectures, training dynamics and transfer learning in practice.", ["PyTorch", "CNNs", "Training pipelines"], ["AIML-101"]),
       c("AIML-220", "Natural Language Processing", "Intermediate", 12, 55, "Text representation, transformers and modern language understanding tasks.", ["Tokenisation", "Transformers", "Fine-tuning"], ["AIML-210"], ["human-ai-interaction"]),
       c("AIML-310", "Large Language Model Engineering", "Advanced", 12, 60, "Retrieval augmentation, tool use, guardrails, evaluation and cost control.", ["RAG", "Tool calling", "Eval harnesses"], ["AIML-220"]),

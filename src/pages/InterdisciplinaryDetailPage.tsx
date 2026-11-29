@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
@@ -51,6 +52,7 @@ const InterdisciplinaryDetailPage = () => {
             <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
               Course sequence
             </h2>
+            <p className="mt-2 text-sm text-muted-foreground">Intended sequence; not all teaching is available. Duration is a planning estimate.</p>
             <ul className="mt-3 divide-y divide-border/40 rounded-2xl border border-border/50 bg-card/30">
               {courses.map((c) => (
                 <li key={c.code}>
@@ -61,6 +63,7 @@ const InterdisciplinaryDetailPage = () => {
                     <span className="font-heading text-xs text-primary">{c.code}</span>
                     <span className="font-heading text-sm text-foreground">{c.title}</span>
                     <span className="font-body text-xs text-muted-foreground">{c.level}</span>
+                    <CourseAvailabilityLabel course={c} />
                   </Link>
                 </li>
               ))}

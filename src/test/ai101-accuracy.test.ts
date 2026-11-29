@@ -36,7 +36,7 @@ describe("AI-101 accuracy corrections", () => {
     expect(seed).toContain("stops at the first match");
   });
   it("l10 and l12 example figures are labelled synthetic", () => {
-    expect(seed).toMatch(/synthetic figures \(illustrative only, not real observations\): the statement "Station A is the coolest/);
+    expect(seed).toMatch(/synthetic figures \(illustrative only, not real observations\): the statement "Station A has the lowest observed mean/);
     expect(seed.slice(seed.indexOf("a finding you can defend"), seed.indexOf("a finding you can defend") + 800)).not.toContain("Jos-03");
     expect(seed).toMatch(/n = 1,204 are synthetic placeholders[^\n]*\nax\.set_title/);
   });

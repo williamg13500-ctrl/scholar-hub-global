@@ -79,6 +79,14 @@
 }
 
 @layer components {
+  .lesson-markdown .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.5rem 0;
+  }
+  .lesson-markdown .katex { color: inherit; }
+  .lesson-markdown .katex-error { color: hsl(var(--foreground)); white-space: pre-wrap; overflow-wrap: anywhere; }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3.5 font-heading text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90;
   }

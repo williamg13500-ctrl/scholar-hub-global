@@ -39,7 +39,7 @@ PY = {
       "Run a Python program from a file and from the interactive shell.", 25,
 """## Why Python
 
-Python is a high-level, interpreted programming language. "High-level" means you write instructions close to English instead of machine instructions. "Interpreted" means a program called the **interpreter** reads your code line by line and executes it - there is no separate compile step.
+Python is a high-level programming language. "High-level" means you express operations without writing machine instructions. In CPython, the usual implementation, source is compiled to bytecode and then executed by the interpreter. You normally run the source file without a separate manual build step; this is not literal line-by-line execution.
 
 Python is used for web backends, data analysis, automation scripts, machine learning and scientific computing. It is a good first language because the syntax is small and readable.
 
@@ -109,10 +109,10 @@ You should now be able to write a file, run it, and interpret a basic error.""",
       Q("Knowledge check - Running Python", [
         {"q": "What does it mean that Python is an interpreted language?", "options": [
           "Code must be compiled to an executable before running",
-          "An interpreter reads and executes the code directly, without a separate compile step",
+          "You normally run source without a manual build step; CPython compiles it to bytecode internally",
           "Python code only runs inside a web browser",
           "Python translates code into Java before running"], "a": 1,
-         "e": "The interpreter executes your source directly; there is no separate build artifact you must produce first."},
+         "e": "CPython compiles source to bytecode internally and executes that bytecode. You do not normally build a separate executable first."},
         {"q": "What does the `#` character do in Python?", "options": [
           "Starts a comment that Python ignores",
           "Declares a variable",

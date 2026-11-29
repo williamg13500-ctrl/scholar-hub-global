@@ -11,7 +11,14 @@ def L(title, slug, desc, obj, minutes, content, quiz):
 
 
 def Q(title, questions, pas=70):
-    return {"title": title, "pass": pas, "questions": questions}
+    # Source-only proposal: distribute correct positions without changing answer meaning.
+    balanced = []
+    for i, question in enumerate(questions):
+        options = question["options"]
+        target = (sum(ord(char) for char in title) + i) % len(options)
+        shift = (question["a"] - target) % len(options)
+        balanced.append({**question, "options": options[shift:] + options[:shift], "a": target})
+    return {"title": title, "pass": pas, "questions": balanced}
 
 
 # ───────────────────────── AI-101 · Python for Artificial Intelligence ─────────
@@ -49,7 +56,7 @@ print(type(average), type(label))
 ```
 
 ## Why it matters in AI
-Datasets arrive as text. A column of numbers read from a CSV is a column of strings until you convert it. Training a model on `"21.5"` instead of `21.5` either crashes or silently produces nonsense.
+CSV files store text. Python's basic csv reader returns strings; pandas commonly infers numeric types when reading a CSV. Inspect dtypes and convert deliberately where needed: a numeric-looking string is not automatically a numerical feature for every model.
 
 ## Worked example
 A sensor file gives you `value = "21.5"` and `count = "4"`. You need the mean:
@@ -363,11 +370,13 @@ safe = m[0].copy()
 This surprises everyone once; make it be the training set, not production.
 
 ## Worked example
-Replace sentinel values and report how much data you lost:
+Replace sentinel values and report how many readings were marked missing (no rows are removed):
 ```python
+# Synthetic teaching readings; reset input so the example is self-contained.
+temps = np.array([21.5, -999.0, 19.0, 45.0])
 sentinel = -999.0
 missing = temps == sentinel
-print(f"dropping {missing.sum()} of {temps.size} readings ({missing.mean():.1%})")
+print(f"marking missing {missing.sum()} of {temps.size} readings ({missing.mean():.1%})")
 temps = np.where(missing, np.nan, temps)
 ```
 Reporting the proportion is not decoration — a model trained after silently dropping 40% of rows is not measuring what you think.
@@ -602,7 +611,7 @@ summary = (df[df["quality"] == "ok"]
 Read it aloud: keep good readings, split by station, report how many, the average and the spread.
 
 ## Always keep the count
-A mean over three readings and a mean over three thousand are not comparable. Reporting `mean` without `count` is the most common way honest people mislead themselves.
+Means over three and three thousand readings can be compared, but generally have different uncertainty. Report count and spread, and consider dependence, sampling coverage and selection; count alone does not establish a fair comparison.
 
 ## Multiple aggregations
 ```python
@@ -625,18 +634,18 @@ by_station = df.groupby("station")["temperature"].agg(["count", "mean"])
 reliable = by_station[by_station["count"] >= 30]
 print(reliable.sort_values("mean").head())
 ```
-Using a hypothetical station ID and synthetic figures (illustrative only, not real observations): the statement "Station A is the coolest station (mean 18.4 C over 412 readings)" is defensible. "Station A is coolest" with four readings behind it is not.
+Using a hypothetical station ID and synthetic figures (illustrative only, not real observations): the statement "Station A has the lowest observed mean among the included stations (18.4 C over 412 readings)" describes this filtered sample, not a population ranking. The threshold of 30 is illustrative, not a guarantee of reliability. Check coverage, dependence and uncertainty before generalising.
 
 ## Practice
 1. Group a dataset by a category and report count, mean and std for a numeric column.
-2. Exclude groups with fewer than 30 rows and explain, in writing, why.
+2. Try an illustrative minimum count of 30, then compare alternative cutoffs and explain how selection and uncertainty affect the result.
 3. Use `transform` to add a column of deviations from each group's mean.
 
 ## Mastery check
 Every grouped number you publish carries its sample size, and you can state the filter that produced it.""",
   Q("Knowledge check — grouping", [
-    {"q": "Why report count alongside a group mean?", "options": ["It looks thorough", "A mean over very few rows is unstable and not comparable to one over many", "pandas requires it", "To sort the table"], "a": 1,
-     "e": "Sample size is what makes a grouped comparison defensible."},
+    {"q": "Why report count alongside a group mean?", "options": ["It guarantees unbiased sampling", "It helps assess uncertainty, alongside spread and sampling context", "pandas requires it", "It makes all group means equally reliable"], "a": 1,
+     "e": "Sample size helps interpret precision, but dependence, coverage and selection still matter."},
     {"q": "Which returns one value per original row rather than per group?", "options": ["agg", "transform", "filter", "describe"], "a": 1,
      "e": "transform broadcasts the group result back to every row of the group."},
     {"q": "df.groupby('city')['sales'].mean() returns what?", "options": ["A DataFrame of all columns", "A Series of mean sales indexed by city", "A single number", "The original rows"], "a": 1,
@@ -655,9 +664,11 @@ df[df["income"].isna()].describe()   # who is missing?
 ```
 
 ## Three patterns
-- **Missing completely at random** — a sensor dropped packets. Dropping rows is defensible.
-- **Missing at random given other columns** — older respondents skip a question. Imputation conditioned on age is reasonable.
-- **Missing not at random** — high earners hide income. No imputation fixes this; you must say so in the write-up.
+- **Missing completely at random (MCAR)** — hypothesise that packets drop independently of readings and conditions. Under this assumption, dropping incomplete rows need not bias estimates, but loses precision. Packet loss alone does not establish MCAR.
+- **Missing at random given observed columns (MAR)** — hypothesise that nonresponse depends on observed age, but not on the missing answer after conditioning on age. Appropriate methods conditioning on relevant observed predictors may be reasonable.
+- **Missing not at random (MNAR)** — hypothesise that nonresponse depends on the missing income even after conditioning on observed columns. Routine imputation does not resolve this identification problem; explicit assumptions and sensitivity analyses can assess possible bias.
+
+These are assumptions about mechanisms, not patterns that observed data generally prove. In particular, MAR and MNAR cannot usually be distinguished from observed data alone.
 
 ## The tools
 ```python
@@ -687,11 +698,11 @@ Publishing this table alongside results is the difference between analysis and a
 
 ## Practice
 1. Produce a missingness report for a real dataset.
-2. For each affected column, write one sentence classifying the pattern and your chosen action.
+2. For each affected column, state a plausible mechanism, your assumptions, an alternative mechanism and your chosen action; do not claim the data prove MAR or MNAR.
 3. Show numerically how imputing before a train/test split leaks information.
 
 ## Mastery check
-For every column you can state how much is missing, why, what you did about it, and what that costs the conclusion.""",
+For every column you can quantify missingness, state assumptions about why it is missing, document your handling and explain limitations of the conclusion.""",
   Q("Knowledge check — missing data", [
     {"q": "Why add a 'was missing' indicator column before imputing?", "options": ["To increase row count", "Because missingness itself can carry predictive signal", "pandas requires it", "To speed up training"], "a": 1,
      "e": "The fact that a value was absent is often informative."},

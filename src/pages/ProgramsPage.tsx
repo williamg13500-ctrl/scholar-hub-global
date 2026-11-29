@@ -1,5 +1,6 @@
 import TopicArt from "@/components/visuals/TopicArt";
 import { topicFor } from "@/lib/topicArt";
+import ProgramTeachingSummary from "@/components/ProgramTeachingSummary";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -18,7 +19,7 @@ const PAGE_SIZE = 24;
 type Kind = "written" | "department" | "interdisciplinary";
 
 const kindLabel: Record<Kind, string> = {
-  written: "Full syllabus",
+  written: "Structured syllabus",
   department: "Department",
   interdisciplinary: "Interdisciplinary",
 };
@@ -62,7 +63,7 @@ const ProgramsPage = () => {
       <PageHeader
         eyebrow="Directory"
         title="Programs"
-        intro="Structured pathways through a department or across several. Filter by school, level or type."
+        intro="Intended pathways through a department or across several. Teaching availability varies by course; durations are planning estimates."
         crumbs={[{ label: "Programs" }]}
         stats={[
           { label: "Programs", value: String(everyProgram.length) },
@@ -119,6 +120,7 @@ const ProgramsPage = () => {
                   </span>
                 </div>
                 <h2 className="mt-2 font-heading text-base font-semibold text-foreground">{p.name}</h2>
+                <ProgramTeachingSummary codes={p.courses} />
                 <p className="mt-1.5 flex-1 font-body text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
                 <p className="mt-3 font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                   {p.duration} • {p.courses.length} courses

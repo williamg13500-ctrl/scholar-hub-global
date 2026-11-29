@@ -27,7 +27,7 @@ The Euclidean norm measures how far a point is from the origin:
 
 \\[ \\|x\\|_2 = \\sqrt{x_1^2 + x_2^2 + \\dots + x_n^2} \\]
 
-For [3, 4]: √(9 + 16) = 5. The L1 norm, |3| + |4| = 7, sums absolute values instead — this distinction is exactly the difference between ridge (L2) and lasso (L1) regularisation.
+For [3, 4]: √(9 + 16) = 5. The L1 norm, |3| + |4| = 7, sums absolute values instead. Standard ridge penalises the squared L2 norm; lasso penalises the L1 norm (each multiplied by a regularisation strength).
 
 ## Dot product
 \\[ x \\cdot w = \\sum_i x_i w_i \\]
@@ -81,7 +81,7 @@ sends [1, 0] to [2, 0] and [0, 1] to [0, 3] — a stretch, twice as wide and thr
 - **Shear** — slides one axis along another.
 
 ## Determinant
-The determinant is the factor by which area (or volume) changes. For the scaling matrix above it is 6. A determinant of **0** means the transformation flattens space onto a lower dimension: the matrix is singular and has no inverse. In practice that means your features are linearly dependent, and a plain least-squares solution does not exist.
+The absolute determinant is the area (or volume) scale factor; its sign records orientation. For the scaling matrix above it is 6. A determinant of **0** means a square transformation is singular and has no inverse. If the design matrix has dependent columns, the inverse of X-transpose-X is unavailable and coefficients are not unique, but least-squares minimisers still exist. Use a pseudoinverse or SVD-based least-squares solver.
 
 ## Why this matters
 A neural network layer is `Wx + b` followed by a nonlinearity. Training is the search for transformations that move data into an arrangement where classes can be separated. Principal component analysis is a rotation into the directions of greatest variance.
@@ -192,7 +192,7 @@ print(explained[:2].sum())           # ~0.97 of variance in 2 directions
 Reporting "two components retain 97% of variance" is a claim you can defend; "we used PCA" alone is not.
 
 ## Cautions
-- PCA requires standardised features, otherwise the largest-unit column dominates.
+- PCA does not require standardisation. Scaling is a modelling choice: with different units, large-scale features may dominate variance. Standardise when equal feature weighting is appropriate; the example above intentionally centres without standardising to retain its unequal variances.
 - Components are combinations of original features, so interpretability drops.
 - Variance is not the same as usefulness: a low-variance direction can still be the one that separates classes.
 
@@ -208,8 +208,8 @@ You can define an eigenvector in one sentence and state both the benefit and the
      "e": "Eigenvectors keep their direction; the eigenvalue is the scale factor."},
     {"q": "In PCA, the eigenvalues of the covariance matrix tell you…", "options": ["the number of samples", "how much variance lies along each component", "the model accuracy", "the feature names"], "a": 1,
      "e": "Dividing by their sum gives explained variance ratios."},
-    {"q": "Why must features be standardised before PCA?", "options": ["To remove outliers", "Because otherwise features with large units dominate the variance", "To make the matrix square", "It is not necessary"], "a": 1,
-     "e": "PCA maximises variance, which is unit-dependent."}]))]},
+    {"q": "Why might you standardise features measured in different units before PCA?", "options": ["To remove all outliers", "To prevent a large measurement scale from dominating variance when equal weighting is intended", "To make the matrix square", "To guarantee predictive accuracy"], "a": 1,
+     "e": "PCA depends on feature scale. Standardisation is a modelling choice, not a requirement; preserve original scales if their variance weighting is meaningful."}]))]},
 
   {"title": "Module 2 — Calculus for optimisation", "description": "Why gradients move a model toward a better fit.", "lessons": [
 
@@ -480,10 +480,10 @@ E[X] = (1+2+3+4+5+6)/6 = 3.5. Var(X) = E[X²] − (E[X])² = 15.1667 − 12.25 =
 - \\( \\mathrm{Var}(aX + b) = a^2\\mathrm{Var}(X) \\) — shifting does not change spread; scaling changes it quadratically.
 - For independent variables, variances add.
 
-That last point is why averaging n independent measurements reduces the standard error by \\( \\sqrt{n} \\): four times the data halves the noise, not quarters it.
+For n independent, equal-variance measurements with finite variance sigma-squared, the standard error of their mean is sigma divided by the square root of n: four times as many observations halves that standard error. This is not a universal rule for model prediction error.
 
 ## Bias and variance in models
-Total expected error decomposes into **bias²** (systematic wrongness from too simple a model), **variance** (sensitivity to the particular training sample) and irreducible noise.
+Under the usual additive, zero-mean noise setup, expected squared prediction error decomposes into **bias²**, **variance** across training samples and irreducible noise. This decomposition is specific to squared error, not every loss function.
 - A linear model on curved data: high bias, low variance — underfitting.
 - A deep tree on 200 rows: low bias, high variance — overfitting.
 Regularisation deliberately adds bias to cut variance.
@@ -503,12 +503,12 @@ for n in (10, 100, 1000):
 3. Classify these as high bias or high variance: a constant predictor; a 1-nearest-neighbour model.
 
 ## Mastery check
-You can explain to a non-specialist why more data reduces error only as the square root, and where regularisation sits in the trade-off.""",
+You can explain when the standard error of a sample mean scales as one over the square root of n, why this is not every learning curve, and where regularisation sits in the squared-error trade-off.""",
   Q("Knowledge check — expectation and variance", [
     {"q": "Var(aX + b) equals…", "options": ["a*Var(X)", "a^2*Var(X)", "a^2*Var(X) + b", "Var(X) + b"], "a": 1,
      "e": "Adding a constant shifts the distribution without changing its spread."},
-    {"q": "Averaging n independent measurements reduces the standard error by a factor of…", "options": ["n", "sqrt(n)", "n^2", "log n"], "a": 1,
-     "e": "Variances add, so the standard deviation of the mean scales as 1/sqrt(n)."},
+    {"q": "For n independent, equal-variance observations with finite variance, the standard error of the mean equals the individual standard deviation divided by…", "options": ["n", "sqrt(n)", "n^2", "log n"], "a": 1,
+     "e": "Independent variances add; dividing their sum by n squared gives variance sigma-squared/n for the mean."},
     {"q": "A very deep decision tree fitted to 200 rows most likely has…", "options": ["high bias, low variance", "low bias, high variance", "low bias, low variance", "no error"], "a": 1,
      "e": "It memorises the sample and generalises poorly: overfitting."}])),
 
@@ -529,7 +529,7 @@ Take 100,000 people:
 - Positives: 99 + 4,995 = 5,094.
 - \\( P(\\text{disease} \\mid +) = 99 / 5094 \\approx 1.9\\% \\).
 
-A 99%-accurate test leaves you about 98% likely to be healthy, because the **base rate** is tiny. Most people, including many professionals, guess around 95%.
+In this hypothetical example, a 99%-sensitive test with a 5% false-positive rate leaves about a 98.1% probability of no disease after a positive result, because the **base rate** is tiny. Sensitivity is not overall accuracy; overall accuracy here is 95.004%.
 
 ## Why this matters in AI
 Fraud detection, rare-disease models and spam filters all operate on rare positives. A model with 99% accuracy on a 1-in-1,000 problem can be worse than useless — predicting "never" scores 99.9%. Report precision, recall and the base rate, never accuracy alone.

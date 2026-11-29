@@ -1,4 +1,5 @@
 import { topicFor } from "@/lib/topicArt";
+import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
@@ -24,6 +25,7 @@ const CourseRow = ({ code }: { code: string }) => {
         <span className="font-heading text-xs text-primary">{course.code}</span>
         <span className="font-heading text-sm text-foreground">{course.title}</span>
         <span className="font-body text-xs text-muted-foreground">{course.level}</span>
+        <CourseAvailabilityLabel course={course} />
       </Link>
     </li>
   );
@@ -101,6 +103,7 @@ const ProgramDetailPage = () => {
               <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
                 Curriculum
               </h2>
+              <p className="mt-2 text-sm text-muted-foreground">An intended course sequence, not a promise that every course is available. Check teaching availability for each course; duration is a planning estimate.</p>
               {program.written ? (
                 <div className="mt-3 space-y-5">
                   {program.written.pathway.map((stage) => (

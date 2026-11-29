@@ -128,6 +128,16 @@ const AssignmentPage = () => {
               </p>
             </div>
 
+            {assignment.instructions && <section className="mt-6 space-y-2">
+              <h2 className="font-heading text-sm font-semibold text-foreground">Instructions</h2>
+              <p className="whitespace-pre-wrap text-sm text-muted-foreground">{assignment.instructions}</p>
+            </section>}
+            {assignment.requirements.length > 0 && <section className="mt-6 space-y-2">
+              <h2 className="font-heading text-sm font-semibold text-foreground">Submission requirements</h2>
+              <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">{assignment.requirements.map((requirement, index) => <li key={index}>{requirement}</li>)}</ul>
+              <p className="text-xs text-muted-foreground">These are requirements, not a point-weighted rubric. This assignment is marked out of {assignment.max_points} points; feedback appears after review.</p>
+            </section>}
+
             {isGraded && submission?.feedback && (
               <div className="mt-6 gradient-card rounded-xl border border-primary/30 p-6">
                 <h2 className="font-heading text-sm font-semibold text-primary mb-2">Instructor Feedback</h2>

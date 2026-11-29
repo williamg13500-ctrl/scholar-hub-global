@@ -1,5 +1,10 @@
 import { Suspense, isValidElement, useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+import { normalizeLessonMath } from "@/lib/lessonMath";
+import { Button } from "@/components/ui/button";
 import { getVisual } from "./visuals";
 
 const textOf = (node: ReactNode): string => {
@@ -23,13 +28,15 @@ const CodeBlock = ({ children }: { children: ReactNode }) => {
   };
   return (
     <div className="not-prose relative my-4">
-      <button
+      <Button
         type="button"
         onClick={copy}
+        variant="outline"
+        size="sm"
         className="absolute right-2 top-2 z-10 rounded-md border border-border/60 bg-card/80 px-2 py-1 text-xs text-foreground hover:border-primary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         {status === "Copied to clipboard" ? "Copied" : "Copy"}
-      </button>
+      </Button>
       <span className="sr-only" role="status" aria-live="polite">{status}</span>
       <pre className="overflow-x-auto rounded-lg bg-muted/40 p-4 pr-16 text-sm">{children}</pre>
     </div>
@@ -37,6 +44,9 @@ const CodeBlock = ({ children }: { children: ReactNode }) => {
 };
 
 const components: Components = {
+  // A Markdown image is normally inside a paragraph; figures must not be nested in <p>.
+  p: ({ node, children }) => node?.children.some((child) => child.type === "element" && child.tagName === "img")
+    ? <div>{children}</div> : <p>{children}</p>,
   img: ({ src, alt, title }) => {
     const label = (alt ?? "").trim();
     if (!label) {
@@ -78,7 +88,14 @@ const components: Components = {
 
 /** Lesson markdown renderer. Raw HTML stays disabled (react-markdown default; no rehype-raw). */
 const LessonMarkdown = ({ content }: { content: string }) => (
-  <ReactMarkdown components={components}>{content}</ReactMarkdown>
+  <div className="lesson-markdown min-w-0">
+    <ReactMarkdown
+      skipHtml
+      remarkPlugins={[[remarkMath, { singleDollarTextMath: false }]]}
+      rehypePlugins={[[rehypeKatex, { trust: false, strict: "warn", output: "htmlAndMathml", errorColor: "currentColor", maxExpand: 100, maxSize: 20 }]]}
+      components={components}
+    >{normalizeLessonMath(content)}</ReactMarkdown>
+  </div>
 );
 
 export default LessonMarkdown;

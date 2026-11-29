@@ -7,7 +7,7 @@ const SCENARIOS = [
   {
     name: "MCAR — missing completely at random",
     def: "Whether a value is missing is unrelated to any data, observed or unobserved.",
-    eg: "A sensor dropped packets.",
+    eg: "Hypothesis: packets drop independently of all readings and conditions, not because of a failing sensor.",
     act: "Dropping incomplete rows does not bias estimates under this assumption, but it loses data. The assumption cannot be fully proven from the data.",
     sort: "rows in arbitrary order",
     pattern: (r: number, c: number) => (r * 7 + c * 3) % 5 === 0,
@@ -15,7 +15,7 @@ const SCENARIOS = [
   {
     name: "MAR — missing at random given observed data",
     def: "Missingness depends only on columns you observe (here, age).",
-    eg: "Older respondents skip a question.",
+    eg: "Hypothesis: nonresponse depends on observed age, but not on the missing answer after conditioning on age.",
     act: "Methods that condition on age (such as imputation using age) can be reasonable. MAR cannot be verified from the data alone; use subject-matter knowledge.",
     sort: "rows sorted by age, oldest at the bottom",
     pattern: (r: number, c: number) => r >= 3 && c === 2,
@@ -23,7 +23,7 @@ const SCENARIOS = [
   {
     name: "MNAR — missing not at random",
     def: "Missingness depends on the missing value itself.",
-    eg: "High earners hide income.",
+    eg: "Hypothesis: nonresponse depends on unreported income even after conditioning on observed columns.",
     act: "Standard imputation cannot remove this bias. State the limitation in the write-up; sensitivity analysis can show how conclusions might change.",
     sort: "rows sorted by true (unseen) income, highest on top",
     pattern: (r: number, c: number) => c === 2 && r <= 1,
@@ -55,7 +55,7 @@ const MissingnessPatterns = () => {
       step={step}
       onStepChange={setStep}
       onReplay={replay}
-      synthetic={step === 3}
+      synthetic
       note={
         step < 3 ? (
           <p>

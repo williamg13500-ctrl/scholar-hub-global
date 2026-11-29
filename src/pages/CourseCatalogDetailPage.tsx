@@ -4,7 +4,10 @@ import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
 import { organizationRef } from "@/lib/seoSchema";
-import { useAuth } from "@/hooks/useAuth";
+import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
+import { usePublishedTeaching } from "@/hooks/usePublishedTeaching";
+import { studyPath, teachingFor } from "@/lib/courseAvailability";
+import { Button } from "@/components/ui/button";
 import {
   getCourseByKey,
   getSchoolBySlug,
@@ -19,7 +22,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CourseCatalogDetailPage = () => {
   const { courseKey = "" } = useParams();
-  const { user } = useAuth();
+  const teachingQuery = usePublishedTeaching();
 
   // Legacy student-portal links used the database course id.
   if (UUID.test(courseKey)) return <Navigate to={`/portal/courses/${courseKey}`} replace />;
@@ -30,6 +33,8 @@ const CourseCatalogDetailPage = () => {
   const school = getSchoolBySlug(course.schoolSlug);
   const dept = course.departmentSlug ? getDepartment(course.departmentSlug) : undefined;
   const written = course.writtenCourse;
+  const teaching = teachingQuery.isError ? undefined : teachingFor(course, teachingQuery.data ?? []);
+  const destination = teachingQuery.isError ? undefined : studyPath(course, teachingQuery.data ?? []);
   const prereqs = coursesByCodes(course.prerequisites);
   const relatedPrograms = allPrograms.filter((p) => p.courses.includes(course.code));
   const relatedPathways = interdisciplinaryAsPrograms.filter(
@@ -69,16 +74,14 @@ const CourseCatalogDetailPage = () => {
         ]}
         stats={[
           { label: "Level", value: course.level },
-          ...(course.credits ? [{ label: "Credits", value: String(course.credits) }] : []),
-          { label: "Study hours", value: String(course.hours) },
+          { label: "Syllabus estimate (hours)", value: String(course.hours) },
         ]}
       >
-        {course.written ? (
-          <Link to={user ? "/portal/courses" : "/auth"} className="btn-primary !px-4 !py-2 !text-sm">
-            {user ? "Open in student portal" : "Sign in to study"}
-          </Link>
+        <CourseAvailabilityLabel course={course} />
+        {destination ? (
+          <Button asChild><Link to={destination}>View available teaching</Link></Button>
         ) : (
-          <Link to="/admissions" className="btn-primary !px-4 !py-2 !text-sm">Enquire about this course</Link>
+          <Button asChild variant="outline"><Link to="/admissions">Enquire about availability</Link></Button>
         )}
         {school && (
           <Link to={`/schools/${school.slug}`} className="btn-ghost !px-4 !py-2 !text-sm">{school.name}</Link>
@@ -88,6 +91,17 @@ const CourseCatalogDetailPage = () => {
       <section className="py-8 sm:py-10">
         <div className="container mx-auto grid gap-8 px-5 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">
+            <div className="space-y-3 text-sm text-muted-foreground">
+              {teachingQuery.isPending ? <p role="status">Checking published teaching…</p> : teachingQuery.isError ? <p role="alert">Teaching availability could not be verified. No study link is offered. <Button variant="outline" size="sm" onClick={() => teachingQuery.refetch()}>Retry</Button></p> : teaching ? <>
+                <h2 className="font-heading text-base text-foreground">Currently delivered: {teaching.title}</h2>
+                <p>{teaching.modules.length} modules · {teaching.lessons.length} published lessons · {teaching.assignments.length} published assignments · {teaching.lessons.reduce((sum, l) => sum + l.estimated_minutes, 0)} estimated lesson minutes, excluding practice and assignments.</p>
+                <p>The syllabus below describes the intended scope, not a guarantee that every topic is delivered. See the linked course for the current lesson list. Syllabus hours are planning estimates, not verified total workload.</p>
+                <details><summary className="cursor-pointer text-foreground">Published modules and lessons</summary><ul className="mt-2 space-y-3">{teaching.modules.map((m) => <li key={m.id}>{m.title}<ul className="ml-4 mt-1 list-disc">{teaching.lessons.filter((l) => l.module_id === m.id).map((l) => <li key={l.id}>{l.title}</li>)}</ul></li>)}</ul></details>
+                <h3 className="font-heading text-foreground">Assessment currently available</h3>
+                <ul className="list-disc pl-5">{teaching.assignments.map((a) => <li key={a.id}>{a.title} · {a.max_points} points</li>)}</ul>
+                <p>Completion certificates require completion of published lessons and passing their required quizzes. Assignment grades are recorded separately; no weighted course grade or separately weighted project is promised.</p>
+              </> : <p>{written ? "The syllabus is available, but teaching is not yet available. Enrollment is not offered for this catalog entry." : "This is a planned catalog course. Teaching and enrollment are not yet available."}</p>}
+            </div>
             {written && (
               <div>
                 <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
@@ -104,7 +118,7 @@ const CourseCatalogDetailPage = () => {
             {written ? (
               <div>
                 <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
-                  Modules & lessons
+                  Syllabus: intended modules & lessons
                 </h2>
                 <div className="mt-3 space-y-4">
                   {written.modules.map((m) => (
@@ -126,8 +140,7 @@ const CourseCatalogDetailPage = () => {
                   Course status
                 </h2>
                 <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground">
-                  This course is published in the university catalog. Its full module and lesson breakdown is
-                  being written; enquire through admissions to be placed in the next cohort.
+                  This is a planned catalog entry. A full syllabus and teaching are not yet available; no cohort date is confirmed.
                 </p>
               </div>
             )}
@@ -135,29 +148,17 @@ const CourseCatalogDetailPage = () => {
             {written && (
               <div>
                 <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
-                  Assessment & project
+                  Proposed practice project
                 </h2>
                 <p className="mt-3 font-body text-sm leading-relaxed text-muted-foreground">{written.project}</p>
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {[
-                    { label: "Lessons", value: written.assessment.lessons },
-                    { label: "Quizzes", value: written.assessment.quizzes },
-                    { label: "Assignment", value: written.assessment.assignment },
-                    { label: "Project", value: written.assessment.project },
-                  ].map((a) => (
-                    <div key={a.label} className="rounded-xl border border-border/50 bg-card/40 p-3 text-center">
-                      <p className="font-display text-lg font-bold text-foreground">{a.value}%</p>
-                      <p className="font-body text-[11px] text-muted-foreground">{a.label}</p>
-                    </div>
-                  ))}
-                </div>
+                <p className="mt-3 text-sm text-muted-foreground">A syllabus project idea, not a separately graded assessment unless explicitly listed in the available course.</p>
               </div>
             )}
 
             {scholars.length > 0 && (
               <div>
                 <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
-                  Lead scholar / lecture series
+                  Reference scholars
                 </h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {scholars.map((f) => (
@@ -196,7 +197,7 @@ const CourseCatalogDetailPage = () => {
                 Prerequisites
               </h2>
               {prereqs.length === 0 ? (
-                <p className="mt-3 font-body text-sm text-muted-foreground">None — this course can be taken directly.</p>
+                <p className="mt-3 font-body text-sm text-muted-foreground">No catalog prerequisites listed. Teaching availability is shown above.</p>
               ) : (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {prereqs.map((p) => (

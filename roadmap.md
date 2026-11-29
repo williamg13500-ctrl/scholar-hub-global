@@ -1,4 +1,12 @@
 ## University product refinement
+## Academic and visual Phase 1 (development only, November 29)
+- [x] Verify catalog teaching availability and remove unsupported study mappings
+- [x] Review AI-101/AI-110, prepare unapplied content corrections and align public assessment claims
+- [x] Fix concrete lesson math/image accessibility issues without replacing media
+- [x] Run tests/lint and preview checks; record remaining approved-data tasks
+- [ ] Apply academic corrections to live lessons/quizzes — blocked on separate database-change approval; source proposal is unapplied
+- [ ] Approve assignment rubrics and validate total workload — academic-owner decision needed
+
 - [x] Audit public and student navigation, routes, and shared layouts
 - [x] Build the persistent student shell (sidebar, top bar, mobile tab bar)
 - [x] Add Assignments, Academic record and Credentials portal views on real records

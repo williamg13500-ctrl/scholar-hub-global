@@ -1,5 +1,9 @@
 import TopicArt from "@/components/visuals/TopicArt";
 import { topicFor } from "@/lib/topicArt";
+import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
+import { usePublishedTeaching } from "@/hooks/usePublishedTeaching";
+import { availabilityFor, teachingFor, type CourseAvailability } from "@/lib/courseAvailability";
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { useWebMCP } from "use-webmcp-tool";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
@@ -35,6 +39,8 @@ const CoursesCatalogPage = () => {
   const [band, setBand] = useState<CreditBand | "all">("all");
   const [tag, setTag] = useState<string>("all");
   const [page, setPage] = useState(1);
+  const [availability, setAvailability] = useState<CourseAvailability | "all">("all");
+  const teaching = usePublishedTeaching();
 
   const deptOptions = useMemo(
     () =>
@@ -47,6 +53,7 @@ const CoursesCatalogPage = () => {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allCourses.filter((c) => {
+      if (availability !== "all" && (teaching.isPending || teaching.isError || availabilityFor(c, teaching.data ?? []) !== availability)) return false;
       if (school !== "all" && c.schoolSlug !== school) return false;
       if (dept !== "all" && c.departmentSlug !== dept) return false;
       if (level !== "all" && c.level !== level) return false;
@@ -55,7 +62,7 @@ const CoursesCatalogPage = () => {
       if (!q) return true;
       return [c.code, c.title, c.summary, ...c.skills].join(" ").toLowerCase().includes(q);
     });
-  }, [query, school, dept, level, band, tag]);
+  }, [query, school, dept, level, band, tag, availability, teaching.data, teaching.isPending, teaching.isError]);
 
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -108,7 +115,7 @@ const CoursesCatalogPage = () => {
       <PageHeader
         eyebrow="University catalog"
         title="Courses"
-        intro="Every course in the university. Filter by school, department, level, credits or the skill you want to build."
+        intro="Explore available teaching, syllabus-only courses and planned courses. A catalog entry does not guarantee teaching availability."
         crumbs={[{ label: "Courses" }]}
         stats={[
           { label: "Courses", value: String(catalogStats.courses) },
@@ -119,6 +126,12 @@ const CoursesCatalogPage = () => {
       <section className="py-8 sm:py-10">
         <div className="container mx-auto px-5 sm:px-6">
           <div className="flex flex-col gap-4">
+            <FilterChips label="Teaching availability" value={availability} onChange={(v: CourseAvailability | "all") => { setAvailability(v); setPage(1); }} options={[
+              { value: "available", label: "Available teaching" },
+              { value: "syllabus", label: "Syllabus only" },
+              { value: "planned", label: "Planned" },
+            ]} />
+            {teaching.isError && <p role="alert" className="text-sm text-muted-foreground">Teaching availability could not be verified. Study links are withheld. <Button variant="outline" size="sm" onClick={() => teaching.refetch()}>Retry</Button></p>}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <SearchInput
                 value={query}
@@ -172,21 +185,28 @@ const CoursesCatalogPage = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-heading text-[11px] text-primary">{c.code}</span>
                   <span className="font-body text-[11px] text-muted-foreground">{c.level}</span>
-                  {c.written && (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 font-body text-[10px] text-primary">
-                      Full syllabus
-                    </span>
-                  )}
+                  <CourseAvailabilityLabel course={c} />
                 </div>
                 <h2 className="mt-2 font-heading text-[0.95rem] font-semibold text-foreground">{c.title}</h2>
                 <p className="mt-1.5 flex-1 font-body text-sm leading-relaxed text-muted-foreground">{c.summary}</p>
                 <p className="mt-3 font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-                  {c.credits ? `${c.credits} credits • ` : ""}
-                  {c.hours} hours
+                  Syllabus estimate: {c.hours} hours · not delivered lesson time
                 </p>
               </Link>
             ))}
           </div>
+
+          {!teaching.isError && teaching.data && query === "" && school === "all" && dept === "all" && level === "all" && band === "all" && tag === "all" && (availability === "all" || availability === "available") && (
+            <section className="mt-8" aria-labelledby="additional-teaching">
+              <h2 id="additional-teaching" className="font-heading text-lg text-foreground">Additional available teaching</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Published courses without a verified catalog equivalent. Their scope is shown in the student portal.</p>
+              <ul className="mt-3 space-y-2">
+                {teaching.data.filter((r) => r.modules.length && r.lessons.length && !allCourses.some((c) => teachingFor(c, teaching.data ?? [])?.id === r.id)).map((r) => (
+                  <li key={r.id}><Link to={`/portal/courses/${r.id}`} className="text-sm text-primary underline underline-offset-4">{r.title}</Link> <span className="text-xs text-muted-foreground">· {r.lessons.length} published lessons</span></li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {results.length === 0 && (
             <div className="mt-6">

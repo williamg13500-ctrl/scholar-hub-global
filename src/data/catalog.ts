@@ -1,8 +1,8 @@
 /**
  * Unified catalog layer for the public university site.
  *
- * `academy.ts` holds the fully written courses/programs (with modules and
- * lessons); `university.ts` holds the wider department-level catalog.
+ * `academy.ts` holds structured public syllabi (not proof of delivered teaching);
+ * `university.ts` holds the wider department-level catalog.
  * This module merges both into one shape so directory and detail pages can
  * render, filter and link consistently without knowing which source a record
  * came from.
@@ -54,6 +54,7 @@ export interface UnifiedCourse {
   departmentSlug?: string;
   programSlug?: string;
   tags: string[];
+  /** Structured syllabus only; live availability must be checked against published teaching. */
   written: boolean;
   writtenCourse?: CatalogCourse;
 }
@@ -104,7 +105,7 @@ const fromWritten = (c: CatalogCourse): UnifiedCourse => ({
 
 const fromUni = (c: UniCourse): UnifiedCourse => {
   const dept = departmentOfCourse(c.code);
-  const linked = c.catalogSlug ? writtenCourses.find((w) => w.slug === c.catalogSlug) : undefined;
+  const linked = c.catalogSlug ? writtenCourses.find((w) => w.slug === c.catalogSlug && w.code === c.code) : undefined;
   return {
     key: linked ? linked.slug : c.code.toLowerCase(),
     code: c.code,
