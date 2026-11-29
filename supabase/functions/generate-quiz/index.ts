@@ -29,7 +29,7 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
-    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: userData } = token
       ? await supabaseAdmin.auth.getUser(token)
       : { data: { user: null } };
@@ -74,7 +74,7 @@ Return ONLY a valid JSON array. Each object must have "question" (string), "opti
     const data = await response.json();
     let content = data.choices?.[0]?.message?.content;
     if (typeof content !== "string") throw new Error("AI returned no quiz content");
-    content = content.replace(/^```(?:json)?\\s*/i, "").replace(/\\s*```$/, "").trim();
+    content = content.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
     const parsed: unknown = JSON.parse(content);
     if (!Array.isArray(parsed) || parsed.length !== 5 || !parsed.every(isGeneratedQuestion)) {
       return new Response(JSON.stringify({ error: "The AI returned an invalid quiz. Please generate it again." }), {
