@@ -1,0 +1,1158 @@
+{
+  "date": "2026-11-29",
+  "scope": "Source catalog structure, not proof of delivered curricula or institutional authority",
+  "inventory": {
+    "schools": 11,
+    "departments": 30,
+    "programs": 61,
+    "courses": 185
+  },
+  "duplicateCodes": [],
+  "duplicateDepartmentSlugs": [],
+  "duplicateCourseKeys": [],
+  "prerequisiteCycles": [],
+  "missingProgramCourses": [],
+  "missingPrerequisiteCourses": [],
+  "departmentOrphans": [],
+  "programsWithoutCoreOrSpecializationMembership": [],
+  "sharedCodeDefinitionsNeedingReview": [
+    {
+      "code": "SE-101",
+      "academyTitle": "Programming Foundations",
+      "departmentTitle": "Programming Foundations",
+      "policy": "Merged catalog identity; not proof of equivalent scope. No automatic recoding."
+    },
+    {
+      "code": "SE-201",
+      "academyTitle": "Backend Engineering with APIs & Databases",
+      "departmentTitle": "Backend Engineering",
+      "policy": "Merged catalog identity; not proof of equivalent scope. No automatic recoding."
+    },
+    {
+      "code": "SE-210",
+      "academyTitle": "Software Testing & Quality",
+      "departmentTitle": "Automated Testing & Quality",
+      "policy": "Merged catalog identity; not proof of equivalent scope. No automatic recoding."
+    },
+    {
+      "code": "SE-301",
+      "academyTitle": "System Design & Architecture",
+      "departmentTitle": "Software Architecture",
+      "policy": "Merged catalog identity; not proof of equivalent scope. No automatic recoding."
+    },
+    {
+      "code": "SE-310",
+      "academyTitle": "DevOps & Cloud Delivery",
+      "departmentTitle": "DevOps & Site Reliability",
+      "policy": "Merged catalog identity; not proof of equivalent scope. No automatic recoding."
+    }
+  ],
+  "requiredPriorLearningGaps": [
+    {
+      "program": "ai-agents-llm",
+      "requiredPriorLearningOutsideSequence": [
+        "AI-101",
+        "AI-110"
+      ]
+    },
+    {
+      "program": "software-architecture",
+      "requiredPriorLearningOutsideSequence": [
+        "SE-101",
+        "SE-110"
+      ]
+    },
+    {
+      "program": "frontend-engineering",
+      "requiredPriorLearningOutsideSequence": [
+        "SE-101",
+        "SE-201"
+      ]
+    },
+    {
+      "program": "product-engineering",
+      "requiredPriorLearningOutsideSequence": [
+        "WP-101",
+        "WP-110",
+        "WP-201"
+      ]
+    },
+    {
+      "program": "mobile-foundations",
+      "requiredPriorLearningOutsideSequence": [
+        "WP-101"
+      ]
+    },
+    {
+      "program": "cross-platform-engineering",
+      "requiredPriorLearningOutsideSequence": [
+        "WP-101",
+        "WP-110",
+        "WP-201"
+      ]
+    },
+    {
+      "program": "robotics-engineering",
+      "requiredPriorLearningOutsideSequence": [
+        "AI-101",
+        "AI-201",
+        "AI-210"
+      ]
+    },
+    {
+      "program": "data-engineering",
+      "requiredPriorLearningOutsideSequence": [
+        "AI-101",
+        "AI-110",
+        "AI-201"
+      ]
+    },
+    {
+      "program": "cybersecurity",
+      "requiredPriorLearningOutsideSequence": [
+        "SE-101"
+      ]
+    },
+    {
+      "program": "ai-automation-business",
+      "requiredPriorLearningOutsideSequence": [
+        "DB-101"
+      ]
+    },
+    {
+      "program": "innovation-product",
+      "requiredPriorLearningOutsideSequence": [
+        "DB-101"
+      ]
+    },
+    {
+      "program": "bsc-machine-learning",
+      "requiredPriorLearningOutsideSequence": [
+        "AIML-220"
+      ]
+    },
+    {
+      "program": "applied-ai-professional",
+      "requiredPriorLearningOutsideSequence": [
+        "AIML-210",
+        "AIML-220"
+      ]
+    },
+    {
+      "program": "physics-pathway",
+      "requiredPriorLearningOutsideSequence": [
+        "MTH-101",
+        "MTH-110"
+      ]
+    },
+    {
+      "program": "quantum-pathway",
+      "requiredPriorLearningOutsideSequence": [
+        "MTH-101",
+        "MTH-110",
+        "MTH-201"
+      ]
+    },
+    {
+      "program": "fintech-pathway",
+      "requiredPriorLearningOutsideSequence": [
+        "DATA-110"
+      ]
+    },
+    {
+      "program": "ai-for-healthcare",
+      "requiredPriorLearningOutsideSequence": [
+        "BMT-201",
+        "BMT-210",
+        "PHI-101",
+        "PHI-201"
+      ]
+    },
+    {
+      "program": "agricultural-robotics",
+      "requiredPriorLearningOutsideSequence": [
+        "ROB-101",
+        "ROB-210"
+      ]
+    },
+    {
+      "program": "climate-technology",
+      "requiredPriorLearningOutsideSequence": [
+        "ENR-101",
+        "ENV-201"
+      ]
+    },
+    {
+      "program": "human-ai-interaction",
+      "requiredPriorLearningOutsideSequence": [
+        "AIML-101",
+        "AIML-210",
+        "HCI-101",
+        "PHI-101",
+        "PHI-201",
+        "PSY-101",
+        "PSY-201"
+      ]
+    },
+    {
+      "program": "technology-entrepreneurship",
+      "requiredPriorLearningOutsideSequence": [
+        "BUS-101",
+        "PRD-101",
+        "PRD-210",
+        "PRD-301",
+        "WEB-101",
+        "WEB-201"
+      ]
+    },
+    {
+      "program": "autonomous-systems",
+      "requiredPriorLearningOutsideSequence": [
+        "AIML-101",
+        "AIML-210",
+        "MEC-101",
+        "MEC-210",
+        "ROB-101"
+      ]
+    },
+    {
+      "program": "fintech",
+      "requiredPriorLearningOutsideSequence": [
+        "DATA-110",
+        "ECN-101",
+        "ECN-210",
+        "SE-101"
+      ]
+    },
+    {
+      "program": "cybersecurity-engineering",
+      "requiredPriorLearningOutsideSequence": [
+        "MOB-101",
+        "MOB-201",
+        "SE-101",
+        "SE-201",
+        "SEC-101"
+      ]
+    },
+    {
+      "program": "smart-cities",
+      "requiredPriorLearningOutsideSequence": [
+        "ARC-101",
+        "ENR-101",
+        "ENR-201",
+        "ENV-101"
+      ]
+    }
+  ],
+  "hierarchy": [
+    {
+      "school": "artificial-intelligence",
+      "departments": [
+        {
+          "department": "ai-machine-learning",
+          "programs": [
+            {
+              "slug": "ai-foundations",
+              "courses": [
+                "AI-101",
+                "AI-110"
+              ]
+            },
+            {
+              "slug": "applied-machine-learning",
+              "courses": [
+                "AI-101",
+                "AI-110",
+                "AI-201",
+                "AI-210"
+              ]
+            },
+            {
+              "slug": "ai-agents-llm",
+              "courses": [
+                "AI-201",
+                "AI-301",
+                "AI-310",
+                "AI-320"
+              ]
+            },
+            {
+              "slug": "bsc-machine-learning",
+              "courses": [
+                "AIML-101",
+                "AIML-210",
+                "AIML-310",
+                "AIML-330"
+              ]
+            },
+            {
+              "slug": "applied-ai-professional",
+              "courses": [
+                "AIML-101",
+                "AIML-310",
+                "AIML-330"
+              ]
+            }
+          ],
+          "courses": [
+            "AI-101",
+            "AI-110",
+            "AI-201",
+            "AI-210",
+            "AI-301",
+            "AI-310",
+            "AI-320",
+            "AIML-101",
+            "AIML-210",
+            "AIML-220",
+            "AIML-310",
+            "AIML-320",
+            "AIML-330"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "software-engineering",
+      "departments": [
+        {
+          "department": "computer-science",
+          "programs": [
+            {
+              "slug": "programming-foundations",
+              "courses": [
+                "SE-101",
+                "SE-110"
+              ]
+            },
+            {
+              "slug": "cs-core",
+              "courses": [
+                "CS-101",
+                "CS-201",
+                "CS-210",
+                "CS-301",
+                "CS-310"
+              ]
+            }
+          ],
+          "courses": [
+            "CS-101",
+            "CS-201",
+            "CS-210",
+            "CS-301",
+            "CS-310",
+            "SE-110"
+          ]
+        },
+        {
+          "department": "software-engineering",
+          "programs": [
+            {
+              "slug": "backend-engineering",
+              "courses": [
+                "SE-101",
+                "SE-201",
+                "SE-210"
+              ]
+            },
+            {
+              "slug": "software-architecture",
+              "courses": [
+                "SE-201",
+                "SE-301",
+                "SE-310",
+                "SE-320"
+              ]
+            },
+            {
+              "slug": "software-engineer-pathway",
+              "courses": [
+                "SE-101",
+                "SE-201",
+                "SE-210",
+                "SE-301",
+                "SE-310"
+              ]
+            }
+          ],
+          "courses": [
+            "SE-101",
+            "SE-201",
+            "SE-210",
+            "SE-301",
+            "SE-310",
+            "SE-320"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "web-product",
+      "departments": [
+        {
+          "department": "web-product-engineering",
+          "programs": [
+            {
+              "slug": "web-foundations",
+              "courses": [
+                "WP-101",
+                "WP-110"
+              ]
+            },
+            {
+              "slug": "frontend-engineering",
+              "courses": [
+                "WP-101",
+                "WP-110",
+                "WP-201",
+                "WP-210"
+              ]
+            },
+            {
+              "slug": "product-engineering",
+              "courses": [
+                "WP-301",
+                "WP-310"
+              ]
+            },
+            {
+              "slug": "frontend-product-pathway",
+              "courses": [
+                "WEB-101",
+                "WEB-201",
+                "WEB-210",
+                "WEB-301",
+                "WEB-310"
+              ]
+            }
+          ],
+          "courses": [
+            "WEB-101",
+            "WEB-201",
+            "WEB-210",
+            "WEB-301",
+            "WEB-310",
+            "WP-101",
+            "WP-110",
+            "WP-201",
+            "WP-210",
+            "WP-301"
+          ]
+        },
+        {
+          "department": "design-hci",
+          "programs": [
+            {
+              "slug": "hci-pathway",
+              "courses": [
+                "HCI-101",
+                "HCI-201",
+                "HCI-210",
+                "HCI-301",
+                "HCI-310"
+              ]
+            }
+          ],
+          "courses": [
+            "HCI-101",
+            "HCI-201",
+            "HCI-210",
+            "HCI-301",
+            "HCI-310",
+            "WP-310"
+          ]
+        },
+        {
+          "department": "game-digital-media",
+          "programs": [
+            {
+              "slug": "game-technology-pathway",
+              "courses": [
+                "GAME-101",
+                "GAME-201",
+                "GAME-210",
+                "GAME-301",
+                "GAME-310"
+              ]
+            }
+          ],
+          "courses": [
+            "GAME-101",
+            "GAME-201",
+            "GAME-210",
+            "GAME-301",
+            "GAME-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "mobile-technology",
+      "departments": [
+        {
+          "department": "mobile-technology",
+          "programs": [
+            {
+              "slug": "mobile-foundations",
+              "courses": [
+                "MT-101"
+              ]
+            },
+            {
+              "slug": "cross-platform-engineering",
+              "courses": [
+                "MT-101",
+                "MT-201",
+                "MT-210",
+                "MT-301"
+              ]
+            },
+            {
+              "slug": "mobile-engineer-pathway",
+              "courses": [
+                "MOB-101",
+                "MOB-201",
+                "MOB-210",
+                "MOB-301",
+                "MOB-310"
+              ]
+            }
+          ],
+          "courses": [
+            "MOB-101",
+            "MOB-201",
+            "MOB-210",
+            "MOB-301",
+            "MOB-310",
+            "MT-101",
+            "MT-201",
+            "MT-210",
+            "MT-301"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "robotics-iot",
+      "departments": [
+        {
+          "department": "robotics-autonomous-systems",
+          "programs": [
+            {
+              "slug": "robotics-foundations",
+              "courses": [
+                "RB-101"
+              ]
+            },
+            {
+              "slug": "iot-engineering",
+              "courses": [
+                "RB-101",
+                "RB-201"
+              ]
+            },
+            {
+              "slug": "robotics-engineering",
+              "courses": [
+                "RB-101",
+                "AI-110",
+                "RB-210",
+                "RB-301"
+              ]
+            },
+            {
+              "slug": "robotics-pathway",
+              "courses": [
+                "ROB-101",
+                "ROB-201",
+                "ROB-210",
+                "ROB-301",
+                "ROB-310"
+              ]
+            }
+          ],
+          "courses": [
+            "RB-101",
+            "RB-201",
+            "RB-210",
+            "RB-301",
+            "ROB-101",
+            "ROB-201",
+            "ROB-210",
+            "ROB-301",
+            "ROB-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "data-cybersecurity",
+      "departments": [
+        {
+          "department": "data-science-statistics",
+          "programs": [
+            {
+              "slug": "data-analysis",
+              "courses": [
+                "DC-101",
+                "DC-110"
+              ]
+            },
+            {
+              "slug": "data-engineering",
+              "courses": [
+                "DC-101",
+                "SE-101",
+                "DC-201",
+                "DC-310"
+              ]
+            },
+            {
+              "slug": "data-science-pathway",
+              "courses": [
+                "DATA-101",
+                "DATA-110",
+                "DATA-201",
+                "DATA-210",
+                "DATA-301"
+              ]
+            }
+          ],
+          "courses": [
+            "DATA-101",
+            "DATA-110",
+            "DATA-201",
+            "DATA-210",
+            "DATA-301",
+            "DC-101",
+            "DC-110",
+            "DC-201"
+          ]
+        },
+        {
+          "department": "cybersecurity",
+          "programs": [
+            {
+              "slug": "cybersecurity",
+              "courses": [
+                "DC-210",
+                "DC-301"
+              ]
+            },
+            {
+              "slug": "cybersecurity-pathway",
+              "courses": [
+                "SEC-101",
+                "SEC-201",
+                "SEC-210",
+                "SEC-301",
+                "SEC-310"
+              ]
+            }
+          ],
+          "courses": [
+            "DC-210",
+            "DC-301",
+            "SEC-101",
+            "SEC-201",
+            "SEC-210",
+            "SEC-301",
+            "SEC-310"
+          ]
+        },
+        {
+          "department": "cloud-distributed-systems",
+          "programs": [
+            {
+              "slug": "cloud-pathway",
+              "courses": [
+                "CLD-101",
+                "CLD-201",
+                "CLD-210",
+                "CLD-301",
+                "CLD-310"
+              ]
+            }
+          ],
+          "courses": [
+            "CLD-101",
+            "CLD-201",
+            "CLD-210",
+            "CLD-301",
+            "CLD-310",
+            "DC-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "digital-business",
+      "departments": [
+        {
+          "department": "business-entrepreneurship",
+          "programs": [
+            {
+              "slug": "digital-business-foundations",
+              "courses": [
+                "DB-101"
+              ]
+            },
+            {
+              "slug": "ai-automation-business",
+              "courses": [
+                "DB-201",
+                "DB-210"
+              ]
+            },
+            {
+              "slug": "entrepreneurship-pathway",
+              "courses": [
+                "BUS-101",
+                "BUS-201",
+                "BUS-210",
+                "BUS-301",
+                "BUS-310"
+              ]
+            }
+          ],
+          "courses": [
+            "BUS-101",
+            "BUS-201",
+            "BUS-210",
+            "BUS-301",
+            "BUS-310",
+            "DB-101",
+            "DB-201",
+            "DB-210",
+            "DB-301"
+          ]
+        },
+        {
+          "department": "economics-finance",
+          "programs": [
+            {
+              "slug": "fintech-pathway",
+              "courses": [
+                "ECN-101",
+                "ECN-201",
+                "ECN-210",
+                "ECN-301",
+                "ECN-310"
+              ]
+            }
+          ],
+          "courses": [
+            "ECN-101",
+            "ECN-201",
+            "ECN-210",
+            "ECN-301",
+            "ECN-310"
+          ]
+        },
+        {
+          "department": "product-management-innovation",
+          "programs": [
+            {
+              "slug": "innovation-product",
+              "courses": [
+                "DB-220",
+                "DB-301"
+              ]
+            },
+            {
+              "slug": "product-leadership-pathway",
+              "courses": [
+                "PRD-101",
+                "PRD-201",
+                "PRD-210",
+                "PRD-301",
+                "PRD-310"
+              ]
+            }
+          ],
+          "courses": [
+            "DB-220",
+            "PRD-101",
+            "PRD-201",
+            "PRD-210",
+            "PRD-301",
+            "PRD-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "engineering-technology",
+      "departments": [
+        {
+          "department": "electrical-electronics",
+          "programs": [
+            {
+              "slug": "electronics-pathway",
+              "courses": [
+                "EEE-101",
+                "EEE-201",
+                "EEE-210",
+                "EEE-301",
+                "EEE-310"
+              ]
+            }
+          ],
+          "courses": [
+            "EEE-101",
+            "EEE-201",
+            "EEE-210",
+            "EEE-301",
+            "EEE-310"
+          ]
+        },
+        {
+          "department": "mechanical-mechatronics",
+          "programs": [
+            {
+              "slug": "mechatronics-pathway",
+              "courses": [
+                "MEC-101",
+                "MEC-201",
+                "MEC-210",
+                "MEC-301",
+                "MEC-310"
+              ]
+            }
+          ],
+          "courses": [
+            "MEC-101",
+            "MEC-201",
+            "MEC-210",
+            "MEC-301",
+            "MEC-310"
+          ]
+        },
+        {
+          "department": "energy-renewables",
+          "programs": [
+            {
+              "slug": "renewable-energy-pathway",
+              "courses": [
+                "ENR-101",
+                "ENR-201",
+                "ENR-210",
+                "ENR-301",
+                "ENR-310"
+              ]
+            }
+          ],
+          "courses": [
+            "ENR-101",
+            "ENR-201",
+            "ENR-210",
+            "ENR-301",
+            "ENR-310"
+          ]
+        },
+        {
+          "department": "space-aerospace",
+          "programs": [
+            {
+              "slug": "aerospace-pathway",
+              "courses": [
+                "AER-101",
+                "AER-201",
+                "AER-210",
+                "AER-301",
+                "AER-310"
+              ]
+            }
+          ],
+          "courses": [
+            "AER-101",
+            "AER-201",
+            "AER-210",
+            "AER-301",
+            "AER-310"
+          ]
+        },
+        {
+          "department": "architecture-smart-cities",
+          "programs": [
+            {
+              "slug": "smart-cities-pathway",
+              "courses": [
+                "ARC-101",
+                "ARC-201",
+                "ARC-210",
+                "ARC-301",
+                "ARC-310"
+              ]
+            }
+          ],
+          "courses": [
+            "ARC-101",
+            "ARC-201",
+            "ARC-210",
+            "ARC-301",
+            "ARC-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "sciences",
+      "departments": [
+        {
+          "department": "mathematics",
+          "programs": [
+            {
+              "slug": "mathematics-pathway",
+              "courses": [
+                "MTH-101",
+                "MTH-110",
+                "MTH-201",
+                "MTH-210",
+                "MTH-301"
+              ]
+            }
+          ],
+          "courses": [
+            "MTH-101",
+            "MTH-110",
+            "MTH-201",
+            "MTH-210",
+            "MTH-301"
+          ]
+        },
+        {
+          "department": "physics",
+          "programs": [
+            {
+              "slug": "physics-pathway",
+              "courses": [
+                "PHY-101",
+                "PHY-201",
+                "PHY-210",
+                "PHY-301",
+                "PHY-310"
+              ]
+            }
+          ],
+          "courses": [
+            "PHY-101",
+            "PHY-201",
+            "PHY-210",
+            "PHY-301",
+            "PHY-310"
+          ]
+        },
+        {
+          "department": "quantum-computing",
+          "programs": [
+            {
+              "slug": "quantum-pathway",
+              "courses": [
+                "QC-101",
+                "QC-201",
+                "QC-210",
+                "QC-301",
+                "QC-310"
+              ]
+            }
+          ],
+          "courses": [
+            "QC-101",
+            "QC-201",
+            "QC-210",
+            "QC-301",
+            "QC-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "life-health-sciences",
+      "departments": [
+        {
+          "department": "biomedical-health-technology",
+          "programs": [
+            {
+              "slug": "health-technology-pathway",
+              "courses": [
+                "BMT-101",
+                "BMT-201",
+                "BMT-210",
+                "BMT-301",
+                "BMT-310"
+              ]
+            }
+          ],
+          "courses": [
+            "BMT-101",
+            "BMT-201",
+            "BMT-210",
+            "BMT-301",
+            "BMT-310"
+          ]
+        },
+        {
+          "department": "biology-computational-biology",
+          "programs": [
+            {
+              "slug": "computational-biology-pathway",
+              "courses": [
+                "BIO-101",
+                "BIO-201",
+                "BIO-210",
+                "BIO-301",
+                "BIO-310"
+              ]
+            }
+          ],
+          "courses": [
+            "BIO-101",
+            "BIO-201",
+            "BIO-210",
+            "BIO-301",
+            "BIO-310"
+          ]
+        },
+        {
+          "department": "agriculture-food-technology",
+          "programs": [
+            {
+              "slug": "agritech-pathway",
+              "courses": [
+                "AGR-101",
+                "AGR-201",
+                "AGR-210",
+                "AGR-301",
+                "AGR-310"
+              ]
+            }
+          ],
+          "courses": [
+            "AGR-101",
+            "AGR-201",
+            "AGR-210",
+            "AGR-301",
+            "AGR-310"
+          ]
+        },
+        {
+          "department": "environmental-climate-technology",
+          "programs": [
+            {
+              "slug": "climate-technology-pathway",
+              "courses": [
+                "ENV-101",
+                "ENV-201",
+                "ENV-210",
+                "ENV-301",
+                "ENV-310"
+              ]
+            }
+          ],
+          "courses": [
+            "ENV-101",
+            "ENV-201",
+            "ENV-210",
+            "ENV-301",
+            "ENV-310"
+          ]
+        }
+      ]
+    },
+    {
+      "school": "humanities-society",
+      "departments": [
+        {
+          "department": "psychology-cognitive-science",
+          "programs": [
+            {
+              "slug": "cognitive-science-pathway",
+              "courses": [
+                "PSY-101",
+                "PSY-201",
+                "PSY-210",
+                "PSY-301",
+                "PSY-310"
+              ]
+            }
+          ],
+          "courses": [
+            "PSY-101",
+            "PSY-201",
+            "PSY-210",
+            "PSY-301",
+            "PSY-310"
+          ]
+        },
+        {
+          "department": "philosophy-ethics-society",
+          "programs": [
+            {
+              "slug": "ethics-society-pathway",
+              "courses": [
+                "PHI-101",
+                "PHI-201",
+                "PHI-210",
+                "PHI-301",
+                "PHI-310"
+              ]
+            }
+          ],
+          "courses": [
+            "PHI-101",
+            "PHI-201",
+            "PHI-210",
+            "PHI-301",
+            "PHI-310"
+          ]
+        },
+        {
+          "department": "communication-writing",
+          "programs": [
+            {
+              "slug": "communication-pathway",
+              "courses": [
+                "COM-101",
+                "COM-201",
+                "COM-210",
+                "COM-301",
+                "COM-310"
+              ]
+            }
+          ],
+          "courses": [
+            "COM-101",
+            "COM-201",
+            "COM-210",
+            "COM-301",
+            "COM-310"
+          ]
+        },
+        {
+          "department": "education-learning-sciences",
+          "programs": [
+            {
+              "slug": "learning-sciences-pathway",
+              "courses": [
+                "EDU-101",
+                "EDU-201",
+                "EDU-210",
+                "EDU-301",
+                "EDU-310"
+              ]
+            }
+          ],
+          "courses": [
+            "EDU-101",
+            "EDU-201",
+            "EDU-210",
+            "EDU-301",
+            "EDU-310"
+          ]
+        }
+      ]
+    }
+  ]
+}

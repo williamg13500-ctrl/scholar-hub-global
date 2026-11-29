@@ -1,4 +1,5 @@
 import { topicFor } from "@/lib/topicArt";
+import { lazy, Suspense } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
@@ -19,6 +20,7 @@ import { getDepartment } from "@/data/university";
 import { facultyForCourse, FACULTY_NOTICE } from "@/data/faculty";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CurriculumReview = lazy(() => import("@/components/academic/CurriculumReview"));
 
 const CourseCatalogDetailPage = () => {
   const { courseKey = "" } = useParams();
@@ -91,6 +93,7 @@ const CourseCatalogDetailPage = () => {
       <section className="py-8 sm:py-10">
         <div className="container mx-auto grid gap-8 px-5 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">
+            {["AI-101", "AI-110", "AI-201"].includes(course.code) && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading academic review content…</p>}><CurriculumReview courseKey={course.key} /></Suspense>}
             <div className="space-y-3 text-sm text-muted-foreground">
               {teachingQuery.isPending ? <p role="status">Checking published teaching…</p> : teachingQuery.isError ? <p role="alert">Teaching availability could not be verified. No study link is offered. <Button variant="outline" size="sm" onClick={() => teachingQuery.refetch()}>Retry</Button></p> : teaching ? <>
                 <h2 className="font-heading text-base text-foreground">Currently delivered: {teaching.title}</h2>

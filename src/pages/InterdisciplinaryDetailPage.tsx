@@ -4,7 +4,8 @@ import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
 import { organizationRef } from "@/lib/seoSchema";
-import { coursesByCodes } from "@/data/catalog";
+import { allCourses, coursesByCodes } from "@/data/catalog";
+import { requiredPriorLearning } from "@/lib/curriculum";
 import { getInterdisciplinary, getDepartment } from "@/data/university";
 
 const InterdisciplinaryDetailPage = () => {
@@ -14,7 +15,8 @@ const InterdisciplinaryDetailPage = () => {
   if (!program) return <NotFound />;
 
   const courses = coursesByCodes(program.courses);
-  const depts = program.departments.map(getDepartment).filter(Boolean);
+  const depts = program.departments.map(getDepartment).filter((d): d is NonNullable<typeof d> => Boolean(d));
+  const prerequisites = requiredPriorLearning(program.courses, allCourses);
 
   return (
     <PageLayout>
@@ -71,6 +73,11 @@ const InterdisciplinaryDetailPage = () => {
           </div>
 
           <aside className="space-y-6">
+            {prerequisites.length > 0 && <section className="space-y-2">
+              <h2 className="font-heading text-sm text-foreground">Required prior learning outside this sequence</h2>
+              <p className="text-xs text-muted-foreground">These prerequisite chains are not included teaching or approved equivalence. Check course availability and readiness.</p>
+              <ul className="space-y-1 text-sm">{coursesByCodes(prerequisites).map((c) => <li key={c.code}><Link to={`/courses/${c.key}`} className="text-primary underline underline-offset-4">{c.code} · {c.title}</Link></li>)}</ul>
+            </section>}
             <div className="rounded-2xl border border-border/50 bg-card/40 p-5">
               <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">Outcomes</h2>
               <ul className="mt-3 space-y-2">
@@ -86,11 +93,11 @@ const InterdisciplinaryDetailPage = () => {
               <div className="mt-3 flex flex-wrap gap-2">
                 {depts.map((d) => (
                   <Link
-                    key={d!.slug}
-                    to={`/departments/${d!.slug}`}
+                    key={d.slug}
+                    to={`/departments/${d.slug}`}
                     className="rounded-full border border-border/60 px-3 py-1.5 font-body text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
                   >
-                    {d!.name}
+                    {d.name}
                   </Link>
                 ))}
               </div>

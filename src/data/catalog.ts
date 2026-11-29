@@ -27,6 +27,7 @@ import {
   type UniCourse,
   type Department,
 } from "./university";
+import { academicOwnership, academicProgramOwnership } from "./academicOwnership";
 
 export type { Level, Department };
 export { levels, departments, interdisciplinaryPrograms };
@@ -97,7 +98,7 @@ const fromWritten = (c: CatalogCourse): UnifiedCourse => ({
   hours: c.hours,
   schoolSlug: c.schoolSlug,
   programSlug: c.programSlug,
-  departmentSlug: departmentOfCourse(c.code)?.slug,
+  departmentSlug: departmentOfCourse(c.code)?.slug ?? academicOwnership[c.code],
   tags: [],
   written: true,
   writtenCourse: c,
@@ -169,6 +170,8 @@ export const allPrograms: UnifiedProgram[] = [
     outcomes: p.outcomes,
     courses: p.pathway.flatMap((stage) => stage.courses),
     schoolSlug: p.schoolSlug,
+    departmentSlug: academicProgramOwnership[p.slug],
+    departments: Array.from(new Set(coursesByCodes(p.pathway.flatMap((stage) => stage.courses)).map((c) => c.departmentSlug).filter((slug): slug is string => Boolean(slug)))),
     kind: "written",
     written: p,
   })),

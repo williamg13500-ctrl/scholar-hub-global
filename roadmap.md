@@ -1,4 +1,12 @@
 ## University product refinement
+## Substantive academic development (November 29, source-only)
+- [x] Inspect hierarchy and current teaching; document legacy gaps and explicit ownership
+- [x] Author reviewable AI Foundations → Applied ML curriculum, progression, resources and assessment keys/rubrics
+- [x] Expose proposed curriculum safely on existing program/course routes, distinct from live teaching
+- [x] Validate relationships, coverage, cycles, routes, tests/lint and read-only browser views
+- [ ] Qualified academic review, learner workload pilot and assessment-policy approval required before official delivery
+- [ ] Later import requires separate owner approval; unapplied plan in curricula/IMPORT_PLAN_NOT_EXECUTED.md
+
 ## Academic and visual Phase 1 (development only, November 29)
 - [x] Verify catalog teaching availability and remove unsupported study mappings
 - [x] Review AI-101/AI-110, prepare unapplied content corrections and align public assessment claims

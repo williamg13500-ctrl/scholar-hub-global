@@ -4,7 +4,7 @@
 
 
 ## Goal
-Current authorized cycle (November 29): **Academic Content and Visual Excellence, Phase 1**, development-only. Verify public availability from real published teaching, align public assessment/workload wording, render lesson math safely, expose existing assignment requirements, and prepare source-only academic corrections. No publication/deployment, database migrations/writes, new imagery, external merges or production settings changes. Live content corrections and grading rubrics require separate approval; see `scripts/academy-seed/PHASE1_CONTENT_PROPOSAL.md`. Do not advance unrelated Phase 3 work in this cycle.
+Current authorized cycle (November 29): **Substantive academic development**, source-only. Preserve Phase 1 availability work, explicitly map legacy department ownership and transitive prerequisites, and author the priority AI-101 → AI-110 → AI-201 review curriculum (42 lessons, six proposed practical rubrics). Reuse existing codes/routes and distinguish the proposed sequence from current delivery. No publication/deployment, database migrations/writes, new imagery, external merges or production settings changes. See `curricula/ai-foundations/v1/README.md` and `curricula/IMPORT_PLAN_NOT_EXECUTED.md`; qualified review and separate import approval remain necessary. Do not advance unrelated Phase 3 work in this cycle.
 
 Turn the existing public university site and authenticated student area into one cohesive, production-style university platform while preserving the wolf welcome, authentication, learning records, course progress, certificates, projects, and security rules.
 

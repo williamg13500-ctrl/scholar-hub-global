@@ -1,4 +1,5 @@
 import { topicFor } from "@/lib/topicArt";
+import { lazy, Suspense } from "react";
 import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
@@ -9,9 +10,13 @@ import {
   getProgramBySlug,
   getSchoolBySlug,
   coursesByCodes,
+  allCourses,
   interdisciplinaryAsPrograms,
 } from "@/data/catalog";
 import { getDepartment } from "@/data/university";
+import { requiredPriorLearning } from "@/lib/curriculum";
+
+const CurriculumReview = lazy(() => import("@/components/academic/CurriculumReview"));
 
 const CourseRow = ({ code }: { code: string }) => {
   const [course] = coursesByCodes([code]);
@@ -43,13 +48,7 @@ const ProgramDetailPage = () => {
 
   const school = program.schoolSlug ? getSchoolBySlug(program.schoolSlug) : undefined;
   const dept = program.departmentSlug ? getDepartment(program.departmentSlug) : undefined;
-  const prerequisites = Array.from(
-    new Set(
-      coursesByCodes(program.courses)
-        .flatMap((c) => c.prerequisites)
-        .filter((code) => !program.courses.includes(code)),
-    ),
-  );
+  const prerequisites = requiredPriorLearning(program.courses, allCourses);
 
   return (
     <PageLayout>
@@ -99,9 +98,10 @@ const ProgramDetailPage = () => {
       <section className="py-8 sm:py-10">
         <div className="container mx-auto grid gap-8 px-5 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">
+            {program.slug === "ai-foundations" && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading proposed curriculum…</p>}><CurriculumReview /></Suspense>}
             <div>
               <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
-                Curriculum
+                Existing catalog sequence
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">An intended course sequence, not a promise that every course is available. Check teaching availability for each course; duration is a planning estimate.</p>
               {program.written ? (
@@ -169,17 +169,18 @@ const ProgramDetailPage = () => {
               </h2>
               {prerequisites.length === 0 ? (
                 <p className="mt-3 font-body text-sm leading-relaxed text-muted-foreground">
-                  No external prerequisites. Entry is by a short placement conversation so you start at the right level.
+                  No external catalog prerequisite codes are specified. This does not establish beginner readiness; check each course's required knowledge and the proposed diagnostic where provided.
                 </p>
               ) : (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {prerequisites.map((code) => (
-                    <span key={code} className="rounded-full bg-primary/10 px-2.5 py-1 font-body text-xs text-primary">
+                    <Link to={`/courses/${coursesByCodes([code])[0]?.key ?? code.toLowerCase()}`} key={code} className="rounded-full bg-primary/10 px-2.5 py-1 font-body text-xs text-primary">
                       {code}
-                    </span>
+                    </Link>
                   ))}
                 </div>
               )}
+              {prerequisites.length > 0 && <p className="mt-3 text-xs text-muted-foreground">These prerequisite chains are outside the displayed sequence, not included teaching or an approved equivalence. Availability and readiness must be checked before progression.</p>}
               {program.written && (
                 <p className="mt-4 font-body text-xs text-muted-foreground">
                   Delivery: {program.written.delivery}
