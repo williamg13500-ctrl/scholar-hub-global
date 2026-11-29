@@ -20,7 +20,7 @@ jobs:
       - name: Apply safe compatible security updates
         run: bun audit fix
       - name: Create pull request for reviewed updates
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: automated/bun-audit-remediation
           delete-branch: true
