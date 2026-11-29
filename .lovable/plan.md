@@ -6,6 +6,13 @@
 ## Goal
 Current authorized cycle (November 29): **Substantive academic development**, source-only. Preserve Phase 1 availability work, explicitly map legacy department ownership and transitive prerequisites, and author the priority AI-101 → AI-110 → AI-201 review curriculum (42 lessons, six proposed practical rubrics). Reuse existing codes/routes and distinguish the proposed sequence from current delivery. No publication/deployment, database migrations/writes, new imagery, external merges or production settings changes. See `curricula/ai-foundations/v1/README.md` and `curricula/IMPORT_PLAN_NOT_EXECUTED.md`; qualified review and separate import approval remain necessary. Do not advance unrelated Phase 3 work in this cycle.
 
+### Next development priorities — starting with academic quality
+- Draft framework: outcome evidence, workload measurement, rubric anchors, moderation, supported revision, integrity/due process and human-reviewed progression. Source-only; no new official pass mark or student entitlement.
+- Strengthen AI Foundations with six executable synthetic practice references and instructor calibration guides, preserving current assessment IDs/requirements. Complete lesson-specific solutions and summative reports only after independent academic review.
+- Prepare statistics, linear algebra, calculus and computing support in that provisional order; keep second/third programs behind complete prerequisite/content/assessment and pilot gates.
+- Prepare, but do not claim to conduct, a real student pilot. Recruitment, educators, consent, privacy/retention approval and an authorized environment are required.
+- No UI/auth/grading/database/route/wolf changes in this source-authoring slice. Validate reference calculations, draft gates, edition consistency, tests/lint and automatic preview health.
+
 Turn the existing public university site and authenticated student area into one cohesive, production-style university platform while preserving the wolf welcome, authentication, learning records, course progress, certificates, projects, and security rules.
 
 ## Public university experience

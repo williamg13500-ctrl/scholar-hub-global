@@ -43,4 +43,8 @@ AI-201's delivery unit specifies a **local inference function and proposed API c
 
 ## Qualified-review gates
 
+### Completion supplement (November 29)
+
+`reference_labs.py` and `practical-guides.md` add six executable **synthetic practice references**, detailed hand checkpoints, independent extensions and task-specific rubric calibration guidance. They do not replace real-data assessment requirements or constitute complete summative reports. `curricula/academic-quality/v1/` contains the proposed academic standards, offline evidence-gate checks, supporting-course priorities and a prepared (not conducted) real student pilot protocol. None is in force or imported. Lesson-by-lesson independent solutions for all 42 lessons, reviewer calibration submissions, real-data reference reports and qualified sign-off remain completion gates.
+
 Mathematics/statistics reviewer: definitions, inference limits, rank/PCA/likelihood statements, readiness and numerical answers. Computing reviewer: feature timing, splits, preprocessing, model choice, current library behaviour and code tests. Academic lead: workload, rubric specificity/reliability, moderation, diagnostic support, integrity/appeals and progression. Accessibility review: equivalent text/code/table pathways and assessment accommodations. Institutional owner: any eventual award designation and legal jurisdiction before degree claims. No decision is needed to continue this non-award source work; nothing here represents those decisions as facts.

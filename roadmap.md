@@ -1,4 +1,13 @@
 ## University product refinement
+## Academic standards and AI Foundations completion (November 29, source-only)
+- [x] Draft outcome/workload/assessment/moderation/resubmission/integrity/progression framework; no official policy changes
+- [x] Add six executable synthetic practice references and criterion-specific instructor guides for AI-101/AI-110/AI-201
+- [x] Prepare supporting-course priorities and second/third-program readiness gates without expanding delivery claims
+- [x] Prepare real student pilot protocol; no recruitment, data collection or invented results
+- [ ] Independently review all 42 lesson practice solutions and six summative reference reports; qualified educators required
+- [ ] Run real student pilot — requires approved participants, educators, consent and teaching environment
+- [ ] Approve policy and later import separately; production changes remain prohibited
+
 ## Substantive academic development (November 29, source-only)
 - [x] Inspect hierarchy and current teaching; document legacy gaps and explicit ownership
 - [x] Author reviewable AI Foundations → Applied ML curriculum, progression, resources and assessment keys/rubrics

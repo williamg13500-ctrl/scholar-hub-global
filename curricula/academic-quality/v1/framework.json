@@ -1,0 +1,45 @@
+{
+  "version": "1.0.0-draft",
+  "status": "proposed-not-in-force",
+  "institution": "Scholars University",
+  "appliesToReviewCourses": ["AI-101", "AI-110", "AI-201"],
+  "officialGradeEffect": false,
+  "outcomes": {
+    "requiredEvidence": ["executable-or-hand-work", "reasoned-explanation", "limitations-and-attribution"],
+    "ratings": ["not-demonstrated", "developing", "demonstrated"],
+    "progressionRequires": "All essential prerequisite outcomes demonstrated and all required practicals reviewed; no compensation by a high quiz average.",
+    "support": "A readiness gap triggers preparatory teaching and reassessment, not an invented equivalence or automatic exclusion."
+  },
+  "assessment": {
+    "rubricPoints": 100,
+    "ratingFractions": {"insufficient": 0, "developing": 0.5, "competent": 0.75, "strong": 1},
+    "numericPassThreshold": null,
+    "officialGrading": "Only authorized human grading under existing rules is official; this framework does not enact new grades or certificate rules.",
+    "feedbackFields": ["criterion", "observedEvidence", "nextAction", "reassessmentEvidence"]
+  },
+  "moderation": {
+    "beforeUse": "Two qualified reviewers independently mark the same calibration scripts, reconcile criterion interpretations and record disagreements before assessing students.",
+    "secondReview": "Review all proposed progression denials, integrity referrals, contested assessments and calibration disagreements; sample the remaining work using a recorded risk-based plan.",
+    "releaseGate": "Unresolved material disagreement prevents release of a proposed progression decision; retain both judgments and the adjudication rationale."
+  },
+  "resubmission": {
+    "guidedRevisions": 1,
+    "defaultWindowCalendarDays": 14,
+    "adjustments": "A qualified academic lead may approve accessible alternatives, extensions and further supported attempts; document reasons. These are draft defaults, not current student entitlements.",
+    "gradeCap": null,
+    "evidence": "Retain original work and feedback, submit a change log and revised evidence, and reassess the same outcomes rather than silently replacing history."
+  },
+  "workload": {
+    "unit": "minutes-not-credits",
+    "categories": ["guided", "practice", "assessment"],
+    "pilotRequired": true,
+    "rule": "Measure time separately for each category and accessibility/support needs; compare median, range and incomplete work against the authored budget. Do not infer credit or transferability."
+  },
+  "integrity": {
+    "assistanceDisclosureRequired": true,
+    "evidence": "Cite sources and permitted collaboration; disclose AI/tool use with task, contribution, verification and retained revisions. Do not submit private data to external tools.",
+    "process": "Flag concerns privately, invite the learner's response and inspect evidence with an independent qualified reviewer. A detector score alone is not proof. No automated sanction or AI-issued official grade.",
+    "assessmentSecurity": "Keep restricted keys outside the served bundle; reference labs are practice, never reused unchanged as high-stakes assessment tasks."
+  },
+  "approvalGates": ["subject-review", "accessibility-review", "moderation-calibration", "workload-pilot", "institutional-policy-approval", "separate-import-approval"]
+}

@@ -1,6 +1,7 @@
 # Project architecture
 
 - Keep versioned proposed curricula and instructor answer keys outside the served bundle, generating a separate public review edition without live quiz keys; this prevents proposal presentation from changing official teaching or exposing assessments.
+- Keep draft academic-policy evaluation and executable instructor reference labs offline and outside application imports; this prevents review standards from silently changing official progression or exposing summative solutions.
 - Use explicit course-to-existing-department ownership for legacy catalog gaps, not title/prefix equivalence; this preserves course identities while making discipline responsibility reviewable.
 
 - Resolve public study CTAs from unique published course metadata with modules and published lessons, never static syllabus flags; this prevents unavailable or mismatched enrollment links.

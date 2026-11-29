@@ -1,0 +1,18 @@
+# Supporting-course priorities and program expansion gates
+
+**Development order, not added delivered courses or automatic new prerequisites.** Existing course identities, prerequisites, catalog breadth and records remain unchanged. AI-110 offers compressed mathematical preparation; it is not a substitute for complete statistics, linear algebra or calculus instruction. Audit the catalog's exact existing code and owner before authoring a supporting edition; never assign a new code by title similarity.
+
+| Priority | Supporting discipline / existing department | Required teaching before a course is called complete | Evidence of readiness for AI |
+|---|---|---|---|
+| 1 | Statistics / Data Science & Statistics | Sampling/unit/dependence, descriptive measures, probability, estimation, uncertainty, simulation, bias/confounding and reproducible reporting | Analyse a documented sample, compute an interval under stated assumptions, distinguish association/prediction/causation and detect invalid independence assumptions |
+| 2 | Linear algebra / Mathematics | Vectors, transformations, systems/rank, least squares, orthogonality/projections, eigenvectors and SVD/PCA, numerical stability | Hand calculations plus checked NumPy solutions, singular/rank-deficient cases, geometric and variance interpretation |
+| 3 | Calculus / Mathematics | Functions/limits, derivatives, chain rule, partial derivatives/gradients, Taylor approximation, integration and constrained domain reasoning | Derive a loss gradient, verify finite differences, explain step-size stability and where differentiation assumptions fail |
+| 4 | Computer science foundations / Computer Science | Representations, control flow/functions, data structures, complexity, debugging/testing, files/interfaces, reproducibility and security basics | Implement and test a small algorithm, explain time/space trade-offs and safe input/file handling |
+
+Statistics starts first because uncertainty and sampling are current high-risk gaps; linear algebra follows closely because AI-110 assumes too much prior comfort. Calculus requires algebra/functions readiness. Computing support can be developed in parallel where Python readiness diagnostics show a need. This is provisional priority, not an institutional fact or a replacement of AI Foundations prerequisites.
+
+For each: map exact existing catalog code and program ownership; review any live material; author module/lesson/outcome matrices, practice, independent tasks, solutions, criterion-specific rubrics, verified linked readings and workload estimates; test calculations and relationship/cycle checks; obtain subject/accessibility review and pilot evidence. Do not mark a course complete because its title or outline exists.
+
+## Second and third programs
+
+Candidates for later owner/academic consideration are the **existing** data-science and computing/software pathways, not new degree offerings. Select an exact existing program only after auditing its code sequence and supporting teaching. This cycle neither authors nor labels them complete. Before either program advances, require all required course content and prerequisite preparation, independently reviewed solutions/assessments, a sequenced project/capstone, research/citation/integrity instruction, feasible workload and a successful documented pilot. Degree naming, recognition and jurisdiction require a separate institutional decision; no external equivalence is assumed.
