@@ -29,6 +29,20 @@
       "when": 1795772758955,
       "tag": "0003_harden_roles_quiz_admissions_enrollments_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795943953410,
+      "tag": "0004_restrict_public_department_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795943993479,
+      "tag": "0005_separate_department_visibility_paths",
+      "breakpoints": true
     }
   ]
 }
