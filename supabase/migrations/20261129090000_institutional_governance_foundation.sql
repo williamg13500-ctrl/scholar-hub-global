@@ -49,7 +49,7 @@ create table if not exists public.institutional_policies (
 
 create table if not exists public.policy_approvals (
   id uuid primary key default gen_random_uuid(),
-  policy_id uuid not null references public.institutional_policies(id) on delete cascade,
+  policy_id uuid not null references public.institutional_policies(id) on delete restrict,
   actor_id uuid not null references auth.users(id) on delete restrict,
   decision text not null check (decision in ('submitted','approved','rejected','withdrawn')),
   notes text,
@@ -138,4 +138,22 @@ create policy "Admins record policy approvals"
   )
   );
 
--- Approval events are append-only: no update/delete policies are intentionally defined.
+
+-- Enforce append-only semantics even for privileged application roles that bypass RLS.
+-- The FK above also prevents deleting a policy while its approval history exists.
+create or replace function public.prevent_policy_approval_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  raise exception 'Policy approval history is append-only'
+    using errcode = '55000';
+end;
+$;
+
+create trigger policy_approvals_append_only
+  before update or delete on public.policy_approvals
+  for each row execute function public.prevent_policy_approval_mutation();
+
+-- RLS deliberately exposes no UPDATE or DELETE policy for approval events.
