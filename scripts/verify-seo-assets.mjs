@@ -52,7 +52,7 @@ const robots = readFileSync(join(process.cwd(), "public", "robots.txt"), "utf8")
 if (!robots.includes("Sitemap: https://aischolarhub.online/sitemap.xml")) {
   throw new Error("robots.txt must reference the production sitemap.");
 }
-for (const privatePath of ["/dashboard", "/portal", "/admin", "/chat", "/profile", "/projects", "/auth"]) {
+for (const privatePath of ["/dashboard", "/portal", "/admin", "/chat", "/profile", "/projects"]) {
   if (!robots.includes(`Disallow: ${privatePath}`)) {
     throw new Error(`robots.txt should discourage crawling of the private application route: ${privatePath}`);
   }

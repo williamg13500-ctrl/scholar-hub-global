@@ -7,7 +7,6 @@ Disallow: /chat
 Disallow: /profile
 Disallow: /projects
 Disallow: /certificates/
-Disallow: /auth
 Disallow: /.lovable/
 
 Sitemap: https://aischolarhub.online/sitemap.xml
