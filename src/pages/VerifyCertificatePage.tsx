@@ -86,7 +86,7 @@ const VerifyCertificatePage = () => {
         eyebrow="Credential Verification"
         title="Verify a certificate"
         intro="Enter a Scholars University certificate number to confirm the recipient, completed credential, dates, and current status."
-        crumbs={[{ label: "Home", to: "/" }, { label: "Verify a certificate" }]}
+        crumbs={[{ label: "Verify a certificate" }]}
       />
 
       <section className="py-10 sm:py-14">
