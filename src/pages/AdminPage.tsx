@@ -169,7 +169,7 @@ const AdminCourses = () => {
 };
 
 const AdminLessons = () => {
-  const [courses, setCourses] = useState<Tables<"courses">[]>([]);
+  const [courses, setCourses] = useState<Pick<Tables<"courses">, "id" | "title">[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<string>("");
   const [lessons, setLessons] = useState<Tables<"lessons">[]>([]);
   const [showForm, setShowForm] = useState(false);

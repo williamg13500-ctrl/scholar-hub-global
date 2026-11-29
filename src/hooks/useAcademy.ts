@@ -226,7 +226,11 @@ export const useLessonDetail = (lessonId?: string) => {
           .order("order_index");
         questions = ((data ?? [])).map((q) => ({
           ...q,
-          options: Array.isArray(q.options) ? q.options : JSON.parse(q.options ?? "[]"),
+          options: Array.isArray(q.options)
+            ? q.options
+            : typeof q.options === "string"
+              ? JSON.parse(q.options)
+              : [],
         }));
       }
 

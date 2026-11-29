@@ -121,7 +121,7 @@ var list_my_assignments_default = defineTool2({
 
 // src/lib/mcp/tools/search-courses.ts
 import { defineTool as defineTool3, ToolError as ToolError3 } from "npm:@lovable.dev/mcp-js@3.3.1";
-import { z } from "npm:zod@^3.25.76";
+import { z } from "npm:zod@^4.6.7";
 var search_courses_default = defineTool3({
   name: "search_courses",
   title: "Search courses",

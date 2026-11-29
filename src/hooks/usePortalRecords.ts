@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { Tables } from "@/integrations/supabase/types";
 
 const db = supabase;
 
@@ -26,7 +27,6 @@ export interface RecordRow {
   possiblePoints: number | null;
 }
 
-
 /** Transcript-style rows built only from real enrolment, progress and grade records. */
 export const useAcademicRecord = () => {
   const { user } = useAuth();
@@ -40,26 +40,31 @@ export const useAcademicRecord = () => {
         .eq("user_id", user!.id)
         .order("enrolled_at", { ascending: false });
       if (error) throw error;
-      const rows = (enrollments ?? []);
+      const rows = (enrollments ?? []) as Tables<"enrollments">[];
       if (!rows.length) return [];
 
       const courseIds = rows.map((r) => r.course_id);
-      const [{ data: courses }, { data: assignments }, { data: submissions }] = unwrapAll(await Promise.all([
+      const [coursesRes, assignmentsRes, submissionsRes] = await Promise.all([
         db.from("courses").select("*").in("id", courseIds),
         db.from("assignments").select("id, course_id, max_points").in("course_id", courseIds),
         db.from("submissions").select("assignment_id, grade").eq("user_id", user!.id),
-      ]));
+      ]);
+      unwrapAll([coursesRes, assignmentsRes, submissionsRes]);
 
-      const courseById = new Map(((courses ?? [])).map((c) => [c.id, c]));
+      const courses = (coursesRes.data ?? []) as Tables<"courses">[];
+      const assignments = (assignmentsRes.data ?? []) as Tables<"assignments">[];
+      const submissions = (submissionsRes.data ?? []) as Tables<"submissions">[];
+
+      const courseById = new Map(courses.map((c) => [c.id, c] as const));
       const gradeByAssignment = new Map(
-        ((submissions ?? []))
+        submissions
           .filter((s) => s.grade !== null && s.grade !== undefined)
-          .map((s) => [s.assignment_id, Number(s.grade)]),
+          .map((s) => [s.assignment_id, Number(s.grade)] as const),
       );
 
       return rows.map((e) => {
         const course = courseById.get(e.course_id);
-        const courseAssignments = ((assignments ?? [])).filter(
+        const courseAssignments = assignments.filter(
           (a) => a.course_id === e.course_id && gradeByAssignment.has(a.id),
         );
         const graded = courseAssignments.reduce(
@@ -73,8 +78,6 @@ export const useAcademicRecord = () => {
           catalogCode: course?.catalog_code ?? null,
           slug: course?.slug ?? null,
           level: course?.level ?? null,
-
-
           subject: course?.subject ?? course?.category ?? null,
           progress: e.progress ?? 0,
           completed: (e.progress ?? 0) >= 100,
@@ -101,14 +104,15 @@ export const useMyCredentials = () => {
         .eq("user_id", user!.id)
         .order("issued_at", { ascending: false });
       if (error) throw error;
-      const certs = (data ?? []);
+      const certs = (data ?? []) as Tables<"certificates">[];
       if (!certs.length) return [];
-      const { data: courses, error: courseError } = await db
+      const { data: courseData, error: courseError } = await db
         .from("courses")
         .select("id, title")
         .in("id", certs.map((c) => c.course_id));
       if (courseError) throw courseError;
-      const byId = new Map(((courses ?? [])).map((c) => [c.id, c.title]));
+      const courses = (courseData ?? []) as Tables<"courses">[];
+      const byId = new Map(courses.map((c) => [c.id, c.title] as const));
       return certs.map((c) => ({ ...c, courseTitle: byId.get(c.course_id) ?? "Course" }));
     },
   });
@@ -137,10 +141,10 @@ export const useMyAssignments = () => {
         .select("course_id")
         .eq("user_id", user!.id);
       if (enrollError) throw enrollError;
-      const courseIds = ((enrollments ?? [])).map((e) => e.course_id);
+      const courseIds = ((enrollments ?? []) as Tables<"enrollments">[]).map((e) => e.course_id);
       if (!courseIds.length) return [];
 
-      const [{ data: assignments }, { data: courses }, { data: submissions }] = unwrapAll(await Promise.all([
+      const [assignmentsRes, coursesRes, submissionsRes] = await Promise.all([
         db
           .from("assignments")
           .select("*")
@@ -149,14 +153,19 @@ export const useMyAssignments = () => {
           .order("order_index"),
         db.from("courses").select("id, title").in("id", courseIds),
         db.from("submissions").select("*").eq("user_id", user!.id),
-      ]));
+      ]);
+      unwrapAll([assignmentsRes, coursesRes, submissionsRes]);
 
-      const titleById = new Map(((courses ?? [])).map((c) => [c.id, c.title]));
+      const assignments = (assignmentsRes.data ?? []) as Tables<"assignments">[];
+      const courses = (coursesRes.data ?? []) as Tables<"courses">[];
+      const submissions = (submissionsRes.data ?? []) as Tables<"submissions">[];
+
+      const titleById = new Map(courses.map((c) => [c.id, c.title] as const));
       const subByAssignment = new Map(
-        ((submissions ?? [])).map((s) => [s.assignment_id, s]),
+        submissions.map((s) => [s.assignment_id, s] as const),
       );
 
-      return ((assignments ?? [])).map((a) => {
+      return assignments.map((a) => {
         const sub = subByAssignment.get(a.id);
         const status: AssignmentRow["status"] = !sub
           ? "not_started"
@@ -204,10 +213,10 @@ export const useMyLectures = () => {
         .select("course_id")
         .eq("user_id", user!.id);
       if (error) throw error;
-      const courseIds = ((enrollments ?? [])).map((e) => e.course_id);
+      const courseIds = ((enrollments ?? []) as Tables<"enrollments">[]).map((e) => e.course_id);
       if (!courseIds.length) return [];
 
-      const [{ data: lessons }, { data: courses }, { data: modules }, { data: progress }] = unwrapAll(await Promise.all([
+      const [lessonsRes, coursesRes, modulesRes, progressRes] = await Promise.all([
         db
           .from("lessons")
           .select("*")
@@ -217,13 +226,19 @@ export const useMyLectures = () => {
         db.from("courses").select("id, title").in("id", courseIds),
         db.from("modules").select("id, title").in("course_id", courseIds),
         db.from("lesson_progress").select("*").eq("user_id", user!.id),
-      ]));
+      ]);
+      unwrapAll([lessonsRes, coursesRes, modulesRes, progressRes]);
 
-      const courseTitle = new Map(((courses ?? [])).map((c) => [c.id, c.title]));
-      const moduleTitle = new Map(((modules ?? [])).map((m) => [m.id, m.title]));
-      const progressByLesson = new Map(((progress ?? [])).map((p) => [p.lesson_id, p]));
+      const lessons = (lessonsRes.data ?? []) as Tables<"lessons">[];
+      const courses = (coursesRes.data ?? []) as Tables<"courses">[];
+      const modules = (modulesRes.data ?? []) as Tables<"modules">[];
+      const progress = (progressRes.data ?? []) as Tables<"lesson_progress">[];
 
-      return ((lessons ?? [])).map((l) => {
+      const courseTitle = new Map(courses.map((c) => [c.id, c.title] as const));
+      const moduleTitle = new Map(modules.map((m) => [m.id, m.title] as const));
+      const progressByLesson = new Map(progress.map((p) => [p.lesson_id, p] as const));
+
+      return lessons.map((l) => {
         const p = progressByLesson.get(l.id);
         return {
           id: l.id,
