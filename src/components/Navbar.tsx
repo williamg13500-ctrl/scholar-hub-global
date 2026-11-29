@@ -91,11 +91,11 @@ const Navbar = () => {
     >
       Skip to main content
     </a>
-    <nav aria-label="University navigation" className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
+    <nav aria-label="University navigation" className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background">
       <div ref={navRef} className="container mx-auto flex items-center justify-between gap-4 px-5 py-2.5 sm:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
           <img src={mascotLogo} alt="Scholars University wolf crest" width={32} height={32} className="h-8 w-8 rounded-full" />
-          <span className="font-display text-xs font-bold text-foreground sm:text-[0.95rem]">
+          <span className="font-display text-sm font-semibold tracking-[0.06em] text-foreground sm:text-base">
             SCHOLARS UNIVERSITY
           </span>
         </Link>
@@ -122,7 +122,7 @@ const Navbar = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute left-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border border-border/60 bg-card/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                      className="absolute left-0 top-full z-50 mt-2 w-72 overflow-hidden rounded border border-border bg-card p-1.5 shadow-xl"
                     >
                       {item.items.map((sub) => (
                         <Link
@@ -211,7 +211,7 @@ const Navbar = () => {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.26, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-border/40 bg-background/95 backdrop-blur-xl xl:hidden"
+            className="overflow-hidden border-t border-border bg-background xl:hidden"
           >
             <div className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto px-5 py-4">
               {navItems.map((item) =>

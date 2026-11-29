@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMyProjectRequests, useCreateProjectRequest } from "@/hooks/useProjectRequests";
-import { Loader2, Plus, Rocket } from "lucide-react";
+import { Loader2, Plus, Send } from "lucide-react";
 import { toast } from "sonner";
 
 const projectTypes = [
@@ -117,7 +117,7 @@ const ProjectsPage = () => {
               disabled={createRequest.isPending}
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {createRequest.isPending ? <Loader2 size={16} className="animate-spin" /> : <Rocket size={16} />}
+              {createRequest.isPending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
               Send request
             </button>
           </form>

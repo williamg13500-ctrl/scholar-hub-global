@@ -6,7 +6,7 @@ import {
   ClipboardList,
   GraduationCap,
   Award,
-  Rocket,
+  Compass,
   Bot,
   User as UserIcon,
   Library,
@@ -51,7 +51,7 @@ const primaryNav: NavItem[] = [
 
   { to: "/portal/record", label: "Academic record", icon: GraduationCap },
   { to: "/portal/credentials", label: "Credentials", icon: Award },
-  { to: "/projects", label: "Projects", icon: Rocket },
+  { to: "/projects", label: "Projects", icon: Compass },
   { to: "/chat", label: "AI Tutor", icon: Bot },
   { to: "/profile", label: "Profile", icon: UserIcon },
   { to: "/courses", label: "Course catalog", icon: Library },
@@ -150,7 +150,7 @@ const PortalLayout = ({ children }: { children: ReactNode }) => {
 
       <div className={`${collapsed ? "lg:pl-16" : "lg:pl-60"} transition-[padding] duration-200`}>
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-border bg-background">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
             <Link to="/dashboard" className="flex items-center gap-2 lg:hidden">
               <img src={mascotLogo} alt="Scholars University" className="h-8 w-8 rounded-md" />

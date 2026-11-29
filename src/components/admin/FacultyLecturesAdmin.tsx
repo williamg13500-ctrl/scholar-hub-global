@@ -172,8 +172,8 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
         </select>
       </Field>
       <div className="sm:col-span-2"><Field id="lec-sum" label="Summary"><textarea id="lec-sum" rows={3} className={input} value={f.summary} onChange={(e) => set("summary", e.target.value)} required /></Field></div>
-      <Field id="lec-video" label="Video URL (https, optional)"><input id="lec-video" type="url" className={input} value={f.video_url} onChange={(e) => set("video_url", e.target.value)} /></Field>
-      <Field id="lec-src" label="Source URL (https, optional)"><input id="lec-src" type="url" className={input} value={f.source_url} onChange={(e) => set("source_url", e.target.value)} /></Field>
+      <Field id="lec-video" label="Staff media archive URL (optional)" hint="Stored for staff only; never shown to students"><input id="lec-video" type="url" className={input} value={f.video_url} onChange={(e) => set("video_url", e.target.value)} /></Field>
+      <Field id="lec-src" label="Staff source citation URL (optional)" hint="For factual attribution only; not a student link"><input id="lec-src" type="url" className={input} value={f.source_url} onChange={(e) => set("source_url", e.target.value)} /></Field>
       <Field id="lec-lic" label="License (optional)" hint="e.g. CC BY 4.0"><input id="lec-lic" className={input} value={f.license} onChange={(e) => set("license", e.target.value)} /></Field>
       <Field id="lec-min" label="Duration in minutes (optional)"><input id="lec-min" type="number" min={1} max={600} className={input} value={f.duration_minutes} onChange={(e) => set("duration_minutes", e.target.value)} /></Field>
       <label className="flex items-center gap-2 font-body text-sm text-foreground sm:col-span-2">

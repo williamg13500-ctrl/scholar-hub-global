@@ -223,10 +223,10 @@ const AdminLessons = () => {
           </div>
 
           {showForm && (
-            <div className="gradient-card rounded-xl border border-border/50 p-6 mb-6 space-y-4">
+            <div className="rounded border border-border bg-card p-6 mb-6 space-y-4">
               <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Lesson Title" className="w-full rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
               <textarea value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} placeholder="Lesson Content (Markdown)" rows={8} className="w-full rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none resize-none font-mono" />
-              <input value={form.video_url} onChange={e => setForm({ ...form, video_url: e.target.value })} placeholder="Video URL (YouTube embed)" className="w-full rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
+              <input value={form.video_url} onChange={e => setForm({ ...form, video_url: e.target.value })} placeholder="Staff media reference (optional — external videos are not embedded for students)" className="w-full rounded border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
               <input type="number" value={form.order_index} onChange={e => setForm({ ...form, order_index: parseInt(e.target.value) || 0 })} placeholder="Order" className="w-32 rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
               <div className="flex gap-3">
                 <button onClick={handleCreate} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-heading text-sm text-primary-foreground"><Save size={14} /> Create</button>
@@ -240,7 +240,7 @@ const AdminLessons = () => {
               <div key={lesson.id} className="flex items-center justify-between gradient-card rounded-xl border border-border/50 p-4">
                 <div>
                   <h3 className="font-heading text-sm font-semibold text-foreground">{lesson.order_index}. {lesson.title}</h3>
-                  <p className="text-xs text-muted-foreground">{lesson.video_url ? "Video" : "Text"} lesson</p>
+                  <p className="text-xs text-muted-foreground">In-platform lesson</p>
                 </div>
                 <button onClick={() => handleDelete(lesson.id)} className="rounded p-1 text-muted-foreground hover:text-destructive"><Trash2 size={14} /></button>
               </div>

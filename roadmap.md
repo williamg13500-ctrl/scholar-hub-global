@@ -77,4 +77,4 @@
 - [x] Tests: no YouTube/university learning destinations; internal links resolve
 - [ ] Production lesson rows: clear `video_url` and review `lesson_resources`/standalone lecture `video_url` in a later approved import (not run; the app already hides them)
 - [ ] Signed-in lesson browser check (blocked this turn: sandbox browser requests to the backend hung)
-- [ ] Annotated Atlas typography/layout pass across public pages
+- [x] Annotated Atlas typography/layout pass across public pages (Newsreader + IBM Plex Sans/Mono, crisp 4px corners, solid header, academic icons)

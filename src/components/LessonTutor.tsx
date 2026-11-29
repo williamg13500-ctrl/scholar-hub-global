@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Sparkles, Send, Loader2 } from "lucide-react";
+import { BookOpen, Send, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
@@ -99,9 +99,9 @@ const LessonTutor = ({ context }: Props) => {
   };
 
   return (
-    <div className="gradient-card mb-8 rounded-xl border border-border/50 p-5 sm:p-6">
+    <div className="mb-8 rounded border border-border bg-card p-5 sm:p-6">
       <h3 className="mb-1 flex items-center gap-2 font-display text-lg font-bold text-foreground">
-        <Sparkles size={18} className="text-primary" /> Scholars University tutor
+        <BookOpen size={18} className="text-primary" /> Scholars University tutor
       </h3>
       <p className="mb-4 text-xs text-muted-foreground">
         Knows this lesson: {context.courseTitle} → {context.lessonTitle}

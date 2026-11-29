@@ -52,10 +52,10 @@ export const PageHeader = ({
     <div className="container mx-auto grid items-center gap-6 px-5 sm:px-6 md:grid-cols-[minmax(0,1fr)_260px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
       {crumbs && <Breadcrumbs items={crumbs} />}
-      <p className="mb-2 font-heading text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+      <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
         {eyebrow}
       </p>
-      <h1 className="max-w-3xl font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-foreground sm:text-4xl">
+      <h1 className="max-w-3xl font-display text-3xl font-semibold leading-tight tracking-[-0.015em] text-foreground sm:text-4xl">
         {title}
       </h1>
       {intro && (
@@ -65,10 +65,10 @@ export const PageHeader = ({
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           {stats.map((s) => (
             <div key={s.label}>
-              <dt className="font-heading text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                 {s.label}
               </dt>
-              <dd className="font-display text-lg font-bold text-foreground">{s.value}</dd>
+              <dd className="font-display text-lg font-semibold text-foreground">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -76,7 +76,7 @@ export const PageHeader = ({
       {children && <div className="mt-5 flex flex-wrap gap-2.5">{children}</div>}
       </div>
       {art && (
-        <div className="hidden rounded-2xl border border-border/60 bg-card/40 md:block">
+        <div className="hidden rounded border border-border bg-card/40 md:block">
           <TopicArt kind={art} />
         </div>
       )}
