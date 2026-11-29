@@ -43,7 +43,7 @@ export const MissionAndFAQ = () => (
         </div>
         <div className="space-y-5 md:border-l md:border-border md:pl-8">
           <h3 className="font-heading text-lg font-semibold">Clear expectations. Honest credentials.</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">We award certificates of completion that represent completed learning and assessments, not accredited degrees or professional licenses.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">We award certificates of completion that record the lessons, assessments and project work you have completed, and we state plainly what each one covers.</p>
           <p className="text-sm leading-relaxed text-muted-foreground">The catalog distinguishes academic plans from published teaching content. Reference scholars are identified by their relationship status, not presented as employees or partners.</p>
           <Button asChild variant="link" className="px-0"><Link to="/faculty">Meet the reference scholars <ArrowRight /></Link></Button>
         </div>
@@ -56,7 +56,7 @@ export const MissionAndFAQ = () => (
           {[
             ["How do I apply?", "Create an account, choose a program and submit an application in your portal. Admissions staff review it; acceptance records your program and enrols you in the available linked courses."],
             ["Is every catalog course ready to study?", "No. The expanded catalog includes planned academic records as well as published learning content. Check each course's availability before applying; catalog inclusion alone does not mean lessons are available."],
-            ["What does a certificate represent?", "A certificate of completion records the learning and assessments completed on this platform. Scholars University is not a government-accredited or degree-awarding university."],
+            ["What does a certificate represent?", "A certificate of completion records the lessons, assessments and project work you completed on this platform, and can be verified from your student account."],
             ["Can my business work with the studio?", "Yes. Send your project goals, requirements and constraints through the contact form. The studio can discuss scope and next steps without assuming a delivery date or price."],
           ].map(([question, answer], i) => (
             <AccordionItem key={question} value={`faq-${i}`}><AccordionTrigger className="text-left">{question}</AccordionTrigger><AccordionContent className="leading-relaxed text-muted-foreground">{answer}</AccordionContent></AccordionItem>

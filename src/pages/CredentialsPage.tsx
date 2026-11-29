@@ -12,7 +12,7 @@ const CredentialsPage = () => {
       <Seo title="Credentials — Scholars University" description="Certificates of completion issued to you." path="/portal/credentials" noIndex />
       <PortalPageHeader
         title="Credentials"
-        description="Certificates of completion issued after you finish a course. These are completion certificates, not accredited qualifications."
+        description="Certificates of completion issued after you finish a course, recording the lessons and assessments you completed."
       />
 
       {isLoading && <p className="font-body text-sm text-muted-foreground">Loading credentials…</p>}

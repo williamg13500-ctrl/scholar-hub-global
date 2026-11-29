@@ -106,8 +106,8 @@ const AcademicRecordPage = () => {
       )}
 
       <p className="mt-4 font-body text-xs text-muted-foreground">
-        Scholars University is not an accredited degree-awarding body. This record reflects course
-        completion and released grades only; no grade point average is calculated.
+        This record reflects course completion and released grades only; no grade point average is
+        calculated.
       </p>
     </div>
   );

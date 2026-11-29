@@ -69,8 +69,8 @@ const Footer = () => (
 
       <p className="mt-6 border-t border-border/40 pt-5 font-body text-[11px] leading-relaxed text-muted-foreground">
         © {new Date().getFullYear()} Scholars University (AI Scholar Hub · aischolarhub.online).
-        Certificates of completion are issued for programs; Scholars University is not a
-        degree-awarding or government-accredited university.
+        Certificates of completion are issued on program completion and verify the learning and
+        assessments recorded in your student account.
       </p>
     </div>
   </footer>

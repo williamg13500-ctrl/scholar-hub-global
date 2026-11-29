@@ -185,8 +185,8 @@ export const AdmissionsSteps = () => (
         ))}
       </ol>
       <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
-        Accepted students are enrolled in their program's courses automatically. Scholars University awards
-        certificates of completion; it does not award accredited degrees.
+        Accepted students are enrolled in their program's courses automatically. Scholars University
+        awards certificates of completion on program completion.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/portal/application" className="btn-primary">Apply now <ArrowRight size={16} /></Link>

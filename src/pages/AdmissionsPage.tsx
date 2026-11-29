@@ -17,7 +17,7 @@ const faqs = [
   { q: "What levels do you offer?", a: "Programs run at Foundation, Intermediate, Advanced and Professional levels. Foundation programs assume no prior experience." },
   { q: "Is everything online?", a: "Yes. Programs are delivered online with self-paced lessons, structured assessments and mentor support." },
   { q: "Are there prerequisites?", a: "Foundation programs have none beyond basic computer literacy. Intermediate and advanced programs assume comfort with programming fundamentals." },
-  { q: "What certificate do I receive?", a: "Scholars University issues a certificate of completion for each program you finish. We are not a degree-awarding or government-accredited university, and we do not issue academic degrees." },
+  { q: "What certificate do I receive?", a: "Scholars University issues a certificate of completion for each program you finish. It records the lessons, assessments and project work you completed, and is verifiable from your student account." },
   { q: "Do you offer custom training for teams?", a: "Yes. We build tailored training tracks for companies around their stack and workflow. Contact us with your requirements." },
   { q: "Do you also build software?", a: "Yes. Our software studio designs and delivers custom applications, AI systems and internal business tools." },
 ];
@@ -81,9 +81,8 @@ const AdmissionsPage = () => (
           <h2 className="font-display text-xl font-bold text-foreground">About our certificates</h2>
           <p className="mt-3 font-body text-sm leading-relaxed text-muted-foreground">
             On finishing a program's completion criteria you receive a Scholars University certificate of
-            completion, verifiable through your student account. These certificates record the
-            training you completed. They are not academic degrees, and Scholars University does not claim
-            government accreditation or university charter status.
+            completion, verifiable through your student account. Each certificate records the lessons,
+            assessments and project work you completed, together with the date of completion.
           </p>
         </div>
       </div>
