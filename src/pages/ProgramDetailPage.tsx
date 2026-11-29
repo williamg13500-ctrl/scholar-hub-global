@@ -18,6 +18,25 @@ import { requiredPriorLearning } from "@/lib/curriculum";
 
 const CurriculumReview = lazy(() => import("@/components/academic/CurriculumReview"));
 
+const AI_FOUNDATIONS_QA = [
+  {
+    q: "Why is Python used for artificial intelligence?",
+    a: "Python lets you move cleanly from basic data types and loops to numerical arrays (NumPy), tabular data (pandas), and machine learning pipelines without fighting low-level syntax. In AI-101, every concept is taught with worked synthetic examples inside the platform.",
+  },
+  {
+    q: "How should a beginner learn Python for AI?",
+    a: "Start with variables, functions, and data structures, then practice array shapes, slicing, and data cleaning before touching model training. You can inspect the AI-101 syllabus below or try our beginner interactive lesson on how the web works first.",
+  },
+  {
+    q: "What mathematics is required for machine learning?",
+    a: "Four core areas carry most applied ML: vectors and matrices (linear algebra), derivatives and the chain rule (calculus for backpropagation), probability distributions and standard error (statistics), and optimization. AI-110 sequences all four with interactive diagrams.",
+  },
+  {
+    q: "How do I know if I am ready to start AI Foundations?",
+    a: "AI-101 starts from programming fundamentals. Before moving into AI-110 mathematics and AI-201 applied machine learning, check each course's prerequisite notes and availability label, then submit an application when you are ready to study.",
+  },
+];
+
 const CourseRow = ({ code }: { code: string }) => {
   const [course] = coursesByCodes([code]);
   if (!course) return null;
@@ -53,8 +72,8 @@ const ProgramDetailPage = () => {
   return (
     <PageLayout>
       <Seo
-        title={`${program.name} — Program — Scholars University`}
-        description={program.summary}
+        title={`${program.name} (${program.level}) — Scholars University`}
+        description={`${program.summary} ${program.level} pathway with ${program.courses.length} catalog courses at Scholars University.`}
         path={`/programs/${program.slug}`}
         breadcrumbs={[
           { label: "Programs", to: "/programs" },
@@ -99,6 +118,26 @@ const ProgramDetailPage = () => {
         <div className="container mx-auto grid gap-8 px-5 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">
             {program.slug === "ai-foundations" && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading proposed curriculum…</p>}><CurriculumReview /></Suspense>}
+            {program.slug === "ai-foundations" && (
+              <section aria-labelledby="ai-foundations-qa" className="rounded border border-border bg-card/40 p-6">
+                <h2 id="ai-foundations-qa" className="font-display text-xl font-semibold text-foreground">
+                  Common questions before starting AI Foundations
+                </h2>
+                <dl className="mt-4 divide-y divide-border/60">
+                  {AI_FOUNDATIONS_QA.map((item) => (
+                    <div key={item.q} className="py-3.5 first:pt-0 last:pb-0">
+                      <dt className="font-heading text-sm font-semibold text-foreground">{item.q}</dt>
+                      <dd className="mt-1.5 font-body text-sm leading-relaxed text-muted-foreground">{item.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-5 flex flex-wrap gap-3 border-t border-border/60 pt-4 font-heading text-xs">
+                  <Link to="/courses/ai-101" className="text-primary hover:underline">Explore AI-101 Python for AI →</Link>
+                  <Link to="/courses/ai-110" className="text-primary hover:underline">Explore AI-110 ML Mathematics →</Link>
+                  <Link to="/experience" className="text-primary hover:underline">Try a sample interactive lesson →</Link>
+                </div>
+              </section>
+            )}
             <div>
               <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
                 Existing catalog sequence

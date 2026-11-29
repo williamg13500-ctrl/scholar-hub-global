@@ -47,8 +47,8 @@ const CourseCatalogDetailPage = () => {
   return (
     <PageLayout>
       <Seo
-        title={`${course.title} (${course.code}) — Scholars University`}
-        description={course.summary}
+        title={`${course.title} (${course.code}) — Syllabus & Overview | Scholars University`}
+        description={`${course.summary} ${course.level} course in ${dept?.name ?? school?.name ?? "Scholars University"}.`}
         path={`/courses/${course.key}`}
         breadcrumbs={[
           { label: "Courses", to: "/courses" },

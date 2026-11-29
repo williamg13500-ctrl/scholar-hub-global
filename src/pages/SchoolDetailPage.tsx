@@ -34,8 +34,8 @@ const SchoolDetailPage = () => {
   return (
     <PageLayout>
       <Seo
-        title={`${school.name} — Scholars University`}
-        description={school.description}
+        title={`${school.name} — Programs & Courses | Scholars University`}
+        description={`Explore ${school.name} at Scholars University: ${programs.length} programs, ${courses.length} catalog courses, and interactive teaching diagrams. ${school.description}`}
         path={`/schools/${school.slug}`}
         breadcrumbs={[{ label: "Schools", to: "/schools" }, { label: school.name }]}
         jsonLd={{
