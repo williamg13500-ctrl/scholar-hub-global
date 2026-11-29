@@ -39,7 +39,8 @@ export function jsonResponse(
   });
 }
 
-export function getCorsHeaders(_req: Request): Record<string, string> {
+export function getCorsHeaders(req: Request): Record<string, string> {
+  void req;
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers":
