@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { unwrapAll } from "@/hooks/usePortalRecords";
 import type { Tables } from "@/integrations/supabase/types";
 
 const db = supabase;
@@ -128,7 +129,7 @@ export const useCourseDetail = (slugOrId?: string) => {
       if (error) throw error;
       if (!course) return null;
 
-      const [{ data: modules }, { data: lessons }] = await Promise.all([
+      const [modulesRes, lessonsRes] = await Promise.all([
         db.from("modules").select("*").eq("course_id", course.id).order("order_index"),
         db
           .from("lessons")
@@ -137,11 +138,16 @@ export const useCourseDetail = (slugOrId?: string) => {
           .eq("is_published", true)
           .order("order_index"),
       ]);
+      unwrapAll([modulesRes, lessonsRes]);
+      const modules = modulesRes.data;
+      const lessons = lessonsRes.data;
 
       const lessonIds = ((lessons ?? []) as AcademyLesson[]).map((l) => l.id);
-      const { data: quizzes } = lessonIds.length
+      const quizzesRes = lessonIds.length
         ? await db.from("quizzes").select("id, lesson_id, title, passing_score").in("lesson_id", lessonIds)
-        : { data: [] as QuizSummary[] };
+        : { data: [] as QuizSummary[], error: null };
+      if (quizzesRes.error) throw quizzesRes.error;
+      const quizzes = quizzesRes.data;
 
       let enrollment: Tables<"enrollments"> | null = null;
       let progress: Tables<"lesson_progress">[] = [];
@@ -151,11 +157,12 @@ export const useCourseDetail = (slugOrId?: string) => {
           db.from("enrollments").select("*").eq("user_id", user.id).eq("course_id", course.id).maybeSingle(),
           lessonIds.length
             ? db.from("lesson_progress").select("*").eq("user_id", user.id).in("lesson_id", lessonIds)
-            : Promise.resolve({ data: [] }),
+            : Promise.resolve({ data: [], error: null }),
           lessonIds.length
             ? db.from("quiz_attempts").select("*").eq("user_id", user.id).in("lesson_id", lessonIds)
-            : Promise.resolve({ data: [] }),
+            : Promise.resolve({ data: [], error: null }),
         ]);
+        unwrapAll([enrRes, progRes, attRes]);
         enrollment = enrRes.data;
         progress = progRes.data ?? [];
         attempts = attRes.data ?? [];
@@ -222,21 +229,26 @@ export const useLessonDetail = (lessonId?: string) => {
       if (error) throw error;
       if (!lesson) return null;
 
-      const [{ data: resources }, { data: quiz }, { data: module_ }] = await Promise.all([
+      const [resourcesRes, quizRes, moduleRes] = await Promise.all([
         db.from("lesson_resources").select("*").eq("lesson_id", lessonId).order("order_index"),
         db.from("quizzes").select("*").eq("lesson_id", lessonId).maybeSingle(),
         lesson.module_id
           ? db.from("modules").select("*").eq("id", lesson.module_id).maybeSingle()
-          : Promise.resolve({ data: null }),
+          : Promise.resolve({ data: null, error: null }),
       ]);
+      unwrapAll([resourcesRes, quizRes, moduleRes]);
+      const resources = resourcesRes.data;
+      const quiz = quizRes.data;
+      const module_ = moduleRes.data;
 
       let questions: QuizQuestion[] = [];
       if (quiz) {
-        const { data } = await db
+        const { data, error: qError } = await db
           .from("quiz_questions_public")
           .select("id, quiz_id, lesson_id, question, question_type, options, order_index")
           .eq("quiz_id", quiz.id)
           .order("order_index");
+        if (qError) throw qError;
         questions = ((data ?? [])).map((q) => ({
           ...q,
           options: Array.isArray(q.options)
@@ -260,6 +272,7 @@ export const useLessonDetail = (lessonId?: string) => {
             .limit(10),
           db.from("lesson_progress").select("*").eq("user_id", user.id).eq("lesson_id", lessonId).maybeSingle(),
         ]);
+        unwrapAll([attRes, progRes]);
         attempts = attRes.data ?? [];
         progress = progRes.data;
       }
@@ -305,15 +318,17 @@ export const useTouchLesson = () => {
   return useMutation({
     mutationFn: async ({ lessonId, courseId }: { lessonId: string; courseId: string }) => {
       if (!user) return;
-      await db.from("lesson_progress").upsert(
+      const { error: progressErr } = await db.from("lesson_progress").upsert(
         { user_id: user.id, lesson_id: lessonId, last_opened_at: new Date().toISOString() },
         { onConflict: "user_id,lesson_id", ignoreDuplicates: false },
       );
-      await db
+      if (progressErr) throw progressErr;
+      const { error: enrollErr } = await db
         .from("enrollments")
         .update({ last_lesson_id: lessonId })
         .eq("user_id", user.id)
         .eq("course_id", courseId);
+      if (enrollErr) throw enrollErr;
     },
   });
 };
@@ -369,7 +384,9 @@ export const useSubmitQuizAttempt = () => {
         total: number;
         percent: number;
         passed: boolean;
-        questions: { id: string; correct_answer: number; explanation: string | null; is_correct: boolean }[];
+        answers_revealed?: boolean;
+        attempts_remaining?: number;
+        questions: { id: string; correct_answer: number | null; explanation: string | null; is_correct: boolean }[];
       };
       return r;
     },
@@ -437,7 +454,7 @@ export const useLearningOverview = () => {
         return { courses: [], continueItem: null, lessonsCompleted: 0, quizzesPassed: 0, minutesStudied: 0 };
       }
 
-      const [{ data: courses }, { data: lessons }, { data: progress }, { data: attempts }, { data: modules }] =
+      const [coursesRes, lessonsRes, progressRes, attemptsRes, modulesRes] =
         await Promise.all([
           db.from("courses").select("*").in("id", courseIds),
           db.from("lessons").select("*").in("course_id", courseIds).eq("is_published", true).order("order_index"),
@@ -445,6 +462,12 @@ export const useLearningOverview = () => {
           db.from("quiz_attempts").select("*").eq("user_id", user!.id),
           db.from("modules").select("*").in("course_id", courseIds).order("order_index"),
         ]);
+      unwrapAll([coursesRes, lessonsRes, progressRes, attemptsRes, modulesRes]);
+      const courses = coursesRes.data;
+      const lessons = lessonsRes.data;
+      const progress = progressRes.data;
+      const attempts = attemptsRes.data;
+      const modules = modulesRes.data;
 
       const allLessons = (lessons ?? []) as AcademyLesson[];
       const progressRows = (progress ?? []);

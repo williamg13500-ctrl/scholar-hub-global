@@ -38,9 +38,16 @@ jobs:
         run: bun run lint -- --max-warnings=0
       - name: Run tests
         env:
+          APP_ENV: test
           VITE_SUPABASE_URL: https://placeholder.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-test-publishable-key
         run: bun run test
+      - name: Verify CI environment cannot target production backend
+        env:
+          APP_ENV: test
+          STAGING_BACKEND_URL: https://placeholder.supabase.co
+          STAGING_APP_URL: http://localhost:8080
+        run: bun scripts/staging/e2e-journey.mjs
       - name: Run TypeScript check
         run: bunx tsc --noEmit
       - name: Build production bundle and generate sitemap
