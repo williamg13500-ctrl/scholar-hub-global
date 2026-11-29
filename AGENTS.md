@@ -15,3 +15,5 @@
 - Faculty and standalone lectures are editable database records (published-only public reads, admin-only writes via has_role); public directories merge them with the verified static reference list so honest labels and sources stay enforced.
 - Discipline imagery uses the local text-free `TopicArt` SVG set chosen by `topicFor`; it follows theme tokens and keeps pages light without remote photos.
 - The agent (MCP) server lives in src/lib/mcp with read-only, OAuth-protected tools that query as the signed-in user so existing data rules apply; the consent screen is at /.lovable/oauth/consent and sign-in honours a validated ?next= return path.
+- Students learn inside the platform: lesson/curriculum Markdown renders only internal routes as links, external videos are never embedded, and source URLs stay in staff editions (`src/lib/learningLinks.ts` + tests); this enforces the owner's in-platform learning policy.
+- Teaching diagrams are authored SVG components in the lesson visual registry and reused on school pages via `src/lib/schoolFigures.ts`; one source keeps lessons and pages accurate together.

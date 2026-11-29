@@ -2,14 +2,12 @@ import { useEffect } from "react";
 import { useParams, Link, Navigate, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import LessonMarkdown from "@/components/lesson/LessonMarkdown";
-import { toSafeVideoEmbed } from "@/lib/video-embed";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   BookOpen,
   Target,
-  ExternalLink,
   AlertTriangle,
   Loader2,
   Clock,
@@ -42,11 +40,6 @@ const LessonPage = () => {
 
   const lessonData = lessonQuery.data;
   const courseData = courseQuery.data;
-  const rawVideo = lessonData?.lesson?.video_url ?? null;
-  const videoSrc = toSafeVideoEmbed(rawVideo);
-  useEffect(() => {
-    if (rawVideo && !videoSrc) console.warn("[LessonPage] Video URL rejected: host not allowed or malformed");
-  }, [rawVideo, videoSrc]);
 
   useEffect(() => {
     if (lessonId && courseData?.course.id && lessonData?.lesson) {
@@ -166,32 +159,13 @@ const LessonPage = () => {
               </div>
             )}
 
-            {videoSrc && (
-              <div className="mb-8">
-                <div className="aspect-video overflow-hidden rounded-xl border border-border/50">
-                  <iframe
-                    src={videoSrc}
-                    title={`Lesson video: ${lessonData.lesson.title}`}
-                    className="h-full w-full"
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
-                    allowFullScreen
-                    allow="encrypted-media; picture-in-picture; fullscreen"
-                  />
-                </div>
-                {lessonData.lesson.video_caption_note && (
-                  <p className="mt-2 text-xs text-muted-foreground">{lessonData.lesson.video_caption_note}</p>
-                )}
-                {lessonData.lesson.transcript && (
-                  <details className="mt-3 rounded-2xl border border-border/50 bg-card/40 p-4">
-                    <summary className="cursor-pointer font-heading text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                      Transcript
-                    </summary>
-                    <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{lessonData.lesson.transcript}</p>
-                  </details>
-                )}
-              </div>
+            {lessonData.lesson.transcript && (
+              <details className="mb-8 rounded-sm border border-border/50 bg-card/40 p-4">
+                <summary className="cursor-pointer font-heading text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  Lecture notes
+                </summary>
+                <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{lessonData.lesson.transcript}</p>
+              </details>
             )}
 
             {lessonData.lesson.content && (
@@ -203,32 +177,22 @@ const LessonPage = () => {
             )}
 
             {lessonData.resources.length > 0 && (
-              <div className="mb-8">
-                <h2 className="mb-3 font-display text-lg font-bold text-foreground">Further reading</h2>
-                <div className="space-y-3">
+              <details className="mb-8 text-sm text-muted-foreground">
+                <summary className="cursor-pointer font-heading text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  Sources and attribution
+                </summary>
+                <p className="mt-2 text-xs">Everything you need for this lesson is on this page. These are the sources our authors credited; they are not required reading.</p>
+                <ul className="mt-2 space-y-2">
                   {lessonData.resources.map((r) => (
-                    <a
-                      key={r.id}
-                      href={r.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="gradient-card block rounded-xl border border-border/50 p-4 transition-colors hover:border-primary/40"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-heading text-sm font-semibold text-foreground">{r.title}</span>
-                        <ExternalLink size={15} className="shrink-0 text-primary" />
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {r.source && <>Source: {r.source} • </>}
-                        {r.license}
-                      </p>
-                      {r.attribution && (
-                        <p className="mt-1 text-xs italic text-muted-foreground">{r.attribution}</p>
-                      )}
-                    </a>
+                    <li key={r.id} className="border-l border-border pl-3 text-xs">
+                      <span className="text-foreground">{r.title}</span>
+                      {r.source && <> · {r.source}</>}
+                      {r.license && <> · {r.license}</>}
+                      {r.attribution && <span className="block italic">{r.attribution}</span>}
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </details>
             )}
 
             <LessonTutor

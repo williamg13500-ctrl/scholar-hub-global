@@ -69,3 +69,12 @@
 - [x] Remove eight unused legacy homepage/quiz components and a placeholder test
 - [x] Plans reconciled: archived Academy plan Phase 3 is complete; Phase 3 is now defined in the current plan
 - [x] AI-101 accuracy fixes: l2 list membership, l8 rmse shape check, l10/l12 synthetic labels and neutral "Station A", l11 indicator-before-fill and train-only median
+
+## In-platform learning + Annotated Atlas (owner direction, 2026-11-29)
+- [x] Audit student-facing external learning links (YouTube, universities, docs, tools)
+- [x] Three original SVG diagrams (neural network, processor, statistics) wired into lessons/pages
+- [x] Replace outbound learning links with internal content or honest unavailable states
+- [x] Tests: no YouTube/university learning destinations; internal links resolve
+- [ ] Production lesson rows: clear `video_url` and review `lesson_resources`/standalone lecture `video_url` in a later approved import (not run; the app already hides them)
+- [ ] Signed-in lesson browser check (blocked this turn: sandbox browser requests to the backend hung)
+- [ ] Annotated Atlas typography/layout pass across public pages

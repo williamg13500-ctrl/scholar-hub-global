@@ -15,6 +15,7 @@ import {
 } from "@/data/catalog";
 import { departmentsBySchool } from "@/data/university";
 import { facultyBySchool } from "@/data/faculty";
+import SchoolFigure from "@/components/academic/SchoolFigure";
 
 type Tab = "overview" | "departments" | "programs" | "courses" | "faculty";
 
@@ -86,6 +87,7 @@ const SchoolDetailPage = () => {
                     </span>
                   ))}
                 </div>
+                <SchoolFigure schoolSlug={school.slug} />
               </div>
             )}
 

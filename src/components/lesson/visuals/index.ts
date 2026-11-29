@@ -15,6 +15,9 @@ export const visualRegistry = {
   "split-apply-combine": lazy(() => import("./SplitApplyCombine")),
   "missingness-patterns": lazy(() => import("./MissingnessPatterns")),
   "chart-chooser": lazy(() => import("./ChartChooser")),
+  "neural-network": lazy(() => import("./NeuralNetwork")),
+  "processor-cycle": lazy(() => import("./ProcessorCycle")),
+  "normal-distribution": lazy(() => import("./NormalDistribution")),
 } as const satisfies Record<string, LessonVisualComponent>;
 
 export type VisualId = keyof typeof visualRegistry;

@@ -6,6 +6,8 @@ import "katex/dist/katex.min.css";
 import { normalizeLessonMath } from "@/lib/lessonMath";
 import { Button } from "@/components/ui/button";
 import { getVisual } from "./visuals";
+import { Link } from "react-router-dom";
+import { isStudentLearningLink } from "@/lib/learningLinks";
 
 const textOf = (node: ReactNode): string => {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -44,6 +46,10 @@ const CodeBlock = ({ children }: { children: ReactNode }) => {
 };
 
 const components: Components = {
+  // In-platform learning: only internal routes are links. External URLs render as plain text, never as destinations.
+  a: ({ href, children }) => isStudentLearningLink(href) && href && !href.startsWith("#")
+    ? <Link to={href}>{children}</Link>
+    : href?.startsWith("#") ? <a href={href}>{children}</a> : <span>{children}</span>,
   // A Markdown image is normally inside a paragraph; figures must not be nested in <p>.
   p: ({ node, children }) => node?.children.some((child) => child.type === "element" && child.tagName === "img")
     ? <div>{children}</div> : <p>{children}</p>,

@@ -57,8 +57,7 @@ export default function CurriculumReview({ courseKey }: { courseKey?: string }) 
       <h3 className="font-heading text-lg text-foreground">{lesson.title}</h3>
       <p className="text-sm text-muted-foreground">{lesson.objective || lesson.outcome} · Academic review edition. Reading here does not save progress or affect official assessment.</p>
       <div className="prose prose-sm prose-invert max-w-none"><LessonMarkdown content={lesson.content} /></div>
-      <h4 className="font-heading text-sm text-foreground">Readings for this lesson</h4>
-      <ul className="space-y-2 text-sm">{curriculum.readings.filter((r) => lesson.readingIds.includes(r.id)).map((r) => <li key={r.id}><a href={r.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{r.title}</a><p className="text-xs text-muted-foreground">{r.publisher} · linked reference, no endorsement. {r.terms}</p></li>)}</ul>
+      <p className="border-t border-border pt-3 text-xs text-muted-foreground">Everything you need for this lesson is on this page. Sources our authors consulted are kept in the staff edition for academic verification; they are not required reading.</p>
     </div>}
     <details><summary className="cursor-pointer text-sm text-foreground">Review and progression requirements</summary><p className="mt-3 text-sm text-muted-foreground">{curriculum.program.progressionPolicy}</p><ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-muted-foreground">{curriculum.reviewRequired.map((r) => <li key={r}>{r}</li>)}</ul></details>
   </section>;

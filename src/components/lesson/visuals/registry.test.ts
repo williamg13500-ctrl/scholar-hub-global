@@ -13,6 +13,9 @@ const IDS = [
   "split-apply-combine",
   "missingness-patterns",
   "chart-chooser",
+  "neural-network",
+  "processor-cycle",
+  "normal-distribution",
 ];
 
 describe("visual registry", () => {

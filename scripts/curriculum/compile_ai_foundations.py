@@ -96,7 +96,7 @@ def base_course(c,prereqs,readiness,reading_groups,practice_minutes,assessment_m
  'assessments':[], 'nextCourses':['AI-110'] if c['catalog_code']=='AI-101' else ['AI-201']}
 
 python = base_course(AI101,[],['Run a Python file, use basic conditionals/loops, manipulate files safely and interpret a simple traceback.','If not ready, use the existing Introduction to Python Programming teaching and complete the diagnostic before starting; no automatic equivalence is awarded.'],[['python'],['numpy'],['pandas','statistics','accessibility']],90,630)
-math = base_course(AI110,['AI-101'],['Rearrange equations, work with fractions/exponents, read graphs and differentiate a simple power function after preparatory instruction.','Existing College Algebra teaching is a starting resource, not proof of full calculus readiness; use diagnostic and MIT prerequisite readings.'],[['linear-algebra','numpy'],['calculus'],['statistics']],90,820)
+math = base_course(AI110,['AI-101'],['Rearrange equations, work with fractions/exponents, read graphs and differentiate a simple power function after preparatory instruction.','Existing College Algebra teaching is a starting resource, not proof of full calculus readiness; use the entry diagnostic and Scholars University preparatory lessons; where preparatory material is not yet available it is labelled as coming soon.'],[['linear-algebra','numpy'],['calculus'],['statistics']],90,820)
 for c in (python,math):
  source = AI101 if c['code']=='AI-101' else AI110
  for i,a in enumerate(source['assignments'],1):
@@ -170,6 +170,19 @@ for c in public['courses']:
   for l in m['lessons']:
    l.pop('questions')
    l.pop('practice')
+# In-platform learning policy: students learn inside Scholars University. External sources stay in the
+# instructor edition as editorial citations; the public edition keeps title/publisher only, no URLs.
+public['readings']=[]
+FIGURES={'ai101-l8':('processor-cycle','Why vectorised code is faster: what the processor actually does.'),
+ 'ai110-l7':('neural-network','The chain rule applied to a small network, layer by layer.'),
+ 'ai110-l9':('normal-distribution','Reading a density curve, and how sample size shrinks the spread of a mean.')}
+for c in public['courses']:
+ for m in c['modules']:
+  for l in m['lessons']:
+   l['readingIds']=[]
+   if l['id'] in FIGURES:
+    vid,lead=FIGURES[l['id']]
+    l['content']=l['content'].rstrip()+'\n\n### Figure\n\n'+lead+'\n\n```visual\n'+vid+'\n```\n'
 # No live quiz questions/keys or synthetic official marks enter the browser bundle.
 out=ROOT/'src/data/curricula'
 public_text=json.dumps(public,ensure_ascii=False,indent=2)+'\n'

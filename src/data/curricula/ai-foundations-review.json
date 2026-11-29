@@ -50,161 +50,7 @@
     "scheduleNote": "Provisional part-time instructional blocks, not degree years or an approved calendar. AI-110 follows Python readiness; prerequisite equivalence requires separate academic review.",
     "progressionPolicy": "Proposed evidence review: practicals and written explanation must demonstrate prerequisite competence before advanced work. No pass thresholds, GPA, automatic equivalence or official award rules are introduced."
   },
-  "readings": [
-    {
-      "id": "python",
-      "title": "Python Tutorial and virtual environments",
-      "url": "https://docs.python.org/3/tutorial/",
-      "publisher": "Python Software Foundation",
-      "terms": "Link only; consult the Python documentation license for reuse.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "numpy",
-      "title": "NumPy: the absolute basics for beginners",
-      "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
-      "publisher": "NumPy documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "pandas",
-      "title": "pandas: working with missing data",
-      "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html",
-      "publisher": "pandas documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "linear-algebra",
-      "title": "MIT OpenCourseWare 18.06 Linear Algebra",
-      "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
-      "publisher": "MIT OpenCourseWare",
-      "terms": "Link only; consult OCW terms before any adaptation.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "calculus",
-      "title": "MIT OpenCourseWare 18.01SC Single Variable Calculus",
-      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
-      "publisher": "MIT OpenCourseWare",
-      "terms": "Link only; consult OCW terms before any adaptation.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "statistics",
-      "title": "OpenStax Introductory Statistics 2e",
-      "url": "https://openstax.org/details/books/introductory-statistics-2e",
-      "publisher": "OpenStax",
-      "terms": "Link only; verify book-specific license before reproducing content.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "pitfalls",
-      "title": "scikit-learn: common pitfalls and recommended practices",
-      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "selection",
-      "title": "scikit-learn: model selection and evaluation",
-      "url": "https://scikit-learn.org/stable/model_selection.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "accessibility",
-      "title": "W3C WAI Tables Tutorial",
-      "url": "https://www.w3.org/WAI/tutorials/tables/",
-      "publisher": "W3C Web Accessibility Initiative",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "risk",
-      "title": "NIST AI Risk Management Framework",
-      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
-      "publisher": "NIST",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "linear-models",
-      "title": "scikit-learn: linear models",
-      "url": "https://scikit-learn.org/stable/modules/linear_model.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "trees",
-      "title": "scikit-learn: decision trees",
-      "url": "https://scikit-learn.org/stable/modules/tree.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "ensembles",
-      "title": "scikit-learn: ensemble methods",
-      "url": "https://scikit-learn.org/stable/modules/ensemble.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "compose",
-      "title": "scikit-learn: pipelines and composite estimators",
-      "url": "https://scikit-learn.org/stable/modules/compose.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "clustering",
-      "title": "scikit-learn: clustering",
-      "url": "https://scikit-learn.org/stable/modules/clustering.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "persistence",
-      "title": "scikit-learn: model persistence and security",
-      "url": "https://scikit-learn.org/stable/modules/model_persistence.html",
-      "publisher": "scikit-learn documentation",
-      "terms": "Link only; no external text reproduced.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    },
-    {
-      "id": "environment",
-      "title": "Python: virtual environments",
-      "url": "https://docs.python.org/3/library/venv.html",
-      "publisher": "Python Software Foundation",
-      "terms": "Link only; consult documentation terms for adaptation.",
-      "checkedAt": "2026-11-29",
-      "verification": "Official page fetched successfully (HTTP 200); relevance reviewed, no endorsement implied."
-    }
-  ],
+  "readings": [],
   "courses": [
     {
       "code": "AI-101",
@@ -254,9 +100,7 @@
               "content": "## The simple idea\nEvery piece of data in Python is an **object** with a **type**. The type decides what the value can do. `3` is an `int` and can be multiplied; `\"3\"` is a `str` and can be repeated; `3.0` is a `float` and carries rounding error. Most beginner bugs in data work are type bugs.\n\n## See it\n```python\ntemperature = 21.5        # float\nreadings    = 4           # int\nstation     = \"Station A\" # str\nactive      = True        # bool\n\naverage = temperature / readings      # 5.375  -> float\nlabel   = station + \" mean\"           # str concatenation\nprint(type(average), type(label))\n```\n\n## Why it matters in AI\nCSV files store text. Python's basic csv reader returns strings; pandas commonly infers numeric types when reading a CSV. Inspect dtypes and convert deliberately where needed: a numeric-looking string is not automatically a numerical feature for every model.\n\n## Worked example\nA sensor file gives you `value = \"21.5\"` and `count = \"4\"`. You need the mean:\n\n```python\nvalue = \"21.5\"\ncount = \"4\"\nmean = float(value) / int(count)   # 5.375\n```\nConverting first is the whole job. `\"21.5\" / \"4\"` raises `TypeError: unsupported operand type(s)`.\n\n## Precision you must know about\n```python\n0.1 + 0.2 == 0.3      # False\nround(0.1 + 0.2, 10) == 0.3   # True\n```\nFloats are binary approximations. Never compare them with `==`; compare with a tolerance.\n\n## Practice\n1. Predict, then check, the type of `7 // 2`, `7 / 2`, `7 % 2` and `2 ** 10`.\n2. Convert `\"0042\"` to an integer and back to a string padded to six digits.\n3. Write an expression that tests whether `0.1 + 0.2` and `0.3` agree to within `1e-9`.\n\n## Mastery check\nYou can name the type of a value, convert between types deliberately, and explain why float equality is unsafe.",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "python"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1"
               ],
@@ -272,9 +116,7 @@
               "content": "## The simple idea\nA **list** is an ordered sequence you reach by position. A **dictionary** maps a key to a value and you reach it by name. Picking the wrong one makes code slow and hard to read.\n\n```python\nscores = [88, 74, 91]                 # list: order matters\nstudent = {\"name\": \"Ada\", \"score\": 91} # dict: labels matter\n```\n\n## Cost matters\nChecking membership in a list compares items one by one and stops at the first match, so a value near the end — or one that is absent — means checking the whole list; in a dictionary (or set) a hash lookup is typically near-instant whatever the size.\n\n```python\nids = list(range(1_000_000))\n999_999 in ids          # scans a million items\nids_set = set(ids)\n999_999 in ids_set      # one hash lookup\n```\nIn data cleaning you check membership constantly — always build a set first.\n\n## Comprehensions\nA comprehension expresses \"make a new collection from an old one\" in one line.\n\n```python\ncelsius = [12.0, 18.5, 25.0]\nfahrenheit = [c * 9 / 5 + 32 for c in celsius]\nwarm = [c for c in celsius if c > 15]\nby_label = {f\"reading_{i}\": c for i, c in enumerate(celsius)}\n```\n\n## Worked example\nGiven raw rows, keep valid readings and index them by station:\n\n```python\n# Synthetic teaching example: made-up readings, not real observations.\nrows = [(\"Station A\", \"21.5\"), (\"Station B\", \"\"), (\"Station C\", \"19.0\")]\nclean = {station: float(value) for station, value in rows if value}\n# {'Station A': 21.5, 'Station C': 19.0}\n```\nOne line does filtering, conversion and indexing — this pattern appears in nearly every dataset you will touch.\n\n## Practice\n1. Build a list of the squares of 1–20 that are divisible by 3.\n2. Given `names = [\"ada\", \"alan\", \"grace\"]`, build a dict mapping each name to its length.\n3. Rewrite this loop as a comprehension:\n```python\nout = []\nfor r in rows:\n    if r[1]:\n        out.append(r[0].upper())\n```\n\n## Mastery check\nYou can justify list vs dict vs set for a given access pattern, and write a comprehension that filters and transforms in one pass.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "python"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1"
               ],
@@ -290,9 +132,7 @@
               "content": "## The simple idea\nA function turns a block of code into a named tool with declared inputs and one clear output. In AI work, the difference between a notebook you can trust and one you cannot is almost always whether the transformations live in functions.\n\n```python\ndef mean(values: list[float]) -> float:\n    \"\"\"Return the arithmetic mean of a non-empty list.\"\"\"\n    if not values:\n        raise ValueError(\"mean() needs at least one value\")\n    return sum(values) / len(values)\n```\n\n## Arguments\n```python\ndef normalise(values, low=0.0, high=1.0):\n    smallest, largest = min(values), max(values)\n    span = largest - smallest or 1.0\n    return [low + (v - smallest) / span * (high - low) for v in values]\n\nnormalise([2, 4, 6])              # positional\nnormalise([2, 4, 6], high=100)    # keyword — readable at the call site\n```\n\n## The mutable default trap\n```python\ndef add_reading(value, store=[]):   # WRONG: the list is created once\n    store.append(value)\n    return store\n```\nEvery call shares the same list. Use `store=None` and create it inside.\n\n## Scope\nNames assigned inside a function are local. Reading a global is allowed; rewriting one from inside a function is a design smell — pass it in and return the result instead.\n\n## Worked example — a pure cleaning step\n```python\ndef clean_temperatures(raw: list[str]) -> list[float]:\n    values = [float(v) for v in raw if v.strip()]\n    return [v for v in values if -90 <= v <= 60]   # physically plausible only\n\nclean_temperatures([\"21.5\", \"\", \"999\", \"-3\"])   # [21.5, -3.0]\n```\nIt takes input, returns output, touches nothing else — so it is trivially testable.\n\n## Practice\n1. Write `standardise(values)` returning values with mean 0 and standard deviation 1; raise a clear error on an empty input.\n2. Fix a function that uses a mutable default argument.\n3. Add a docstring and type hints to a function you wrote in Lesson 2.\n\n## Mastery check\nYour function has one job, declares its inputs, raises informative errors, and can be tested without setting anything up.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "python"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1"
               ],
@@ -308,9 +148,7 @@
               "content": "## The simple idea\nAn error message is not a scolding, it is a map. Python's traceback names the file, the line and the exception type, with the failing call at the bottom.\n\n```\nTraceback (most recent call last):\n  File \"clean.py\", line 12, in <module>\n    mean(values)\n  File \"clean.py\", line 6, in mean\n    return sum(values) / len(values)\nZeroDivisionError: division by zero\n```\nRead bottom-up: the exception type, then the line that raised it, then how you got there.\n\n## The exceptions you will meet in data work\n- `TypeError` — you mixed types, usually strings and numbers from a CSV.\n- `ValueError` — the type was right but the value was not, e.g. `float(\"n/a\")`.\n- `KeyError` / `IndexError` — a column or position that does not exist.\n- `ZeroDivisionError` — an empty group you assumed was non-empty.\n\n## Handle what you can predict\n```python\ndef to_float(text, default=None):\n    try:\n        return float(text)\n    except ValueError:\n        return default\n```\nNever write a bare `except:` — it hides bugs, including your typos.\n\n## Testing\n```python\ndef test_clean_temperatures():\n    assert clean_temperatures([\"21.5\", \"\", \"999\"]) == [21.5]\n    assert clean_temperatures([]) == []\n```\nRun with `pytest`. Two assertions here would have caught both the blank-field bug and the implausible-value bug before they reached a model.\n\n## Worked example\nA model pipeline failed with `ValueError: could not convert string to float: 'N/A'`. The fix is not a wider `try`; it is a documented decision: `N/A` means missing, so map it to `None` and record how many rows were affected.\n\n## Practice\n1. Deliberately trigger each of the four exception types above and read the tracebacks.\n2. Write `to_float` and three tests: a good value, a blank, and `\"N/A\"`.\n3. Add a test that fails, then fix the code until it passes.\n\n## Mastery check\nYou can read a traceback aloud, choose between handling and raising, and express a bug as a failing test first.",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "python"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1"
               ],
@@ -333,9 +171,7 @@
               "content": "## The simple idea\nA Python list can hold anything, so every operation checks types element by element. A **NumPy array** holds one type in one contiguous block of memory, so the same operation runs as a single compiled loop — commonly 10–100× faster.\n\n```python\nimport numpy as np\n\na = np.array([1, 2, 3])                 # shape (3,)   dtype int64\nb = np.zeros((2, 3))                    # shape (2, 3) dtype float64\nc = np.arange(0, 1, 0.25)               # [0. 0.25 0.5 0.75]\nd = np.linspace(0, 1, 5)                # 5 points inclusive of both ends\nprint(a.shape, a.dtype, b.ndim, b.size)\n```\n\n## Shape is the contract\nEvery ML error you will meet mentions shapes. Read `(rows, columns)` for 2-D, `(samples, height, width, channels)` for images. A \"batch of 32 grayscale 28×28 images\" is `(32, 28, 28)`.\n\n## dtype is a decision\n```python\nnp.array([1, 2, 3]).dtype          # int64\nnp.array([1, 2, 3], dtype=np.float32).dtype  # float32 — half the memory\nnp.int8(127) + np.int8(1)          # overflow: -128\n```\nDeep learning uses `float32` by default: enough precision, half the memory of `float64`.\n\n## Worked example\nTurn a nested list of readings into an array and check it before use:\n\n```python\nraw = [[21.5, 19.0, 23.2], [20.1, 18.4, 22.9]]\ntemps = np.array(raw, dtype=np.float32)\nassert temps.shape == (2, 3), temps.shape\nprint(temps.mean(), temps.mean(axis=0), temps.mean(axis=1))\n```\n`axis=0` collapses rows (a mean per column); `axis=1` collapses columns (a mean per row). Getting the axis right is most of NumPy.\n\n## Practice\n1. Build a 4×5 array of zeros, then set the third column to 1.\n2. Predict the shape of `np.arange(24).reshape(2, 3, 4)` and of its `.sum(axis=2)`.\n3. Convert a `float64` array to `float32` and compare `nbytes`.\n\n## Mastery check\nGiven any array you can state its shape, dtype and memory footprint, and predict the shape after a reduction.",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a2"
               ],
@@ -351,9 +187,7 @@
               "content": "## The simple idea\nIndexing answers \"which elements?\" Slicing takes ranges; boolean masks take everything that satisfies a condition.\n\n```python\nimport numpy as np\nx = np.arange(10)          # [0 1 2 3 4 5 6 7 8 9]\nx[2]        # 2\nx[2:6]      # [2 3 4 5]      stop is exclusive\nx[::2]      # [0 2 4 6 8]    every second element\nx[-1]       # 9\n```\n\n## Two dimensions\n```python\nm = np.arange(12).reshape(3, 4)\nm[1, 2]      # single element, row 1 column 2\nm[:, 1]      # whole column 1  -> shape (3,)\nm[0:2, 1:3]  # a sub-block     -> shape (2, 2)\n```\n\n## Boolean masks — the workhorse\n```python\ntemps = np.array([21.5, -999.0, 19.0, 45.0])\nvalid = (temps > -90) & (temps < 60)     # array([ True, False,  True,  True])\ntemps[valid]                             # [21.5 19.  45. ]\ntemps[~valid] = np.nan                   # mark sentinels as missing\n```\nUse `&`, `|`, `~` — not `and`, `or`, `not` — and bracket each condition.\n\n## Views versus copies\nA slice is a **view**: writing to it changes the original. A mask returns a **copy**.\n```python\nrow = m[0]      # view\nrow[0] = 99     # m is now modified too\nsafe = m[0].copy()\n```\nThis surprises everyone once; make it be the training set, not production.\n\n## Worked example\nReplace sentinel values and report how many readings were marked missing (no rows are removed):\n```python\n# Synthetic teaching readings; reset input so the example is self-contained.\ntemps = np.array([21.5, -999.0, 19.0, 45.0])\nsentinel = -999.0\nmissing = temps == sentinel\nprint(f\"marking missing {missing.sum()} of {temps.size} readings ({missing.mean():.1%})\")\ntemps = np.where(missing, np.nan, temps)\n```\nReporting the proportion is not decoration — a model trained after silently dropping 40% of rows is not measuring what you think.\n\n## Practice\n1. From `np.arange(100)`, select values divisible by 7 and greater than 50.\n2. Set every negative value of a random array to 0 without a loop.\n3. Show, with an example, that a slice is a view and a mask is a copy.\n\n## Mastery check\nYou can express any selection rule as a mask, and you know when you are editing a view of the original data.",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a2"
               ],
@@ -369,9 +203,7 @@
               "content": "## The simple idea\nBroadcasting lets arrays of different shapes work together by virtually stretching size-1 dimensions. Compare shapes from the right; each pair must be equal or one of them must be 1.\n\n```\n(3, 4)  and  (4,)     ->  (3, 4)      one row applied to every row\n(3, 4)  and  (3, 1)   ->  (3, 4)      one column applied to every column\n(3, 4)  and  (3,)     ->  ERROR       4 and 3 disagree\n```\n\n## See it\n```python\nimport numpy as np\ndata = np.array([[10., 20., 30.],\n                 [40., 50., 60.]])\ncolumn_means = data.mean(axis=0)       # shape (3,)\ncentred = data - column_means          # (2,3) - (3,) -> (2,3)\n```\nNo loop, no temporary lists — one C-level pass over memory.\n\n## Standardising a dataset (the real use)\n```python\nmu = data.mean(axis=0)\nsigma = data.std(axis=0)\nsigma[sigma == 0] = 1.0                # never divide by zero\nz = (data - mu) / sigma\n```\nThis is exactly what `StandardScaler` does. Models that use distances or gradients need features on comparable scales, or one large-valued column dominates the fit.\n\n## Fixing a shape mismatch\n```python\nrow_means = data.mean(axis=1)          # (2,)  — will NOT broadcast against (2, 3)\ncentred_rows = data - row_means[:, None]   # (2,1) broadcasts correctly\n```\n`[:, None]` adds an axis. Remembering this one trick removes most shape errors.\n\n## Worked example\nConvert a batch of images from 0–255 integers to standardised floats:\n```python\nimages = np.random.randint(0, 256, size=(32, 28, 28)).astype(np.float32)\nimages /= 255.0\nmean, std = images.mean(), images.std()\nimages = (images - mean) / std         # scalars broadcast to everything\n```\n\n## Practice\n1. State whether these broadcast: `(5, 1)` with `(1, 6)`; `(5, 3)` with `(3, 5)`; `(2, 3, 4)` with `(4,)`.\n2. Standardise the columns of a random `(100, 5)` array and confirm each column has mean ≈ 0 and std ≈ 1.\n3. Subtract each row's mean from a `(4, 6)` array using `[:, None]`.\n\n## Mastery check\nGiven two shapes you can say immediately whether they broadcast and what the result shape is.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a2"
               ],
@@ -384,12 +216,10 @@
               "outcomes": [
                 "AI-101-o2"
               ],
-              "content": "## The simple idea\nAny loop that applies the same arithmetic to every element can usually be written as one array expression. The result is shorter, faster, and easier to check.\n\n## Before and after\n```python\n# loop version\nout = []\nfor x in values:\n    out.append(x * 2 + 1)\n\n# vectorised\nout = values * 2 + 1\n```\n\n## Measure, do not guess\n```python\nimport numpy as np, time\nvalues = np.random.rand(1_000_000)\n\nt = time.perf_counter()\nloop = np.array([v * 2 + 1 for v in values])\nloop_time = time.perf_counter() - t\n\nt = time.perf_counter()\nvec = values * 2 + 1\nvec_time = time.perf_counter() - t\n\nassert np.allclose(loop, vec)\nprint(f\"loop {loop_time:.3f}s  vectorised {vec_time:.3f}s  speedup {loop_time/vec_time:.0f}x\")\n```\nNote `np.allclose`, not `==`: floating point again.\n\n## The vectorised toolkit\n- `np.where(cond, a, b)` — elementwise if/else.\n- `np.clip(x, lo, hi)` — bound values.\n- `np.sum / mean / std / argmax` with `axis=` — reductions.\n- `np.dot` or `@` — matrix multiplication, the core of a neural network layer.\n\n```python\npredictions = np.where(scores > 0.5, 1, 0)\nsafe = np.clip(raw, 0, 100)\naccuracy = (predictions == labels).mean()\n```\n\n## Worked example — a metric without loops\n```python\ndef rmse(y_true, y_pred):\n    y_true = np.asarray(y_true, dtype=float)\n    y_pred = np.asarray(y_pred, dtype=float)\n    if y_true.shape != y_pred.shape:\n        raise ValueError(f\"shape mismatch: {y_true.shape} vs {y_pred.shape}\")\n    return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))\n\nrmse([1, 2], [1, 2])   # 0.0 -- identical readings give zero error\n```\nNo loop. The shape check matters: shapes (2,) and (2, 1) broadcast to a (2, 2) grid of every pairwise difference, so without it identical readings would silently give about 0.707 instead of 0.\n\n## Practice\n1. Vectorise a loop that counts values above a threshold.\n2. Implement mean absolute error in one expression and test it against a hand-computed example.\n3. Time a loop and its vectorised twin on a million elements; report the speedup.\n\n## Mastery check\nYou reach for an array expression first, and you verify equivalence with `np.allclose` before trusting the faster version.",
+              "content": "## The simple idea\nAny loop that applies the same arithmetic to every element can usually be written as one array expression. The result is shorter, faster, and easier to check.\n\n## Before and after\n```python\n# loop version\nout = []\nfor x in values:\n    out.append(x * 2 + 1)\n\n# vectorised\nout = values * 2 + 1\n```\n\n## Measure, do not guess\n```python\nimport numpy as np, time\nvalues = np.random.rand(1_000_000)\n\nt = time.perf_counter()\nloop = np.array([v * 2 + 1 for v in values])\nloop_time = time.perf_counter() - t\n\nt = time.perf_counter()\nvec = values * 2 + 1\nvec_time = time.perf_counter() - t\n\nassert np.allclose(loop, vec)\nprint(f\"loop {loop_time:.3f}s  vectorised {vec_time:.3f}s  speedup {loop_time/vec_time:.0f}x\")\n```\nNote `np.allclose`, not `==`: floating point again.\n\n## The vectorised toolkit\n- `np.where(cond, a, b)` — elementwise if/else.\n- `np.clip(x, lo, hi)` — bound values.\n- `np.sum / mean / std / argmax` with `axis=` — reductions.\n- `np.dot` or `@` — matrix multiplication, the core of a neural network layer.\n\n```python\npredictions = np.where(scores > 0.5, 1, 0)\nsafe = np.clip(raw, 0, 100)\naccuracy = (predictions == labels).mean()\n```\n\n## Worked example — a metric without loops\n```python\ndef rmse(y_true, y_pred):\n    y_true = np.asarray(y_true, dtype=float)\n    y_pred = np.asarray(y_pred, dtype=float)\n    if y_true.shape != y_pred.shape:\n        raise ValueError(f\"shape mismatch: {y_true.shape} vs {y_pred.shape}\")\n    return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))\n\nrmse([1, 2], [1, 2])   # 0.0 -- identical readings give zero error\n```\nNo loop. The shape check matters: shapes (2,) and (2, 1) broadcast to a (2, 2) grid of every pairwise difference, so without it identical readings would silently give about 0.707 instead of 0.\n\n## Practice\n1. Vectorise a loop that counts values above a threshold.\n2. Implement mean absolute error in one expression and test it against a hand-computed example.\n3. Time a loop and its vectorised twin on a million elements; report the speedup.\n\n## Mastery check\nYou reach for an array expression first, and you verify equivalence with `np.allclose` before trusting the faster version.\n\n### Figure\n\nWhy vectorised code is faster: what the processor actually does.\n\n```visual\nprocessor-cycle\n```\n",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a2"
               ],
@@ -413,11 +243,7 @@
               "content": "## The simple idea\nA **Series** is a labelled 1-D array (a column). A **DataFrame** is a dictionary of Series sharing one index (a table). pandas adds labels and missing-value handling to NumPy's speed.\n\n```python\nimport pandas as pd\ndf = pd.read_csv(\"readings.csv\")\ndf.head()          # first five rows\ndf.shape           # (rows, columns)\ndf.dtypes          # per-column types — check this every single time\ndf.info()          # types plus non-null counts\ndf.describe()      # numeric summary\n```\n\n## First contact checklist\nRun these four before any analysis:\n1. `df.shape` — is the row count what the source claimed?\n2. `df.dtypes` — did a numeric column arrive as `object` (i.e. text)?\n3. `df.isna().mean()` — what proportion of each column is missing?\n4. `df.duplicated().sum()` — are rows repeated?\n\nSkipping this is how published analyses get retracted.\n\n## Selecting\n```python\ndf[\"temperature\"]            # a Series\ndf[[\"station\", \"temperature\"]]  # a DataFrame\ndf.loc[3, \"temperature\"]     # by label\ndf.iloc[3, 1]                # by position\ndf.loc[df[\"temperature\"] > 30, [\"station\", \"temperature\"]]\n```\n`loc` is label-based, `iloc` is position-based. Mixing them up is the most common pandas bug.\n\n## Worked example\n```python\ndf = pd.read_csv(\"readings.csv\")\nprint(df.shape, df.isna().mean().round(3).to_dict(), sep=\"\\n\")\ndf[\"temperature\"] = pd.to_numeric(df[\"temperature\"], errors=\"coerce\")\nhot = df.loc[df[\"temperature\"] > 30]\nprint(f\"{len(hot)} of {len(df)} readings above 30C\")\n```\n`errors=\"coerce\"` turns unparseable text into `NaN` instead of crashing — a deliberate, documented decision.\n\n## Practice\n1. Load any CSV and run the four-point checklist; write one sentence per finding.\n2. Select two columns for the rows where a numeric column exceeds its median.\n3. Show the difference between `df.loc[0]` and `df.iloc[0]` on a DataFrame with a non-default index.\n\n## Mastery check\nYou never analyse a dataset you have not first described, and you can say what proportion of every column is missing.",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "pandas",
-                "statistics",
-                "accessibility"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1",
                 "AI-101-a2"
@@ -435,11 +261,7 @@
               "content": "## The simple idea\nMost analysis is: filter to the rows that matter, group by a category, aggregate to one number per group.\n\n```python\nimport pandas as pd\nsummary = (df[df[\"quality\"] == \"ok\"]\n             .groupby(\"station\")[\"temperature\"]\n             .agg([\"count\", \"mean\", \"std\"])\n             .sort_values(\"mean\", ascending=False))\n```\nRead it aloud: keep good readings, split by station, report how many, the average and the spread.\n\n## Always keep the count\nMeans over three and three thousand readings can be compared, but generally have different uncertainty. Report count and spread, and consider dependence, sampling coverage and selection; count alone does not establish a fair comparison.\n\n## Multiple aggregations\n```python\ndf.groupby([\"station\", \"month\"]).agg(\n    readings=(\"temperature\", \"count\"),\n    mean_temp=(\"temperature\", \"mean\"),\n    max_temp=(\"temperature\", \"max\"),\n).reset_index()\n```\n\n## Transform vs aggregate\n`agg` collapses groups to one row each. `transform` returns a value per original row — used to centre within a group:\n```python\ndf[\"temp_vs_station_mean\"] = df[\"temperature\"] - df.groupby(\"station\")[\"temperature\"].transform(\"mean\")\n```\n\n## Worked example — a finding you can defend\n```python\nby_station = df.groupby(\"station\")[\"temperature\"].agg([\"count\", \"mean\"])\nreliable = by_station[by_station[\"count\"] >= 30]\nprint(reliable.sort_values(\"mean\").head())\n```\nUsing a hypothetical station ID and synthetic figures (illustrative only, not real observations): the statement \"Station A has the lowest observed mean among the included stations (18.4 C over 412 readings)\" describes this filtered sample, not a population ranking. The threshold of 30 is illustrative, not a guarantee of reliability. Check coverage, dependence and uncertainty before generalising.\n\n## Practice\n1. Group a dataset by a category and report count, mean and std for a numeric column.\n2. Try an illustrative minimum count of 30, then compare alternative cutoffs and explain how selection and uncertainty affect the result.\n3. Use `transform` to add a column of deviations from each group's mean.\n\n## Mastery check\nEvery grouped number you publish carries its sample size, and you can state the filter that produced it.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "pandas",
-                "statistics",
-                "accessibility"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1",
                 "AI-101-a2"
@@ -457,11 +279,7 @@
               "content": "## The simple idea\nMissing data is information. Whether a value is absent at random or absent *because of what it would have been* changes what you are allowed to conclude.\n\n```python\ndf.isna().sum()            # count per column\ndf.isna().mean()           # proportion per column\ndf[df[\"income\"].isna()].describe()   # who is missing?\n```\n\n## Three patterns\n- **Missing completely at random (MCAR)** — hypothesise that packets drop independently of readings and conditions. Under this assumption, dropping incomplete rows need not bias estimates, but loses precision. Packet loss alone does not establish MCAR.\n- **Missing at random given observed columns (MAR)** — hypothesise that nonresponse depends on observed age, but not on the missing answer after conditioning on age. Appropriate methods conditioning on relevant observed predictors may be reasonable.\n- **Missing not at random (MNAR)** — hypothesise that nonresponse depends on the missing income even after conditioning on observed columns. Routine imputation does not resolve this identification problem; explicit assumptions and sensitivity analyses can assess possible bias.\n\nThese are assumptions about mechanisms, not patterns that observed data generally prove. In particular, MAR and MNAR cannot usually be distinguished from observed data alone.\n\n## The tools\n```python\ndf = df.dropna(subset=[\"temperature\"])              # drop rows lacking the target\ndf[\"humidity_was_missing\"] = df[\"humidity\"].isna().astype(int)   # keep the signal first\ntrain = df.sample(frac=0.8, random_state=0)          # split before computing any statistic\ntest = df.drop(train.index)\ntrain_median = train[\"humidity\"].median()            # learned from training rows only\ntrain[\"humidity\"] = train[\"humidity\"].fillna(train_median)\ntest[\"humidity\"] = test[\"humidity\"].fillna(train_median)  # same training value applied to test\n```\nSynthetic teaching example (not real observations): training humidity `[10, 13, NaN, 20]` has median 13.0, so training becomes `[10, 13, 13, 20]` and test `[NaN, 40]` becomes `[13, 40]`. A median over all rows would be 16.5 — that difference is the leak.\nAdding a \"was missing\" indicator before imputing preserves information the model can use.\n\n## Never impute before splitting\nIf you compute a median over the whole dataset and then split into train and test, the test set has leaked into training. Compute imputation statistics on the training split only.\n\n## Worked example\n```python\nreport = pd.DataFrame({\n    \"missing\": df.isna().sum(),\n    \"pct\": (df.isna().mean() * 100).round(1),\n})\nprint(report[report[\"missing\"] > 0])\n```\nPublishing this table alongside results is the difference between analysis and assertion.\n\n## Practice\n1. Produce a missingness report for a real dataset.\n2. For each affected column, state a plausible mechanism, your assumptions, an alternative mechanism and your chosen action; do not claim the data prove MAR or MNAR.\n3. Show numerically how imputing before a train/test split leaks information.\n\n## Mastery check\nFor every column you can quantify missingness, state assumptions about why it is missing, document your handling and explain limitations of the conclusion.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "pandas",
-                "statistics",
-                "accessibility"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1",
                 "AI-101-a2"
@@ -479,11 +297,7 @@
               "content": "## The simple idea\nA chart is an argument. Before drawing, write the sentence the chart must support. If you cannot write the sentence, you do not yet know what to plot.\n\n## Choosing the form\n- Distribution of one variable → histogram.\n- Relationship between two numbers → scatter.\n- Comparison across categories → bar chart, sorted by value.\n- Change over time → line chart.\n\n## Minimum standards\n```python\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(7, 4))\nax.scatter(df[\"humidity\"], df[\"temperature\"], s=12, alpha=0.6)\nax.set_xlabel(\"Relative humidity (%)\")\nax.set_ylabel(\"Temperature (C)\")\n# Illustrative only: this finding and n = 1,204 are synthetic placeholders, not real observations.\nax.set_title(\"Temperature falls as humidity rises (n = 1,204 readings)\")\nfig.tight_layout()\nfig.savefig(\"temp_vs_humidity.png\", dpi=150)\n```\nAxis labels with units, a title stating the finding, the sample size, and a saved file at readable resolution.\n\n## Honesty rules\n- Start bar-chart axes at zero; truncating exaggerates differences.\n- Do not connect points that are not a sequence.\n- Show the spread, not only the mean — a boxplot or error bars.\n- Say `n` on the figure.\n\n## Worked example\n```python\nby_station = (df.groupby(\"station\")[\"temperature\"]\n                .agg([\"count\", \"mean\"])\n                .query(\"count >= 30\")\n                .sort_values(\"mean\"))\n\nfig, ax = plt.subplots(figsize=(7, 4))\nax.barh(by_station.index, by_station[\"mean\"])\nax.set_xlabel(\"Mean temperature (C)\")\nax.set_title(\"Mean temperature by station (stations with 30+ readings)\")\n```\nThe title names the filter, so no reader can be misled about what is shown.\n\n## Practice\n1. Write the one-sentence claim for a chart, then build the chart that supports it.\n2. Recreate a bar chart with a truncated axis and with a zero baseline; describe how the impression changes.\n3. Add sample size to every figure you produce this week.\n\n## Mastery check\nEvery figure you publish states its claim, its units and its sample size, and would survive a sceptical reader.",
               "minutes": 35,
               "practiceMinutes": 90,
-              "readingIds": [
-                "pandas",
-                "statistics",
-                "accessibility"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-101-a1",
                 "AI-101-a2"
@@ -628,7 +442,7 @@
       ],
       "readiness": [
         "Rearrange equations, work with fractions/exponents, read graphs and differentiate a simple power function after preparatory instruction.",
-        "Existing College Algebra teaching is a starting resource, not proof of full calculus readiness; use diagnostic and MIT prerequisite readings."
+        "Existing College Algebra teaching is a starting resource, not proof of full calculus readiness; use the entry diagnostic and Scholars University preparatory lessons; where preparatory material is not yet available it is labelled as coming soon."
       ],
       "outcomes": [
         {
@@ -665,10 +479,7 @@
               "content": "## The simple idea\nA vector is a list of numbers that describes one thing. A house with three bedrooms, 120 square metres and one garage is the vector **x** = [3, 120, 1]. Every row of your dataset is a point in a space with one axis per feature.\n\n## Length (norm)\nThe Euclidean norm measures how far a point is from the origin:\n\n\\[ \\|x\\|_2 = \\sqrt{x_1^2 + x_2^2 + \\dots + x_n^2} \\]\n\nFor [3, 4]: √(9 + 16) = 5. The L1 norm, |3| + |4| = 7, sums absolute values instead. Standard ridge penalises the squared L2 norm; lasso penalises the L1 norm (each multiplied by a regularisation strength).\n\n## Dot product\n\\[ x \\cdot w = \\sum_i x_i w_i \\]\n\nFor x = [3, 120, 1] and weights w = [50, 2, 30]: 150 + 240 + 30 = 420. **That single number is a linear model's prediction.** Linear regression, logistic regression and one neuron of a neural network are all a dot product plus a bias.\n\n## Geometry\n\\[ x \\cdot w = \\|x\\|\\,\\|w\\|\\cos\\theta \\]\n- Positive → the vectors point broadly the same way.\n- Zero → they are orthogonal, they share no direction.\n- Negative → they oppose.\n\nDividing by the norms gives **cosine similarity**, the standard measure of how close two text embeddings are.\n\n## Worked example\n```python\nimport numpy as np\nx = np.array([3, 120, 1]); w = np.array([50, 2, 30]); b = 10\nprediction = x @ w + b            # 430\ncos = (x @ w) / (np.linalg.norm(x) * np.linalg.norm(w))\n```\n\n## Practice\n1. Compute by hand the L1 and L2 norms of [-2, 3, 6], then check in NumPy.\n2. Find a non-zero vector orthogonal to [2, 5].\n3. Compute cosine similarity between [1, 0, 1] and [1, 1, 0] and interpret it.\n\n## Mastery check\nYou can say what a dot product *is* for a machine learning model, not merely how to compute it.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "linear-algebra",
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a1"
               ],
@@ -685,10 +496,7 @@
               "content": "## The simple idea\nMultiplying a vector by a matrix moves it. The columns of the matrix tell you exactly where the basis vectors land.\n\n\\[ A = \\begin{bmatrix} 2 & 0 \\\\ 0 & 3 \\end{bmatrix} \\]\nsends [1, 0] to [2, 0] and [0, 1] to [0, 3] — a stretch, twice as wide and three times as tall.\n\n## The transformations to recognise\n- **Scaling** — diagonal matrix.\n- **Rotation** — \\(\\begin{bmatrix}\\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta\\end{bmatrix}\\).\n- **Projection** — collapses a dimension; information is lost and cannot be recovered.\n- **Shear** — slides one axis along another.\n\n## Determinant\nThe absolute determinant is the area (or volume) scale factor; its sign records orientation. For the scaling matrix above it is 6. A determinant of **0** means a square transformation is singular and has no inverse. If the design matrix has dependent columns, the inverse of X-transpose-X is unavailable and coefficients are not unique, but least-squares minimisers still exist. Use a pseudoinverse or SVD-based least-squares solver.\n\n## Why this matters\nA neural network layer is `Wx + b` followed by a nonlinearity. Training is the search for transformations that move data into an arrangement where classes can be separated. Principal component analysis is a rotation into the directions of greatest variance.\n\n## Worked example\n```python\nimport numpy as np\nA = np.array([[2., 1.], [0., 3.]])\nv = np.array([1., 1.])\nprint(A @ v)                 # [3. 3.]\nprint(np.linalg.det(A))      # 6.0 — area scaled sixfold\nB = np.array([[1., 2.], [2., 4.]])\nprint(np.linalg.det(B))      # 0.0 — second column is twice the first: singular\n```\n\n## Practice\n1. Sketch where the unit square goes under [[1, 1], [0, 1]].\n2. Build a 90-degree rotation matrix and confirm it maps [1, 0] to [0, 1].\n3. Construct a singular 3x3 matrix and explain in words which feature is redundant.\n\n## Mastery check\nGiven a small matrix you can describe its geometric effect and say whether it destroys information.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "linear-algebra",
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a1"
               ],
@@ -705,10 +513,7 @@
               "content": "## The simple idea\n\\( (AB)_{ij} \\) is the dot product of row *i* of A with column *j* of B. For the product to exist, the inner dimensions must match:\n\n```\n(m x n) @ (n x p) -> (m x p)\n```\n`(32, 784) @ (784, 128) -> (32, 128)`: a batch of 32 images, each flattened to 784 pixels, entering a layer with 128 units.\n\n## Order matters\nAB is not BA. Applying a rotation then a scale is not the same as a scale then a rotation.\n\n## A whole neural network layer\n```python\nimport numpy as np\nX = np.random.randn(32, 784)      # batch of 32 examples\nW = np.random.randn(784, 128) * 0.01\nb = np.zeros(128)\nH = np.maximum(0, X @ W + b)      # ReLU -> shape (32, 128)\n```\nForward propagation is a chain of matrix products with nonlinearities between them. Nothing more exotic is happening.\n\n## Transpose\n\\( A^T \\) swaps rows and columns; `(m, n)` becomes `(n, m)`. It appears constantly in backpropagation because the gradient flowing back through `X @ W` involves `W.T` and `X.T`.\n\n## Worked example — debugging a shape error\n```\nValueError: matmul: Input operand 1 has a mismatch in its core dimension 0,\nwith gufunc signature (n?,k),(k,m?)->(n?,m?) (size 784 is different from 128)\n```\nRead it as: the left operand offers 128 columns, the right expects 784 rows. Either the layer sizes are wrong or you forgot a transpose. Print `.shape` at each step — that solves the great majority of these.\n\n## Practice\n1. Which of these are valid: (4,3)@(3,5); (3,4)@(3,5); (5,)@(5,3)?\n2. Compute [[1,2],[3,4]] @ [[0,1],[1,0]] by hand and verify.\n3. Write the shapes for a three-layer network 784 → 256 → 64 → 10 on a batch of 16.\n\n## Mastery check\nShape errors are a ten-second fix for you, because you track dimensions deliberately.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "linear-algebra",
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a1"
               ],
@@ -725,10 +530,7 @@
               "content": "## The simple idea\nFor most vectors, a matrix changes both direction and length. An **eigenvector** is a special direction that is only stretched:\n\n\\[ A v = \\lambda v \\]\n\nλ (the eigenvalue) is the stretch factor. λ > 1 means growth along that direction; 0 < λ < 1 means shrinkage; negative means a flip.\n\n## Why AI cares\nTake the covariance matrix of your standardised data. Its eigenvectors are the directions in which the data varies most, and the eigenvalues say how much variance lies along each. **Principal component analysis** keeps the top few directions and discards the rest — a compression with a stated cost.\n\n## Worked example\n```python\nimport numpy as np\nX = np.random.randn(500, 5) @ np.array([\n    [2, 0, 0, 0, 0], [0, 1.5, 0, 0, 0], [0, 0, .2, 0, 0],\n    [0, 0, 0, .1, 0], [0, 0, 0, 0, .05]])\nXc = X - X.mean(axis=0)\nC = np.cov(Xc, rowvar=False)\nvalues, vectors = np.linalg.eigh(C)\norder = np.argsort(values)[::-1]\nvalues = values[order]\nexplained = values / values.sum()\nprint(explained.round(3))            # e.g. [0.62 0.35 0.02 0.01 0.  ]\nprint(explained[:2].sum())           # ~0.97 of variance in 2 directions\n```\nReporting \"two components retain 97% of variance\" is a claim you can defend; \"we used PCA\" alone is not.\n\n## Cautions\n- PCA does not require standardisation. Scaling is a modelling choice: with different units, large-scale features may dominate variance. Standardise when equal feature weighting is appropriate; the example above intentionally centres without standardising to retain its unequal variances.\n- Components are combinations of original features, so interpretability drops.\n- Variance is not the same as usefulness: a low-variance direction can still be the one that separates classes.\n\n## Practice\n1. Find the eigenvalues of [[2, 0], [0, 3]] by inspection and explain why.\n2. Run the code above and plot the cumulative explained variance.\n3. Choose the smallest number of components retaining 95% of variance and justify it.\n\n## Mastery check\nYou can define an eigenvector in one sentence and state both the benefit and the cost of PCA.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "linear-algebra",
-                "numpy"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a1"
               ],
@@ -752,9 +554,7 @@
               "content": "## The simple idea\nThe derivative \\( f'(x) \\) is the slope of f at x: how much the output changes for a tiny change in input. In machine learning the input is a **parameter** and the output is the **loss**, so the derivative says \"if I nudge this weight up, does the error rise or fall, and how fast?\"\n\n## The rules you need\n- Power: \\( \\frac{d}{dx}x^n = n x^{n-1} \\)\n- Constant multiple: \\( \\frac{d}{dx}(cf) = cf' \\)\n- Sum: differentiate term by term\n- Exponential: \\( \\frac{d}{dx}e^x = e^x \\)\n- Logarithm: \\( \\frac{d}{dx}\\ln x = 1/x \\)\n\n## Worked example — squared error for one point\n\\[ L(w) = (wx - y)^2 \\]\nWith the chain rule: \\( L'(w) = 2(wx - y)\\cdot x \\).\n\nTake x = 2, y = 6, w = 1. Prediction = 2, error = −4, so \\( L'(1) = 2(-4)(2) = -16 \\). The slope is negative, so increasing w reduces the loss — which matches intuition, since we are predicting 2 where 6 is required.\n\n## Checking a derivative numerically\n```python\ndef numeric_derivative(f, x, h=1e-6):\n    return (f(x + h) - f(x - h)) / (2 * h)\n\nL = lambda w: (w * 2 - 6) ** 2\nprint(numeric_derivative(L, 1.0))   # ≈ -16.0\n```\nEvery autograd implementation is tested this way; you should test your own maths this way too.\n\n## Minima\nAt a minimum the derivative is zero. Setting \\( L'(w) = 0 \\) and solving is how least squares gets a closed-form answer; when no closed form exists, we descend the slope iteratively instead.\n\n## Practice\n1. Differentiate \\( 3x^4 - 5x^2 + 7 \\).\n2. Differentiate \\( L(w) = (wx - y)^2 \\) with respect to w and verify numerically for three values.\n3. Find where \\( f(x) = x^2 - 6x + 5 \\) is minimised, by calculus and by plotting.\n\n## Mastery check\nYou can state, for a given weight and example, whether raising that weight will increase or reduce the loss — and by roughly how much.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "calculus"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -771,9 +571,7 @@
               "content": "## The simple idea\nWith many parameters, you take a **partial derivative** with respect to each one, holding the others fixed. Collect them into a vector and you have the **gradient**:\n\n\\[ \\nabla L = \\left[ \\frac{\\partial L}{\\partial w_1}, \\frac{\\partial L}{\\partial w_2}, \\dots \\right] \\]\n\nThe gradient points in the direction of steepest increase. Training therefore steps in the opposite direction.\n\n## Worked example\n\\[ L(w_1, w_2) = (w_1 + 2w_2 - 5)^2 \\]\n- \\( \\partial L/\\partial w_1 = 2(w_1 + 2w_2 - 5) \\)\n- \\( \\partial L/\\partial w_2 = 4(w_1 + 2w_2 - 5) \\)\n\nAt (1, 1): the residual is −2, so ∇L = [−4, −8]. The second parameter has twice the influence, because it enters with a coefficient of 2. Reading a gradient tells you which parameters matter.\n\n## Vectorised for a dataset\nFor linear regression with design matrix X (n × d), targets y and weights w:\n\\[ \\nabla L = \\frac{2}{n} X^T (Xw - y) \\]\n```python\nimport numpy as np\ndef grad(X, y, w):\n    residual = X @ w - y\n    return 2 / len(y) * X.T @ residual\n```\nOne line computes the slope for every parameter simultaneously. This is why linear algebra and calculus are taught together.\n\n## Practice\n1. Compute the gradient of \\( L = w_1^2 + 3w_1w_2 + w_2^2 \\) at (2, −1).\n2. Implement `grad` above and check it against a numerical gradient.\n3. Explain why a parameter with a consistently near-zero partial derivative barely trains.\n\n## Mastery check\nYou can write the gradient of a loss as a vector, compute it in matrix form, and verify it numerically.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "calculus"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -787,12 +585,10 @@
                 "AI-110-o2",
                 "AI-110-o4"
               ],
-              "content": "## The simple idea\nA network is functions inside functions. The chain rule says the derivative of a composition is the product of the local derivatives:\n\n\\[ \\frac{dL}{dx} = \\frac{dL}{dz}\\cdot\\frac{dz}{dx} \\]\n\n**Backpropagation is the chain rule applied efficiently, from the loss backwards to every parameter.**\n\n## Worked example — one neuron\nForward:\n```\nz = wx + b\na = sigmoid(z)\nL = (a - y)^2\n```\nBackward, one local derivative at a time:\n- \\( dL/da = 2(a - y) \\)\n- \\( da/dz = a(1 - a) \\)  (a useful property of the sigmoid)\n- \\( dz/dw = x \\), \\( dz/db = 1 \\)\n\nMultiply through:\n\\[ \\frac{dL}{dw} = 2(a - y)\\cdot a(1-a)\\cdot x \\]\n\nWith x = 1, w = 0, b = 0, y = 1: z = 0, a = 0.5, so dL/dw = 2(−0.5)(0.25)(1) = −0.25. Negative, so w should rise — correct, since we predict 0.5 and want 1.\n\n## Why deep networks struggle\nEach sigmoid contributes at most 0.25 to the product. Ten stacked layers multiply ten small numbers and the gradient reaching early layers is effectively zero — the **vanishing gradient** problem. ReLU, whose derivative is 1 for positive inputs, is the standard answer.\n\n## In code\n```python\nimport numpy as np\nx, y, w, b = 1.0, 1.0, 0.0, 0.0\nz = w * x + b\na = 1 / (1 + np.exp(-z))\ndL_dw = 2 * (a - y) * a * (1 - a) * x      # -0.25\nw -= 0.5 * dL_dw                            # one gradient step\n```\n\n## Practice\n1. Derive dL/db for the neuron above.\n2. Redo the example with ReLU instead of sigmoid and compare the gradient magnitude.\n3. Chain through two layers and write the full expression for the first layer's weight gradient.\n\n## Mastery check\nYou can propagate a gradient backwards through a small network by hand and explain vanishing gradients from the algebra.",
+              "content": "## The simple idea\nA network is functions inside functions. The chain rule says the derivative of a composition is the product of the local derivatives:\n\n\\[ \\frac{dL}{dx} = \\frac{dL}{dz}\\cdot\\frac{dz}{dx} \\]\n\n**Backpropagation is the chain rule applied efficiently, from the loss backwards to every parameter.**\n\n## Worked example — one neuron\nForward:\n```\nz = wx + b\na = sigmoid(z)\nL = (a - y)^2\n```\nBackward, one local derivative at a time:\n- \\( dL/da = 2(a - y) \\)\n- \\( da/dz = a(1 - a) \\)  (a useful property of the sigmoid)\n- \\( dz/dw = x \\), \\( dz/db = 1 \\)\n\nMultiply through:\n\\[ \\frac{dL}{dw} = 2(a - y)\\cdot a(1-a)\\cdot x \\]\n\nWith x = 1, w = 0, b = 0, y = 1: z = 0, a = 0.5, so dL/dw = 2(−0.5)(0.25)(1) = −0.25. Negative, so w should rise — correct, since we predict 0.5 and want 1.\n\n## Why deep networks struggle\nEach sigmoid contributes at most 0.25 to the product. Ten stacked layers multiply ten small numbers and the gradient reaching early layers is effectively zero — the **vanishing gradient** problem. ReLU, whose derivative is 1 for positive inputs, is the standard answer.\n\n## In code\n```python\nimport numpy as np\nx, y, w, b = 1.0, 1.0, 0.0, 0.0\nz = w * x + b\na = 1 / (1 + np.exp(-z))\ndL_dw = 2 * (a - y) * a * (1 - a) * x      # -0.25\nw -= 0.5 * dL_dw                            # one gradient step\n```\n\n## Practice\n1. Derive dL/db for the neuron above.\n2. Redo the example with ReLU instead of sigmoid and compare the gradient magnitude.\n3. Chain through two layers and write the full expression for the first layer's weight gradient.\n\n## Mastery check\nYou can propagate a gradient backwards through a small network by hand and explain vanishing gradients from the algebra.\n\n### Figure\n\nThe chain rule applied to a small network, layer by layer.\n\n```visual\nneural-network\n```\n",
               "minutes": 45,
               "practiceMinutes": 90,
-              "readingIds": [
-                "calculus"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -809,9 +605,7 @@
               "content": "## The simple idea\nRepeat until the loss stops falling:\n\\[ w \\leftarrow w - \\eta \\nabla L(w) \\]\nη is the **learning rate**: how far to step along the slope.\n\n## Implementation\n```python\nimport numpy as np\n\ndef fit(X, y, lr=0.05, steps=500):\n    w = np.zeros(X.shape[1])\n    history = []\n    for _ in range(steps):\n        residual = X @ w - y\n        loss = float((residual ** 2).mean())\n        grad = 2 / len(y) * X.T @ residual\n        w -= lr * grad\n        history.append(loss)\n    return w, history\n```\nRecord the loss every step. A training run you did not plot is a training run you did not check.\n\n## Diagnosing the learning rate\n- **Too small** — the loss falls, but barely; training takes forever.\n- **Right** — a fast drop, then a flattening curve.\n- **Too large** — the loss oscillates or explodes to `nan`. Divide by ten and retry.\n\nIf you see `nan`, the learning rate is nearly always the cause — or unstandardised features producing enormous gradients.\n\n## Batch, stochastic and mini-batch\n- **Batch** uses all data per step: stable, slow on large datasets.\n- **Stochastic** uses one example: noisy but fast.\n- **Mini-batch** (32–256 examples) is the practical default and what every framework does.\n\n## Worked example\n```python\nrng = np.random.default_rng(0)\nX = np.c_[np.ones(200), rng.normal(size=200)]\ntrue_w = np.array([2.0, -3.0])\ny = X @ true_w + rng.normal(scale=0.1, size=200)\nw, history = fit(X, y, lr=0.1, steps=300)\nprint(w.round(2), history[0].__round__(3), round(history[-1], 5))\n```\nRecovering w ≈ [2, −3] from noisy data is the whole of supervised learning in miniature.\n\n## Practice\n1. Run the fit with learning rates 0.001, 0.1 and 5; plot all three loss curves.\n2. Add a stopping rule that halts when improvement falls below 1e-8.\n3. Standardise the features and describe how the loss curve changes.\n\n## Mastery check\nYou can implement gradient descent from scratch, read its loss curve, and fix a diverging run by reasoning rather than guessing.",
               "minutes": 45,
               "practiceMinutes": 90,
-              "readingIds": [
-                "calculus"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -832,12 +626,10 @@
                 "AI-110-o3",
                 "AI-110-o4"
               ],
-              "content": "## The simple idea\nA random variable assigns numbers to uncertain outcomes. Discrete variables take countable values (how many clicks); continuous variables take any value in a range (response time).\n\n## The distributions you will actually meet\n- **Bernoulli(p)** — a single yes/no. Every binary classifier output is a Bernoulli parameter.\n- **Binomial(n, p)** — successes in n independent trials.\n- **Normal(μ, σ²)** — symmetric, bell-shaped; sums of many small effects, and the assumed noise in linear regression.\n- **Uniform(a, b)** — every value equally likely; used for random initialisation.\n- **Poisson(λ)** — counts of rare events per interval.\n\n## Reading a normal distribution\nAbout 68% of values lie within 1σ of the mean, 95% within 2σ, 99.7% within 3σ. When someone says a result is \"three sigma\", that is the claim being made.\n\n## Worked example\n```python\nimport numpy as np\nrng = np.random.default_rng(42)\nheights = rng.normal(loc=170, scale=8, size=10_000)\nprint((np.abs(heights - 170) < 8).mean())    # ≈ 0.68\nprint(np.percentile(heights, [2.5, 97.5]).round(1))   # ≈ [154.3 185.6]\n```\n\n## Where this bites in ML\nA classifier that outputs 0.9 is asserting a Bernoulli parameter, not a certainty. If the model is well **calibrated**, roughly 90 of every 100 such predictions are correct. Most untuned neural networks are overconfident, which is a fixable problem — but only if you check.\n\n## Practice\n1. Name the distribution for: rain tomorrow; number of defects per batch; measurement noise.\n2. Simulate 10,000 Bernoulli(0.3) draws and confirm the mean approaches 0.3.\n3. Compute the interval containing 95% of a Normal(50, 5²).\n\n## Mastery check\nYou can pick a plausible distribution for a described quantity and defend the choice.",
+              "content": "## The simple idea\nA random variable assigns numbers to uncertain outcomes. Discrete variables take countable values (how many clicks); continuous variables take any value in a range (response time).\n\n## The distributions you will actually meet\n- **Bernoulli(p)** — a single yes/no. Every binary classifier output is a Bernoulli parameter.\n- **Binomial(n, p)** — successes in n independent trials.\n- **Normal(μ, σ²)** — symmetric, bell-shaped; sums of many small effects, and the assumed noise in linear regression.\n- **Uniform(a, b)** — every value equally likely; used for random initialisation.\n- **Poisson(λ)** — counts of rare events per interval.\n\n## Reading a normal distribution\nAbout 68% of values lie within 1σ of the mean, 95% within 2σ, 99.7% within 3σ. When someone says a result is \"three sigma\", that is the claim being made.\n\n## Worked example\n```python\nimport numpy as np\nrng = np.random.default_rng(42)\nheights = rng.normal(loc=170, scale=8, size=10_000)\nprint((np.abs(heights - 170) < 8).mean())    # ≈ 0.68\nprint(np.percentile(heights, [2.5, 97.5]).round(1))   # ≈ [154.3 185.6]\n```\n\n## Where this bites in ML\nA classifier that outputs 0.9 is asserting a Bernoulli parameter, not a certainty. If the model is well **calibrated**, roughly 90 of every 100 such predictions are correct. Most untuned neural networks are overconfident, which is a fixable problem — but only if you check.\n\n## Practice\n1. Name the distribution for: rain tomorrow; number of defects per batch; measurement noise.\n2. Simulate 10,000 Bernoulli(0.3) draws and confirm the mean approaches 0.3.\n3. Compute the interval containing 95% of a Normal(50, 5²).\n\n## Mastery check\nYou can pick a plausible distribution for a described quantity and defend the choice.\n\n### Figure\n\nReading a density curve, and how sample size shrinks the spread of a mean.\n\n```visual\nnormal-distribution\n```\n",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -854,9 +646,7 @@
               "content": "## The simple idea\n**Expectation** is the long-run average: \\( E[X] = \\sum_i x_i p_i \\). **Variance** is the average squared distance from that average: \\( \\mathrm{Var}(X) = E[(X - E[X])^2] \\). Standard deviation is its square root, back in the original units.\n\n## Worked example — a fair die\nE[X] = (1+2+3+4+5+6)/6 = 3.5. Var(X) = E[X²] − (E[X])² = 15.1667 − 12.25 = 2.9167, so σ ≈ 1.71.\n\n## Useful properties\n- \\( E[aX + b] = aE[X] + b \\)\n- \\( \\mathrm{Var}(aX + b) = a^2\\mathrm{Var}(X) \\) — shifting does not change spread; scaling changes it quadratically.\n- For independent variables, variances add.\n\nFor n independent, equal-variance measurements with finite variance sigma-squared, the standard error of their mean is sigma divided by the square root of n: four times as many observations halves that standard error. This is not a universal rule for model prediction error.\n\n## Bias and variance in models\nUnder the usual additive, zero-mean noise setup, expected squared prediction error decomposes into **bias²**, **variance** across training samples and irreducible noise. This decomposition is specific to squared error, not every loss function.\n- A linear model on curved data: high bias, low variance — underfitting.\n- A deep tree on 200 rows: low bias, high variance — overfitting.\nRegularisation deliberately adds bias to cut variance.\n\n## In code\n```python\nimport numpy as np\nrng = np.random.default_rng(1)\nfor n in (10, 100, 1000):\n    means = [rng.normal(0, 1, n).mean() for _ in range(2000)]\n    print(n, round(float(np.std(means)), 3))   # ≈ 1/sqrt(n)\n```\n\n## Practice\n1. Compute E and Var for a biased coin worth 1 with p = 0.3, else 0.\n2. Verify Var(aX) = a²Var(X) by simulation.\n3. Classify these as high bias or high variance: a constant predictor; a 1-nearest-neighbour model.\n\n## Mastery check\nYou can explain when the standard error of a sample mean scales as one over the square root of n, why this is not every learning curve, and where regularisation sits in the squared-error trade-off.",
               "minutes": 40,
               "practiceMinutes": 90,
-              "readingIds": [
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -873,9 +663,7 @@
               "content": "## The simple idea\n\\( P(A \\mid B) \\) is the probability of A **given that** B happened. Bayes' theorem reverses the conditioning:\n\n\\[ P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B)} \\]\n\n## The worked example everyone should know\nA disease affects 1 in 1,000 people. A test detects it 99% of the time and has a 5% false positive rate. You test positive. What is the probability you have the disease?\n\nTake 100,000 people:\n- 100 have the disease; 99 test positive.\n- 99,900 do not; 5% of them — 4,995 — test positive anyway.\n- Positives: 99 + 4,995 = 5,094.\n- \\( P(\\text{disease} \\mid +) = 99 / 5094 \\approx 1.9\\% \\).\n\nIn this hypothetical example, a 99%-sensitive test with a 5% false-positive rate leaves about a 98.1% probability of no disease after a positive result, because the **base rate** is tiny. Sensitivity is not overall accuracy; overall accuracy here is 95.004%.\n\n## Why this matters in AI\nFraud detection, rare-disease models and spam filters all operate on rare positives. A model with 99% accuracy on a 1-in-1,000 problem can be worse than useless — predicting \"never\" scores 99.9%. Report precision, recall and the base rate, never accuracy alone.\n\n## In code\n```python\nprior, sensitivity, fpr = 0.001, 0.99, 0.05\nposterior = sensitivity * prior / (sensitivity * prior + fpr * (1 - prior))\nprint(round(posterior, 4))     # 0.0194\n```\n\n## Naive Bayes\nThe classic text classifier applies this rule while assuming features are conditionally independent — \"naive\", often wrong, and still a strong baseline.\n\n## Practice\n1. Redo the calculation with a 1-in-20 base rate and explain the change.\n2. Compute precision and recall for the 100,000-person table above.\n3. Explain, in plain language, why accuracy is the wrong metric for rare events.\n\n## Mastery check\nGiven a base rate and test characteristics you can compute the posterior and explain it to a non-specialist.",
               "minutes": 45,
               "practiceMinutes": 90,
-              "readingIds": [
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -892,9 +680,7 @@
               "content": "## The simple idea\n**Likelihood** asks: given these parameters, how probable is the data I observed? Maximum likelihood estimation (MLE) chooses the parameters that make the observed data most probable.\n\n## Why we use logs\nProbabilities of many independent observations multiply, and thousands of numbers below 1 underflow to zero. Taking the logarithm turns the product into a sum, which is numerically stable and easier to differentiate. Maximising the log-likelihood is equivalent to maximising the likelihood, because log is monotonic.\n\n## Worked example 1 — a coin\nEight heads in ten flips. The likelihood of p is \\( p^8(1-p)^2 \\); the log-likelihood is \\( 8\\ln p + 2\\ln(1-p) \\). Differentiate and set to zero:\n\\[ \\frac{8}{p} - \\frac{2}{1-p} = 0 \\Rightarrow p = 0.8 \\]\nThe intuitive answer, derived rather than assumed.\n\n## Worked example 2 — where squared error comes from\nAssume \\( y = w^Tx + \\varepsilon \\) with \\( \\varepsilon \\sim \\mathcal{N}(0, \\sigma^2) \\). The log-likelihood of the dataset is\n\\[ -\\frac{1}{2\\sigma^2}\\sum_i (y_i - w^Tx_i)^2 + \\text{constant} \\]\nMaximising it is exactly **minimising the sum of squared errors**. Least squares is not a convention; it is the consequence of assuming Gaussian noise.\n\nAssume Bernoulli outputs instead and the same derivation produces **cross-entropy**, the standard classification loss:\n\\[ -\\sum_i \\left[ y_i\\ln \\hat{p}_i + (1-y_i)\\ln(1-\\hat{p}_i) \\right] \\]\n\n## In code\n```python\nimport numpy as np\ndef neg_log_likelihood(p, heads=8, tails=2):\n    return -(heads * np.log(p) + tails * np.log(1 - p))\ngrid = np.linspace(0.01, 0.99, 99)\nprint(round(float(grid[np.argmin([neg_log_likelihood(p) for p in grid])]), 2))  # 0.8\n```\n\n## Practice\n1. Derive the MLE for p given h heads and t tails in general.\n2. Explain in two sentences why cross-entropy, not squared error, is used for classification.\n3. Show numerically that maximising log-likelihood and minimising squared error select the same w on a small regression.\n\n## Mastery check\nYou can name the noise assumption behind a loss function and derive the loss from it.",
               "minutes": 45,
               "practiceMinutes": 90,
-              "readingIds": [
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-110-a2"
               ],
@@ -1083,9 +869,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 1,
-              "readingIds": [
-                "pitfalls"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1102,9 +886,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 2,
-              "readingIds": [
-                "linear-models"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1120,10 +902,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 3,
-              "readingIds": [
-                "trees",
-                "ensembles"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1139,10 +918,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 4,
-              "readingIds": [
-                "linear-models",
-                "selection"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1165,9 +941,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 5,
-              "readingIds": [
-                "compose"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1183,10 +957,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 6,
-              "readingIds": [
-                "pandas",
-                "pitfalls"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1203,9 +974,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 7,
-              "readingIds": [
-                "compose"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1221,9 +990,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 8,
-              "readingIds": [
-                "selection"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a1"
               ]
@@ -1246,9 +1013,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 9,
-              "readingIds": [
-                "selection"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1264,9 +1029,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 10,
-              "readingIds": [
-                "selection"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1282,10 +1045,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 11,
-              "readingIds": [
-                "clustering",
-                "linear-algebra"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1301,10 +1061,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 12,
-              "readingIds": [
-                "persistence",
-                "compose"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1329,12 +1086,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 13,
-              "readingIds": [
-                "risk",
-                "accessibility",
-                "pitfalls",
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1352,12 +1104,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 14,
-              "readingIds": [
-                "risk",
-                "accessibility",
-                "pitfalls",
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1375,12 +1122,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 15,
-              "readingIds": [
-                "risk",
-                "accessibility",
-                "pitfalls",
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1398,12 +1140,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 16,
-              "readingIds": [
-                "risk",
-                "accessibility",
-                "pitfalls",
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1421,12 +1158,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 17,
-              "readingIds": [
-                "risk",
-                "accessibility",
-                "pitfalls",
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]
@@ -1444,12 +1176,7 @@
               "minutes": 45,
               "practiceMinutes": 120,
               "week": 18,
-              "readingIds": [
-                "risk",
-                "accessibility",
-                "pitfalls",
-                "statistics"
-              ],
+              "readingIds": [],
               "assessmentIds": [
                 "AI-201-a2"
               ]

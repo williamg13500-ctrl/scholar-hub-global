@@ -7,8 +7,6 @@ import { SearchInput, EmptyState, ResultCount } from "@/components/DirectoryCont
 import { usePublicLectures } from "@/hooks/usePublicLectures";
 import { filterLectureGroups } from "@/lib/publicDirectories";
 import { useLectureRows } from "@/hooks/useFacultyAdmin";
-import { isSafeHttpsUrl } from "@/lib/facultyAdmin";
-import { ExternalLink } from "lucide-react";
 
 const PublicLecturesPage = () => {
   const { data = [], isLoading, isError } = usePublicLectures();
@@ -67,13 +65,6 @@ const PublicLecturesPage = () => {
                       <p className="mt-0.5 font-body text-xs text-muted-foreground">{l.topic}{l.duration_minutes ? ` · ${l.duration_minutes} min` : ""}</p>
                       <p className="mt-1 font-body text-sm text-muted-foreground">{l.summary}</p>
                       <div className="mt-1.5 flex flex-wrap gap-3">
-                        {[["Watch", l.video_url], ["Source", l.source_url]].map(([label, url]) =>
-                          url && isSafeHttpsUrl(url) ? (
-                            <a key={label} href={url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-body text-xs text-primary hover:underline">
-                              {label}<span className="sr-only">: {l.title}</span> <ExternalLink size={11} aria-hidden="true" />
-                            </a>
-                          ) : null,
-                        )}
                         {l.license && <span className="font-body text-xs text-muted-foreground">License: {l.license}</span>}
                       </div>
                     </li>

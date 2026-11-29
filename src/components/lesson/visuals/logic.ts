@@ -119,3 +119,21 @@ export function fitTransformMedian(train: (number | null)[], test: (number | nul
   const fill = (xs: (number | null)[]) => xs.map((v) => (v === null ? fitted : v));
   return { fitted, train: fill(train), test: fill(test) };
 }
+
+/** Standard normal probability density φ(z). */
+export function normalPdf(z: number): number {
+  return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+}
+
+/** Standard error of a mean of n independent observations with standard deviation sd. */
+export function standardError(sd: number, n: number): number {
+  if (!(n >= 1) || !Number.isFinite(sd) || sd < 0) throw new RangeError("sd must be ≥ 0 and n ≥ 1");
+  return sd / Math.sqrt(n);
+}
+
+/** Parameter count of a fully connected network given layer sizes, e.g. [2,3,1] → 13. */
+export function denseParameterCount(layers: number[]): number {
+  let total = 0;
+  for (let i = 1; i < layers.length; i++) total += layers[i - 1] * layers[i] + layers[i];
+  return total;
+}
