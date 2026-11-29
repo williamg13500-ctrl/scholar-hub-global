@@ -17,7 +17,6 @@ import {
   Info,
 } from "lucide-react";
 import { toast } from "sonner";
-import mascotLogo from "@/assets/mascot-logo.png";
 import Seo from "@/components/Seo";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseAssignments } from "@/hooks/useAssignments";
@@ -81,19 +80,12 @@ const CourseDetailPage = () => {
           noIndex
         />
       )}
-      <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
-        <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
-          <Link to="/portal/courses" className="flex items-center gap-3">
-            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
-            <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
-          </Link>
-          <Link to="/portal/courses" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
-            <ArrowLeft size={16} /> Catalog
+      <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-6">
+          <Link to="/portal/courses" className="inline-flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
+            <ArrowLeft size={16} /> Back to courses
           </Link>
         </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-8 sm:px-6 sm:py-10">
         {query.isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 size={16} className="animate-spin" /> Loading course…
@@ -240,6 +232,9 @@ const CourseDetailPage = () => {
                               <div className="text-xs text-muted-foreground">
                                 {lesson.estimated_minutes} min
                                 {lesson.quiz ? " • knowledge check" : ""}
+                                {lesson.quiz && lesson.bestQuizPercent !== null
+                                  ? ` • Best quiz: ${lesson.bestQuizPercent}% (${lesson.quizPassed ? "Passed" : `Pass mark ${lesson.quiz.passing_score}%`})`
+                                  : ""}
                                 {lesson.requirementsMet
                                   ? " • completed"
                                   : lesson.markedComplete
@@ -300,8 +295,8 @@ const CourseDetailPage = () => {
               <Info size={14} className="mt-0.5 shrink-0 text-primary" />
               <span>
                 Content source: {data.course.content_source}
-                {data.course.license ? ` • ${data.course.license}` : ""}. External readings are linked to their
-                original publishers with their own licence and attribution.
+                {data.course.license ? ` • ${data.course.license}` : ""}. Sources are credited for attribution inside
+                each lesson.
               </span>
             </div>
           </>

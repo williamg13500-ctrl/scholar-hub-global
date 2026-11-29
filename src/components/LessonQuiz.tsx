@@ -7,11 +7,19 @@ import { LessonQuiz as Quiz, useSubmitQuizAttempt } from "@/hooks/useAcademy";
 interface Props {
   quiz: Quiz;
   lessonId: string;
-  attempts: Array<{ percent?: number | null }>;
+  attempts: Array<{
+    id?: string;
+    score?: number | null;
+    total?: number | null;
+    percent?: number | null;
+    passed?: boolean | null;
+    created_at?: string | null;
+  }>;
+  enrolled?: boolean;
   onGraded: () => void;
 }
 
-const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
+const LessonQuizRunner = ({ quiz, lessonId, attempts, enrolled = true, onGraded }: Props) => {
   const submit = useSubmitQuizAttempt();
   const [answers, setAnswers] = useState<(number | null)[]>(
     new Array(quiz.questions.length).fill(null),
@@ -26,6 +34,7 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
   } | null>(null);
 
   const best = attempts.reduce((m, a) => Math.max(m, a.percent ?? 0), 0);
+  const hasPassed = attempts.some((a) => a.passed);
 
   if (quiz.questions.length === 0) {
     return (
@@ -110,6 +119,27 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
         >
           <RefreshCw size={14} /> Retake quiz
         </button>
+
+        {attempts.length > 0 && (
+          <div className="mt-6 border-t border-border/60 pt-4">
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              Recorded attempts ({attempts.length})
+            </p>
+            <ul className="space-y-1.5 text-xs text-muted-foreground">
+              {attempts.slice(0, 5).map((a, idx) => (
+                <li key={a.id ?? idx} className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {a.percent ?? 0}%{a.score != null && a.total != null ? ` (${a.score}/${a.total})` : ""} —{" "}
+                    <span className={a.passed ? "text-primary" : "text-muted-foreground"}>
+                      {a.passed ? "Passed" : "Not passed"}
+                    </span>
+                  </span>
+                  {a.created_at && <span>{new Date(a.created_at).toLocaleDateString()}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     );
   }
@@ -133,10 +163,22 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
       </div>
 
       {attempts.length > 0 && (
-        <p className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
-          <Trophy size={13} className="text-primary" /> Best so far: {best}% over {attempts.length} attempt
-          {attempts.length > 1 ? "s" : ""}
-        </p>
+        <div className="mb-4 rounded border border-border/60 bg-secondary/30 p-3 text-xs text-muted-foreground">
+          <p className="flex items-center gap-2 font-medium text-foreground">
+            <Trophy size={13} className="text-primary" /> Best score: {best}% ({hasPassed ? "Passed" : `Pass mark ${quiz.passing_score}%`}) across {attempts.length} attempt
+            {attempts.length > 1 ? "s" : ""}
+          </p>
+          <ul className="mt-2 space-y-1 border-t border-border/40 pt-2">
+            {attempts.slice(0, 3).map((a, idx) => (
+              <li key={a.id ?? idx} className="flex items-center justify-between gap-2">
+                <span>
+                  {a.percent ?? 0}%{a.score != null && a.total != null ? ` (${a.score}/${a.total})` : ""} · {a.passed ? "Passed" : "Not passed"}
+                </span>
+                {a.created_at && <span>{new Date(a.created_at).toLocaleDateString()}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <p className="mb-6 font-heading text-base text-foreground">{q.question}</p>
@@ -181,7 +223,8 @@ const LessonQuizRunner = ({ quiz, lessonId, attempts, onGraded }: Props) => {
         ) : (
           <button
             onClick={handleSubmit}
-            disabled={!answered || submit.isPending}
+            disabled={!enrolled || !answered || submit.isPending}
+            title={!enrolled ? "Enroll in this course to submit your answers" : undefined}
             className="rounded-lg bg-primary px-5 py-2 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             {submit.isPending ? "Saving…" : "Submit answers"}

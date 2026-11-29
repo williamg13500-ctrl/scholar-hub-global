@@ -25,6 +25,8 @@ export interface RecordRow {
   completedAt: string | null;
   gradedPoints: number | null;
   possiblePoints: number | null;
+  quizzesPassed: number;
+  totalQuizzes: number;
 }
 
 /** Transcript-style rows built only from real enrolment, progress and grade records. */
@@ -44,16 +46,28 @@ export const useAcademicRecord = () => {
       if (!rows.length) return [];
 
       const courseIds = rows.map((r) => r.course_id);
-      const [coursesRes, assignmentsRes, submissionsRes] = await Promise.all([
+      const [coursesRes, assignmentsRes, submissionsRes, lessonsRes, attemptsRes] = await Promise.all([
         db.from("courses").select("*").in("id", courseIds),
         db.from("assignments").select("id, course_id, max_points").in("course_id", courseIds),
         db.from("submissions").select("assignment_id, grade").eq("user_id", user!.id),
+        db.from("lessons").select("id, course_id").in("course_id", courseIds).eq("is_published", true),
+        db.from("quiz_attempts").select("lesson_id, passed").eq("user_id", user!.id),
       ]);
-      unwrapAll([coursesRes, assignmentsRes, submissionsRes]);
+      unwrapAll([coursesRes, assignmentsRes, submissionsRes, lessonsRes, attemptsRes]);
 
       const courses = (coursesRes.data ?? []) as Tables<"courses">[];
       const assignments = (assignmentsRes.data ?? []) as Tables<"assignments">[];
       const submissions = (submissionsRes.data ?? []) as Tables<"submissions">[];
+      const lessons = (lessonsRes.data ?? []) as Pick<Tables<"lessons">, "id" | "course_id">[];
+      const attempts = (attemptsRes.data ?? []) as Pick<Tables<"quiz_attempts">, "lesson_id" | "passed">[];
+
+      const lessonIds = lessons.map((l) => l.id);
+      const quizzesRes = lessonIds.length
+        ? await db.from("quizzes").select("lesson_id").in("lesson_id", lessonIds)
+        : { data: [], error: null };
+      if (quizzesRes.error) throw quizzesRes.error;
+      const quizLessonIds = new Set((quizzesRes.data ?? []).map((q) => q.lesson_id));
+      const passedLessonIds = new Set(attempts.filter((a) => a.passed).map((a) => a.lesson_id));
 
       const courseById = new Map(courses.map((c) => [c.id, c] as const));
       const gradeByAssignment = new Map(
@@ -72,6 +86,10 @@ export const useAcademicRecord = () => {
           0,
         );
         const possible = courseAssignments.reduce((sum, a) => sum + (a.max_points ?? 0), 0);
+        const courseQuizLessons = lessons.filter(
+          (l) => l.course_id === e.course_id && quizLessonIds.has(l.id),
+        );
+        const quizzesPassed = courseQuizLessons.filter((l) => passedLessonIds.has(l.id)).length;
         return {
           courseId: e.course_id,
           title: course?.title ?? "Course",
@@ -85,6 +103,8 @@ export const useAcademicRecord = () => {
           completedAt: e.completed_at ?? null,
           gradedPoints: courseAssignments.length ? graded : null,
           possiblePoints: courseAssignments.length ? possible : null,
+          quizzesPassed,
+          totalQuizzes: courseQuizLessons.length,
         };
       });
     },

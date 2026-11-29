@@ -166,13 +166,26 @@ export const useCourseDetail = (slugOrId?: string) => {
       for (const q of (quizzes ?? [])) quizByLesson.set(q.lesson_id, q);
       const completedIds = new Set(progress.filter((p) => p.completed).map((p) => p.lesson_id));
       const passedLessonIds = new Set(attempts.filter((a) => a.passed).map((a) => a.lesson_id));
+      const attemptsByLesson = new Map<string, Tables<"quiz_attempts">[]>();
+      for (const a of attempts) {
+        const list = attemptsByLesson.get(a.lesson_id) ?? [];
+        list.push(a);
+        attemptsByLesson.set(a.lesson_id, list);
+      }
 
       const decorated = ((lessons ?? []) as AcademyLesson[]).map((l) => {
         const quiz = quizByLesson.get(l.id);
         const quizPassed = !quiz || passedLessonIds.has(l.id);
+        const lessonAttempts = attemptsByLesson.get(l.id) ?? [];
+        const bestQuizPercent = lessonAttempts.length
+          ? lessonAttempts.reduce((m, a) => Math.max(m, a.percent ?? 0), 0)
+          : null;
         return {
           ...l,
           quiz: quiz ?? null,
+          quizPassed,
+          bestQuizPercent,
+          quizAttemptsCount: lessonAttempts.length,
           markedComplete: completedIds.has(l.id),
           requirementsMet: completedIds.has(l.id) && quizPassed,
         };
@@ -281,6 +294,7 @@ export const useEnrollInCourse = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["academy"] });
       qc.invalidateQueries({ queryKey: ["enrollments"] });
+      qc.invalidateQueries({ queryKey: ["portal"] });
     },
   });
 };
@@ -323,7 +337,10 @@ export const useMarkLessonComplete = () => {
       );
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["academy"] });
+      qc.invalidateQueries({ queryKey: ["portal"] });
+    },
   });
 };
 
@@ -356,7 +373,10 @@ export const useSubmitQuizAttempt = () => {
       };
       return r;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["academy"] });
+      qc.invalidateQueries({ queryKey: ["portal"] });
+    },
   });
 };
 

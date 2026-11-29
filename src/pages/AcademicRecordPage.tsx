@@ -50,6 +50,7 @@ const AcademicRecordPage = () => {
                 <th className="px-4 py-3">Course</th>
                 <th className="px-4 py-3">Level</th>
                 <th className="px-4 py-3">Progress</th>
+                <th className="px-4 py-3">Quizzes</th>
                 <th className="px-4 py-3">Graded work</th>
                 <th className="px-4 py-3">Status</th>
               </tr>
@@ -80,6 +81,11 @@ const AcademicRecordPage = () => {
                         </div>
                         <span className="font-body text-xs text-muted-foreground">{r.progress}%</span>
                       </div>
+                    </td>
+                    <td className="px-4 py-3 font-body text-sm text-muted-foreground">
+                      {r.totalQuizzes > 0
+                        ? `${r.quizzesPassed} / ${r.totalQuizzes} passed`
+                        : "No quizzes"}
                     </td>
                     <td className="px-4 py-3 font-body text-sm text-muted-foreground">
                       {r.gradedPoints !== null

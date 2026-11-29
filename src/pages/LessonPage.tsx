@@ -13,13 +13,13 @@ import {
   Clock,
 } from "lucide-react";
 import { toast } from "sonner";
-import mascotLogo from "@/assets/mascot-logo.png";
 import LessonQuizRunner from "@/components/LessonQuiz";
 import LessonTutor from "@/components/LessonTutor";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useCourseDetail,
   useLessonDetail,
+  useEnrollInCourse,
   useMarkLessonComplete,
   useIssueCertificate,
 
@@ -33,6 +33,7 @@ const LessonPage = () => {
 
   const courseQuery = useCourseDetail(courseId);
   const lessonQuery = useLessonDetail(lessonId);
+  const enroll = useEnrollInCourse();
   const markComplete = useMarkLessonComplete();
   const issueCertificate = useIssueCertificate();
 
@@ -59,7 +60,19 @@ const LessonPage = () => {
   const quiz = lessonData?.quiz ?? null;
   const quizPassed = lessonData?.quizPassed ?? false;
   const completed = lessonData?.completed ?? false;
-  const canComplete = !quiz || quizPassed;
+  const isEnrolled = !!courseData?.enrollment;
+  const canComplete = isEnrolled && (!quiz || quizPassed);
+
+  const handleEnroll = async () => {
+    if (!courseData) return;
+    try {
+      await enroll.mutateAsync(courseData.course.id);
+      await Promise.all([courseQuery.refetch(), lessonQuery.refetch()]);
+      toast.success("Enrolled — you can now take quizzes and save progress");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not enroll");
+    }
+  };
 
   const handleComplete = async () => {
     if (!lessonId || !courseData) return;
@@ -93,22 +106,15 @@ const LessonPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/50 bg-card/50 backdrop-blur-xl">
-        <div className="container mx-auto flex items-center justify-between px-4 py-4 sm:px-6">
-          <Link to={`/portal/courses/${courseId}`} className="flex items-center gap-3">
-            <img src={mascotLogo} alt="Scholars University" className="h-9 w-9 rounded-full" />
-            <span className="font-display text-base font-bold tracking-wider text-primary">SCHOLARS UNIVERSITY</span>
-          </Link>
+      <main className="container mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-6">
           <Link
             to={`/portal/courses/${courseId}`}
-            className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary"
+            className="inline-flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary"
           >
-            <ArrowLeft size={16} /> Back to course
+            <ArrowLeft size={16} /> Back to {courseData?.course.title ?? "course"}
           </Link>
         </div>
-      </header>
-
-      <main className="container mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
         {isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 size={16} className="animate-spin" /> Loading lesson…
@@ -149,6 +155,22 @@ const LessonPage = () => {
             <h1 className="mb-4 font-display text-2xl font-bold text-foreground sm:text-3xl">
               {lessonData.lesson.title}
             </h1>
+
+            {!isEnrolled && (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded border border-primary/40 bg-primary/10 p-4">
+                <p className="font-body text-sm text-foreground">
+                  Enroll in this course to submit quizzes, save lesson progress, and earn your certificate.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleEnroll}
+                  disabled={enroll.isPending}
+                  className="btn-primary !px-4 !py-2 !text-sm disabled:opacity-60"
+                >
+                  {enroll.isPending ? "Enrolling…" : "Enroll for free"}
+                </button>
+              </div>
+            )}
 
             {lessonData.lesson.objective && (
               <div className="mb-6 rounded-xl border border-primary/25 bg-primary/5 p-4">
@@ -206,9 +228,11 @@ const LessonPage = () => {
 
             {quiz ? (
               <LessonQuizRunner
+                key={quiz.id}
                 quiz={quiz}
                 lessonId={lessonData.lesson.id}
                 attempts={lessonData.attempts}
+                enrolled={isEnrolled}
                 onGraded={() => {
                   lessonQuery.refetch();
                   courseQuery.refetch();
