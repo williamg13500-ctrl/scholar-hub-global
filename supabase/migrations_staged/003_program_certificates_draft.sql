@@ -88,13 +88,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_program_cert_per_user
   ON public.certificates (user_id, program_slug)
   WHERE type = 'program';
 
+-- Case-insensitive lookup index for public.verify_certificate(code), since
+-- the existing certificates_certificate_number_key constraint is case-sensitive.
+CREATE INDEX IF NOT EXISTS idx_certificates_upper_number
+  ON public.certificates (upper(certificate_number));
+
 -- ============================================================================
 -- STEP 3: Backfill existing rows without altering certificate_number or dates
 -- ============================================================================
 -- All existing rows are legacy course certificates (type='course', status='active').
--- Snapshot fields are populated from real live tables:
+-- Snapshot fields are populated via correlated subqueries from real live tables:
 --   recipient_name <- public.profiles.full_name (fallback: email, then generic label)
---   title          <- public.courses.title
+--   title          <- public.courses.title (fallback: 'Completed Course')
 --   completed_at   <- public.enrollments.completed_at::date (fallback: issued_at::date)
 UPDATE public.certificates c
 SET
@@ -102,25 +107,41 @@ SET
   status = 'active',
   recipient_name = COALESCE(
     NULLIF(btrim(c.recipient_name), ''),
-    NULLIF(btrim(p.full_name), ''),
-    NULLIF(btrim(p.email), ''),
+    (
+      SELECT COALESCE(
+        NULLIF(btrim(p.full_name), ''),
+        NULLIF(btrim(p.email), '')
+      )
+      FROM public.profiles p
+      WHERE p.user_id = c.user_id
+      LIMIT 1
+    ),
     'Scholars University Student'
   ),
   title = COALESCE(
     NULLIF(btrim(c.title), ''),
-    co.title,
+    (
+      SELECT NULLIF(btrim(co.title), '')
+      FROM public.courses co
+      WHERE co.id = c.course_id
+      LIMIT 1
+    ),
     'Completed Course'
   ),
   completed_at = COALESCE(
     c.completed_at,
-    e.completed_at::date,
+    (
+      SELECT e.completed_at::date
+      FROM public.enrollments e
+      WHERE e.user_id = c.user_id
+        AND e.course_id = c.course_id
+      LIMIT 1
+    ),
     c.issued_at::date
   )
-FROM public.courses co
-LEFT JOIN public.profiles p ON p.user_id = c.user_id
-LEFT JOIN public.enrollments e ON e.user_id = c.user_id AND e.course_id = c.course_id
-WHERE c.course_id = co.id
-  AND (c.recipient_name IS NULL OR c.title IS NULL OR c.completed_at IS NULL);
+WHERE c.recipient_name IS NULL
+   OR c.title IS NULL
+   OR c.completed_at IS NULL;
 
 -- ============================================================================
 -- STEP 4: Tighten snapshot columns to NOT NULL (only after backfill succeeds)
@@ -154,19 +175,58 @@ CREATE TRIGGER prevent_certificate_delete
   EXECUTE FUNCTION public.prevent_certificate_delete();
 
 -- ============================================================================
+-- STEP 5B: Protect immutable certificate fields & one-way revocation (BEFORE UPDATE)
+-- ============================================================================
+-- Installed after Step 3 backfill so legacy rows can be backfilled first.
+-- Blocks any modification to snapshot/identity fields and prevents moving
+-- status from 'revoked' back to 'active'.
+CREATE OR REPLACE FUNCTION public.protect_certificate_fields()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  IF NEW.certificate_number IS DISTINCT FROM OLD.certificate_number
+     OR NEW.user_id IS DISTINCT FROM OLD.user_id
+     OR NEW.type IS DISTINCT FROM OLD.type
+     OR NEW.course_id IS DISTINCT FROM OLD.course_id
+     OR NEW.program_slug IS DISTINCT FROM OLD.program_slug
+     OR NEW.recipient_name IS DISTINCT FROM OLD.recipient_name
+     OR NEW.title IS DISTINCT FROM OLD.title
+     OR NEW.completed_at IS DISTINCT FROM OLD.completed_at
+     OR NEW.issued_at IS DISTINCT FROM OLD.issued_at THEN
+    RAISE EXCEPTION 'Certificate identity and snapshot fields are immutable once issued.';
+  END IF;
+
+  IF OLD.status = 'revoked' AND NEW.status = 'active' THEN
+    RAISE EXCEPTION 'A revoked certificate cannot be reactivated.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_certificate_fields ON public.certificates;
+CREATE TRIGGER protect_certificate_fields
+  BEFORE UPDATE ON public.certificates
+  FOR EACH ROW
+  EXECUTE FUNCTION public.protect_certificate_fields();
+
+-- ============================================================================
 -- STEP 6: Lock down RLS & table privileges
 -- ============================================================================
 ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
 
 -- Keep certificates closed to anonymous table reads; public verification goes
 -- only through public.verify_certificate(code text).
+-- All writes go through SECURITY DEFINER functions; SELECT policies only.
 REVOKE ALL ON public.certificates FROM anon;
 REVOKE INSERT, UPDATE, DELETE ON public.certificates FROM authenticated;
 GRANT SELECT ON public.certificates TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.certificates TO service_role;
 
--- Replace existing broad policies so students can ONLY SELECT their own rows
--- and no role (not even admin) has a DELETE policy.
+-- Replace existing broad policies with SELECT-only policies (no INSERT,
+-- UPDATE, or DELETE policies for any role).
 DROP POLICY IF EXISTS "Users can view their own certificates" ON public.certificates;
 DROP POLICY IF EXISTS "Admins can manage all certificates" ON public.certificates;
 DROP POLICY IF EXISTS "Admins can view all certificates" ON public.certificates;
@@ -185,19 +245,6 @@ CREATE POLICY "Admins can view all certificates"
   TO authenticated
   USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
-CREATE POLICY "Admins can insert certificates"
-  ON public.certificates
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
-
-CREATE POLICY "Admins can update certificates"
-  ON public.certificates
-  FOR UPDATE
-  TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
-
 -- ============================================================================
 -- STEP 7: Lock down legacy per-course certificate issuance (do not drop)
 -- ============================================================================
@@ -209,10 +256,13 @@ COMMENT ON FUNCTION public.issue_certificate(uuid) IS
 -- ============================================================================
 -- STEP 8: Program certificate issuer (FAIL CLOSED until academic rules approved)
 -- ============================================================================
--- Callable only by service_role or an authenticated admin (never by students).
+-- Callable ONLY by service_role (no authenticated or anon execute grant).
 -- Raises an exception by default for every program, including ai-foundations,
 -- until the owner approves the exact required courses, lesson/quiz completion
 -- criteria, required graded assignments/projects, and minimum passing scores.
+-- New program certificate numbers use 16 random hex characters (64 bits):
+--   'SU-' || to_char(now(), 'YYYY') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16))
+-- Existing course certificate numbers are never modified.
 CREATE OR REPLACE FUNCTION public.issue_program_certificate(
   _user_id uuid,
   _program_slug text
@@ -223,15 +273,11 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  _caller_uid uuid := auth.uid();
-  _is_service boolean := (current_setting('request.jwt.claim.role', true) = 'service_role');
   _existing public.certificates;
 BEGIN
-  -- Authorization: service_role or admin only (never direct student calls).
-  IF NOT _is_service THEN
-    IF _caller_uid IS NULL OR NOT public.has_role(_caller_uid, 'admin'::public.app_role) THEN
-      RAISE EXCEPTION 'Not authorized: only admins or service role may issue program certificates';
-    END IF;
+  -- Authorization: service_role only.
+  IF coalesce(auth.jwt() ->> 'role', '') <> 'service_role' THEN
+    RAISE EXCEPTION 'Not authorized: only service_role may issue program certificates';
   END IF;
 
   -- Idempotency: return existing program certificate if already issued.
@@ -253,7 +299,8 @@ BEGIN
     --   2. Course completion threshold (e.g. 100% of published lessons + passing all lesson quizzes).
     --   3. Required graded assignments/projects and minimum passing grade(s).
     --   4. Official title snapshot string (e.g. 'AI Foundations Program').
-    --   5. Certificate number format for new program certificates.
+    -- Approved certificate number format for new program certificates (16 hex chars):
+    --   'SU-' || to_char(now(), 'YYYY') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16))
     -- ========================================================================
     RAISE EXCEPTION
       'Program completion rules for ai-foundations are not yet approved; certificate issuance is fail-closed.';
@@ -265,11 +312,68 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.issue_program_certificate(uuid, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.issue_program_certificate(uuid, text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.issue_program_certificate(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.issue_program_certificate(uuid, text) TO service_role;
 
 COMMENT ON FUNCTION public.issue_program_certificate(uuid, text) IS
-  'Fail-closed program certificate issuer. Callable only by service_role or admins (enforced inside function). Raises an exception until program completion rules are explicitly approved and configured.';
+  'Fail-closed program certificate issuer. Callable only by service_role. Raises an exception until program completion rules are explicitly approved and configured.';
+
+-- ============================================================================
+-- STEP 8B: Certificate revocation RPC (admin or service_role only)
+-- ============================================================================
+CREATE OR REPLACE FUNCTION public.revoke_certificate(
+  _certificate_id uuid,
+  _reason text
+)
+RETURNS public.certificates
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  _is_service boolean := (coalesce(auth.jwt() ->> 'role', '') = 'service_role');
+  _cert public.certificates;
+BEGIN
+  IF NOT _is_service THEN
+    IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+      RAISE EXCEPTION 'Not authorized: only admins or service_role may revoke certificates';
+    END IF;
+  END IF;
+
+  IF NULLIF(btrim(_reason), '') IS NULL THEN
+    RAISE EXCEPTION 'A revocation reason is required.';
+  END IF;
+
+  SELECT * INTO _cert
+  FROM public.certificates
+  WHERE id = _certificate_id
+  FOR UPDATE;
+
+  IF _cert.id IS NULL THEN
+    RAISE EXCEPTION 'Certificate not found.';
+  END IF;
+
+  IF _cert.status = 'revoked' THEN
+    RAISE EXCEPTION 'Certificate is already revoked.';
+  END IF;
+
+  UPDATE public.certificates
+  SET
+    status = 'revoked',
+    revoked_at = now(),
+    revoked_reason = btrim(_reason)
+  WHERE id = _certificate_id
+  RETURNING * INTO _cert;
+
+  RETURN _cert;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.revoke_certificate(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.revoke_certificate(uuid, text) TO authenticated, service_role;
+
+COMMENT ON FUNCTION public.revoke_certificate(uuid, text) IS
+  'Revokes an active certificate (sets status = revoked, revoked_at = now(), revoked_reason). Callable only by admins or service_role; raises if already revoked.';
 
 -- ============================================================================
 -- STEP 9: Public certificate verification RPC (safe fields only, includes revoked)
