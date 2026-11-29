@@ -40,7 +40,6 @@ export function jsonResponse(
 }
 
 export function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get("Origin");
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers":
