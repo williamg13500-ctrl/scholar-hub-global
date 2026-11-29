@@ -16,6 +16,10 @@
 --     slugs currently live in frontend catalog code, e.g. 'ai-foundations').
 --   - Making course_id nullable (DROP NOT NULL) and replacing verify_certificate
 --     return columns require owner approval before applying to live DB.
+--   - STEP 2B replaces the live certificates.course_id foreign key
+--     (certificates_course_id_fkey, currently ON DELETE CASCADE) with
+--     ON DELETE RESTRICT so a course that has issued certificates cannot be
+--     deleted. This is an explicit, idempotent constraint swap.
 -- ============================================================================
 
 -- ============================================================================
@@ -92,6 +96,26 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_program_cert_per_user
 -- the existing certificates_certificate_number_key constraint is case-sensitive.
 CREATE INDEX IF NOT EXISTS idx_certificates_upper_number
   ON public.certificates (upper(certificate_number));
+
+-- ============================================================================
+-- STEP 2B: Replace ON DELETE CASCADE with ON DELETE RESTRICT on
+--          certificates.course_id
+-- ============================================================================
+-- Why: the live foreign key is
+--   certificates_course_id_fkey FOREIGN KEY (course_id)
+--     REFERENCES public.courses(id) ON DELETE CASCADE
+-- A cascade would silently take issued certificates down with a deleted
+-- course. The prevent_certificate_delete trigger (STEP 5) already blocks that
+-- cascade, but RESTRICT states the rule in the schema itself and returns a
+-- clearer error ("update or delete on table 'courses' violates foreign key
+-- constraint") instead of relying on a trigger firing during the cascade.
+-- Idempotent: drop-then-add, so re-running the migration is safe.
+ALTER TABLE public.certificates
+  DROP CONSTRAINT IF EXISTS certificates_course_id_fkey;
+
+ALTER TABLE public.certificates
+  ADD CONSTRAINT certificates_course_id_fkey
+    FOREIGN KEY (course_id) REFERENCES public.courses(id) ON DELETE RESTRICT;
 
 -- ============================================================================
 -- STEP 3: Backfill existing rows without altering certificate_number or dates
