@@ -416,26 +416,6 @@ export const useCourseCertificate = (courseId?: string) => {
   });
 };
 
-/**
- * Issues the course certificate once the enrollment really is at 100%.
- * Safe to call repeatedly — returns the existing certificate if there is one.
- */
-export const useIssueCertificate = () => {
-  const { user } = useAuth();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (courseId: string) => {
-      if (!user) return null;
-      // Issued by the server only after it recomputes course progress.
-      const { data, error } = await db.rpc("issue_certificate", { _course_id: courseId });
-      if (error) throw error;
-      return data && (data as { id?: string }).id ? data : null;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["academy"] }),
-  });
-};
-
-
 /** Everything the dashboard needs, computed from real records. */
 export const useLearningOverview = () => {
   const { user } = useAuth();

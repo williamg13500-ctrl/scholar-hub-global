@@ -124,16 +124,43 @@ export const useMyCredentials = () => {
         .eq("user_id", user!.id)
         .order("issued_at", { ascending: false });
       if (error) throw error;
-      const certs = (data ?? []) as Tables<"certificates">[];
+      const certs = (data ?? []) as Array<
+        Tables<"certificates"> & {
+          type?: string | null;
+          status?: string | null;
+          title?: string | null;
+          program_slug?: string | null;
+          completed_at?: string | null;
+          recipient_name?: string | null;
+        }
+      >;
       if (!certs.length) return [];
-      const { data: courseData, error: courseError } = await db
-        .from("courses")
-        .select("id, title")
-        .in("id", certs.map((c) => c.course_id));
-      if (courseError) throw courseError;
-      const courses = (courseData ?? []) as Tables<"courses">[];
-      const byId = new Map(courses.map((c) => [c.id, c.title] as const));
-      return certs.map((c) => ({ ...c, courseTitle: byId.get(c.course_id) ?? "Course" }));
+      const courseIds = certs
+        .map((c) => c.course_id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0);
+      const byId = new Map<string, string>();
+      if (courseIds.length > 0) {
+        const { data: courseData, error: courseError } = await db
+          .from("courses")
+          .select("id, title")
+          .in("id", courseIds);
+        if (courseError) throw courseError;
+        const courses = (courseData ?? []) as Tables<"courses">[];
+        for (const course of courses) byId.set(course.id, course.title);
+      }
+      return certs.map((c) => {
+        const certificateType: "course" | "program" = c.type === "program" ? "program" : "course";
+        const certificateStatus: "active" | "revoked" = c.status === "revoked" ? "revoked" : "active";
+        return {
+          ...c,
+          certificateType,
+          certificateStatus,
+          courseTitle:
+            c.title ??
+            (c.course_id ? byId.get(c.course_id) : undefined) ??
+            (certificateType === "program" ? c.program_slug ?? "Program" : "Course"),
+        };
+      });
     },
   });
 };

@@ -2,14 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, Download, Award, Printer, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, Award, Printer, Loader2, ShieldAlert, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import mascotLogo from "@/assets/mascot-logo.png";
+import {
+  normalizeCertificateStatus,
+  normalizeCertificateType,
+  portalCertificateTypeLabel,
+  type CertificateRowLike,
+  type CertificateStatus,
+  type CertificateType,
+} from "@/lib/certificates";
 
 interface CertData {
   id: string;
   certificate_number: string;
   issued_at: string;
+  completed_at: string | null;
+  type: CertificateType;
+  status: CertificateStatus;
+  title: string;
   course: { title: string; instructor: string | null } | null;
   fullName: string;
 }
@@ -26,27 +38,36 @@ const CertificatePage = () => {
   useEffect(() => {
     if (!certificateId || !user) return;
     (async () => {
-      const { data: cert } = await supabase
+      const { data: rawCert } = await supabase
         .from("certificates")
-        .select("id, certificate_number, issued_at, course_id")
+        .select("*")
         .eq("id", certificateId)
         .eq("user_id", user.id)
         .maybeSingle();
+      const cert = rawCert as CertificateRowLike | null;
       if (!cert) {
         setNotFound(true);
         setLoadingData(false);
         return;
       }
+      const certType = normalizeCertificateType(cert.type);
+      const certStatus = normalizeCertificateStatus(cert.status);
       const [{ data: course }, { data: profile }] = await Promise.all([
-        supabase.from("courses").select("title, instructor").eq("id", cert.course_id).maybeSingle(),
+        cert.course_id
+          ? supabase.from("courses").select("title, instructor").eq("id", cert.course_id).maybeSingle()
+          : Promise.resolve({ data: null }),
         supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle(),
       ]);
       setData({
         id: cert.id,
         certificate_number: cert.certificate_number,
         issued_at: cert.issued_at,
+        completed_at: cert.completed_at ?? null,
+        type: certType,
+        status: certStatus,
+        title: cert.title || course?.title || (certType === "program" ? cert.program_slug || "Program" : "Course"),
         course,
-        fullName: profile?.full_name || user.email || "Student",
+        fullName: cert.recipient_name || profile?.full_name || user.email || "Student",
       });
       setLoadingData(false);
     })();
@@ -77,7 +98,7 @@ const CertificatePage = () => {
       const x = (pageWidth - w) / 2;
       const y = (pageHeight - h) / 2;
       pdf.addImage(imgData, "PNG", x, y, w, h);
-      const safeName = (data.course?.title || "Course").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
+      const safeName = (data.title || "Certificate").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       pdf.save(`ScholarsUniversity_Certificate_${safeName}_${data.certificate_number}.pdf`);
       toast.success("Certificate downloaded");
     } catch (e) {
@@ -103,6 +124,14 @@ const CertificatePage = () => {
             <Link to="/dashboard" className="flex items-center gap-2 font-heading text-sm text-muted-foreground hover:text-primary">
               <ArrowLeft size={16} /> <span className="hidden sm:inline">Dashboard</span>
             </Link>
+            {data && (
+              <Link
+                to={`/verify/${encodeURIComponent(data.certificate_number)}`}
+                className="flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-3 sm:px-4 py-2 font-heading text-sm font-semibold text-foreground transition-all hover:bg-secondary"
+              >
+                <ExternalLink size={15} /> <span className="hidden sm:inline">Verify</span>
+              </Link>
+            )}
             <button
               onClick={() => window.print()}
               disabled={!data}
@@ -128,7 +157,27 @@ const CertificatePage = () => {
         ) : notFound || !data ? (
           <p className="text-muted-foreground">Certificate not found.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-card px-4 py-3 print:hidden">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded border border-border bg-secondary/50 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {portalCertificateTypeLabel(data.type)}
+                </span>
+                {data.status === "revoked" && (
+                  <span className="inline-flex items-center gap-1 rounded border border-destructive/40 bg-destructive/10 px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-destructive">
+                    <ShieldAlert size={13} /> Revoked
+                  </span>
+                )}
+              </div>
+              <Link
+                to={`/verify/${encodeURIComponent(data.certificate_number)}`}
+                className="inline-flex items-center gap-1.5 font-body text-xs text-primary hover:underline"
+              >
+                Public verification link <ExternalLink size={12} />
+              </Link>
+            </div>
+
+            <div className="overflow-x-auto">
             {/* Fixed landscape aspect for consistent PDF rendering (A4 landscape ~ 1.414:1) */}
             <div
               ref={certRef}
@@ -213,11 +262,18 @@ const CertificatePage = () => {
                   <div className="mt-3 h-px w-72 bg-gradient-to-r from-transparent via-[#22d3ee]/60 to-transparent" />
 
                   <p className="mt-6 max-w-2xl text-sm leading-relaxed text-white/70">
-                    has successfully completed all lessons, quizzes and requirements of the course
+                    {data.type === "program"
+                      ? "has successfully completed all requirements of the program"
+                      : "has successfully completed all lessons, quizzes and requirements of the course"}
                   </p>
                   <p className="mt-3 font-heading text-2xl font-semibold text-white">
-                    “{data.course?.title || "Course"}”
+                    “{data.title}”
                   </p>
+                  {data.status === "revoked" && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded border border-destructive/60 bg-destructive/20 px-3 py-1 font-mono text-xs uppercase tracking-widest text-white">
+                      Revoked
+                    </p>
+                  )}
                   {data.course?.instructor && (
                     <p className="mt-2 text-xs text-white/60">
                       Instructed by <span className="text-white">{data.course.instructor}</span>
@@ -265,6 +321,7 @@ const CertificatePage = () => {
                   CERTIFICATE ID · {data.certificate_number}
                 </div>
               </div>
+            </div>
             </div>
           </div>
         )}

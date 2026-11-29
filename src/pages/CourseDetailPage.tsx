@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -24,7 +23,6 @@ import {
   useCourseDetail,
   useEnrollInCourse,
   useCourseCertificate,
-  useIssueCertificate,
 } from "@/hooks/useAcademy";
 
 const CourseDetailPage = () => {
@@ -34,23 +32,6 @@ const CourseDetailPage = () => {
   const enroll = useEnrollInCourse();
   const { data: assignments = [] } = useCourseAssignments(query.data?.course.id);
   const certificateQuery = useCourseCertificate(query.data?.course.id);
-  const issueCertificate = useIssueCertificate();
-
-  const finishedCourseId =
-    query.data && query.data.progressPct >= 100 ? query.data.course.id : null;
-  const hasCertificate = !!certificateQuery.data;
-  const certificateChecked = certificateQuery.isFetched;
-
-  useEffect(() => {
-    if (!finishedCourseId || !certificateChecked || hasCertificate) return;
-    if (issueCertificate.isPending) return;
-    issueCertificate.mutate(finishedCourseId, {
-      onSuccess: (cert) => {
-        if (cert) certificateQuery.refetch();
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finishedCourseId, certificateChecked, hasCertificate]);
 
   if (loading) return null;
   if (!user) return <Navigate to="/auth" replace />;
@@ -176,13 +157,7 @@ const CourseDetailPage = () => {
                       >
                         <Award size={16} /> View your certificate
                       </Link>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        {issueCertificate.isPending
-                          ? "Issuing your certificate…"
-                          : "Your certificate will be issued shortly."}
-                      </p>
-                    )}
+                    ) : null}
                   </div>
                 )}
 

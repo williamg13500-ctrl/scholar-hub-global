@@ -18,6 +18,7 @@ const links: { label: string; to: string; signedInOnly?: boolean }[] = [
   { label: "Admissions", to: "/admissions" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
+  { label: "Verify a certificate", to: "/verify" },
   { label: "Privacy", to: "/privacy" },
 ];
 

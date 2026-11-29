@@ -21,8 +21,6 @@ import {
   useLessonDetail,
   useEnrollInCourse,
   useMarkLessonComplete,
-  useIssueCertificate,
-
   useTouchLesson,
 } from "@/hooks/useAcademy";
 
@@ -35,8 +33,6 @@ const LessonPage = () => {
   const lessonQuery = useLessonDetail(lessonId);
   const enroll = useEnrollInCourse();
   const markComplete = useMarkLessonComplete();
-  const issueCertificate = useIssueCertificate();
-
   const touch = useTouchLesson();
 
   const lessonData = lessonQuery.data;
@@ -85,12 +81,7 @@ const LessonPage = () => {
       const [refreshed] = await Promise.all([courseQuery.refetch(), lessonQuery.refetch()]);
       const finished = (refreshed.data?.progressPct ?? 0) >= 100;
       if (finished) {
-        try {
-          const cert = await issueCertificate.mutateAsync(courseData.course.id);
-          if (cert) toast.success("Course complete — certificate issued!");
-        } catch {
-          toast.message("Course complete. Your certificate will appear shortly.");
-        }
+        toast.success("Course complete!");
       } else {
         toast.success(next ? "Lesson complete — next lesson unlocked" : "Lesson complete!");
       }
@@ -159,7 +150,7 @@ const LessonPage = () => {
             {!isEnrolled && (
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded border border-primary/40 bg-primary/10 p-4">
                 <p className="font-body text-sm text-foreground">
-                  Enroll in this course to submit quizzes, save lesson progress, and earn your certificate.
+                  Enroll in this course to submit quizzes and save your lesson progress.
                 </p>
                 <button
                   type="button"

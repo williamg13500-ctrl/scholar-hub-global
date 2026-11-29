@@ -34,6 +34,7 @@ const CommunityPage = lazy(() => import("./pages/CommunityPage"));
 const StudioPage = lazy(() => import("./pages/StudioPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const VerifyCertificatePage = lazy(() => import("./pages/VerifyCertificatePage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
@@ -123,6 +124,8 @@ const App = () => (
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/verify" element={<VerifyCertificatePage />} />
+            <Route path="/verify/:code" element={<VerifyCertificatePage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 

@@ -8,6 +8,12 @@ import { useCourses, useDepartments, useEnrollments } from "@/hooks/useCatalog";
 import { useLearningOverview } from "@/hooks/useAcademy";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  normalizeCertificateStatus,
+  normalizeCertificateType,
+  portalCertificateTypeLabel,
+  type CertificateRowLike,
+} from "@/lib/certificates";
 
 
 const SkeletonCard = () => (
@@ -22,17 +28,17 @@ const Dashboard = () => {
 
   const { data: courses = [] } = useCourses(false);
   const { data: departments = [] } = useDepartments();
-  const [certificates, setCertificates] = useState<{ id: string; course_id: string; issued_at: string; certificate_number: string }[]>([]);
+  const [certificates, setCertificates] = useState<CertificateRowLike[]>([]);
 
   useEffect(() => {
     if (!user) return;
     (async () => {
       const { data } = await supabase
         .from("certificates")
-        .select("id, course_id, issued_at, certificate_number")
+        .select("*")
         .eq("user_id", user.id)
         .order("issued_at", { ascending: false });
-      setCertificates(data ?? []);
+      setCertificates((data ?? []) as CertificateRowLike[]);
     })();
   }, [user]);
 
@@ -195,7 +201,10 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {certificates.map((cert) => {
-                const course = courses.find((c) => c.id === cert.course_id);
+                const certType = normalizeCertificateType(cert.type);
+                const certStatus = normalizeCertificateStatus(cert.status);
+                const course = cert.course_id ? courses.find((c) => c.id === cert.course_id) : undefined;
+                const title = cert.title || course?.title || (certType === "program" ? cert.program_slug || "Program" : "Course");
                 return (
                   <Link
                     to={`/certificates/${cert.id}`}
@@ -207,8 +216,18 @@ const Dashboard = () => {
                         <Award size={20} />
                       </div>
                       <div className="flex-1 min-w-0">
+                        <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                            {portalCertificateTypeLabel(certType)}
+                          </span>
+                          {certStatus === "revoked" && (
+                            <span className="rounded border border-destructive/40 bg-destructive/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-destructive">
+                              Revoked
+                            </span>
+                          )}
+                        </div>
                         <h3 className="font-heading text-sm font-semibold text-foreground truncate">
-                          {course?.title || "Course"}
+                          {title}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
                           Issued {new Date(cert.issued_at).toLocaleDateString()}
