@@ -1,66 +1,62 @@
--- STAGED DEVELOPMENT MIGRATION — DO NOT APPLY TO PRODUCTION WITHOUT OWNER AUTHORIZATION
--- WP1: Enforce enrolled-only access for full lesson bodies, resources, quizzes, and quiz questions.
--- Public visitors receive syllabus metadata via lessons_public and explicitly marked preview lessons only.
+-- ============================================================================
+-- STAGED MIGRATION — NOT APPLIED. DO NOT RUN AGAINST PRODUCTION WITHOUT
+-- EXPLICIT OWNER APPROVAL.
+-- File: supabase/migrations_staged/001_secure_learning_rls.sql
+--
+-- Rule enforced: lesson teaching content (lesson rows, lesson resources,
+-- quizzes and quiz questions) is readable only by
+--   * a signed-in student enrolled in the lesson's course (published lessons), or
+--   * an administrator.
+-- Visitors and signed-in users without an enrollment get nothing.
+-- Correct answers and explanations are never readable by students; they are
+-- returned only by public.grade_quiz after an attempt is graded.
+--
+-- Unchanged on purpose: courses, modules (course-level outline only),
+-- enrollments, lesson_progress, quiz_attempts, grade_quiz, certificates.
+-- No preview flag and no public lesson view exist in this design.
+-- Verified locally with scripts/staging/run-local-rls-tests.sh.
+-- ============================================================================
 
--- 1. Explicit preview flag on lessons (default false: all lessons protected unless marked preview)
-ALTER TABLE public.lessons
-  ADD COLUMN IF NOT EXISTS is_preview boolean NOT NULL DEFAULT false;
+-- ---------------------------------------------------------------------------
+-- Step 1. Enrollment helper (runs as owner so policies do not depend on the
+--         caller's own view of enrollments; always scoped to auth.uid()).
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.is_enrolled_in_course(_course_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT auth.uid() IS NOT NULL AND EXISTS (
+    SELECT 1 FROM public.enrollments e
+    WHERE e.user_id = auth.uid() AND e.course_id = _course_id
+  )
+$$;
 
-COMMENT ON COLUMN public.lessons.is_preview IS
-  'When true and is_published = true, lesson content may be viewed as a public preview.';
+REVOKE ALL ON FUNCTION public.is_enrolled_in_course(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_enrolled_in_course(uuid) TO authenticated, service_role;
 
--- 2. Public syllabus metadata view (no content, transcript, resources, video_url, or reading_url)
-CREATE OR REPLACE VIEW public.lessons_public AS
-SELECT
-  l.id,
-  l.course_id,
-  l.module_id,
-  l.title,
-  l.slug,
-  l.description,
-  l.objective,
-  l.estimated_minutes,
-  l.order_index,
-  l.is_preview
-FROM public.lessons l
-JOIN public.courses c ON c.id = l.course_id
-WHERE l.is_published = true
-  AND c.published = true;
-
-REVOKE ALL ON public.lessons_public FROM PUBLIC;
-GRANT SELECT ON public.lessons_public TO anon, authenticated, service_role;
-
--- 3. Restrict full lesson rows to admins, explicitly marked previews, or enrolled students
+-- ---------------------------------------------------------------------------
+-- Step 2. lessons: enrolled students (published lessons) and admins only.
+--         Existing admin policies are kept as they are.
+-- ---------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Public can view published lessons" ON public.lessons;
-
-CREATE POLICY "Public can view preview lessons"
-  ON public.lessons
-  FOR SELECT
-  TO anon, authenticated
-  USING (
-    is_published = true
-    AND is_preview = true
-    AND EXISTS (
-      SELECT 1 FROM public.courses c
-      WHERE c.id = lessons.course_id AND c.published = true
-    )
-  );
+DROP POLICY IF EXISTS "Enrolled students view published lessons" ON public.lessons;
 
 CREATE POLICY "Enrolled students view published lessons"
   ON public.lessons
   FOR SELECT
   TO authenticated
-  USING (
-    is_published = true
-    AND EXISTS (
-      SELECT 1 FROM public.enrollments e
-      WHERE e.course_id = lessons.course_id
-        AND e.user_id = auth.uid()
-    )
-  );
+  USING (is_published = true AND public.is_enrolled_in_course(course_id));
 
--- 4. Restrict lesson_resources to admins, preview lessons, or enrolled students
+REVOKE ALL ON public.lessons FROM anon;
+
+-- ---------------------------------------------------------------------------
+-- Step 3. lesson_resources: same rule, through the parent lesson.
+-- ---------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Anyone can view resources of published lessons" ON public.lesson_resources;
+DROP POLICY IF EXISTS "Enrolled students view lesson resources" ON public.lesson_resources;
 
 CREATE POLICY "Enrolled students view lesson resources"
   ON public.lesson_resources
@@ -68,23 +64,20 @@ CREATE POLICY "Enrolled students view lesson resources"
   TO authenticated
   USING (
     EXISTS (
-      SELECT 1
-      FROM public.lessons l
+      SELECT 1 FROM public.lessons l
       WHERE l.id = lesson_resources.lesson_id
         AND l.is_published = true
-        AND (
-          l.is_preview = true
-          OR EXISTS (
-            SELECT 1 FROM public.enrollments e
-            WHERE e.course_id = l.course_id
-              AND e.user_id = auth.uid()
-          )
-        )
+        AND public.is_enrolled_in_course(l.course_id)
     )
   );
 
--- 5. Restrict quizzes to enrolled students and hide legacy questions jsonb column from learners
+REVOKE ALL ON public.lesson_resources FROM anon;
+
+-- ---------------------------------------------------------------------------
+-- Step 4. quizzes: same rule, through the parent lesson.
+-- ---------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Signed-in users view quizzes of published lessons" ON public.quizzes;
+DROP POLICY IF EXISTS "Enrolled students view quizzes of published lessons" ON public.quizzes;
 
 CREATE POLICY "Enrolled students view quizzes of published lessons"
   ON public.quizzes
@@ -92,89 +85,40 @@ CREATE POLICY "Enrolled students view quizzes of published lessons"
   TO authenticated
   USING (
     EXISTS (
-      SELECT 1
-      FROM public.lessons l
-      JOIN public.enrollments e ON e.course_id = l.course_id AND e.user_id = auth.uid()
+      SELECT 1 FROM public.lessons l
       WHERE l.id = quizzes.lesson_id
         AND l.is_published = true
+        AND public.is_enrolled_in_course(l.course_id)
     )
   );
 
-REVOKE SELECT ON public.quizzes FROM anon, authenticated;
-GRANT SELECT (id, lesson_id, title, passing_score, created_at) ON public.quizzes TO authenticated;
-GRANT ALL ON public.quizzes TO service_role;
+REVOKE ALL ON public.quizzes FROM anon;
 
--- 6. Safe enrolled-only quiz question delivery (never exposes correct_answer or explanation)
-CREATE OR REPLACE FUNCTION public.get_quiz_questions(_quiz_id uuid)
-RETURNS TABLE (
-  id uuid,
-  quiz_id uuid,
-  lesson_id uuid,
-  question text,
-  question_type text,
-  options jsonb,
-  order_index integer
-)
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path TO 'public'
-AS $$
-DECLARE
-  _uid uuid := auth.uid();
-  _lesson_id uuid;
-  _course_id uuid;
-  _published boolean;
-BEGIN
-  IF _uid IS NULL THEN
-    RETURN;
-  END IF;
+-- ---------------------------------------------------------------------------
+-- Step 5. quiz_questions: the base table holds correct answers, so students
+--         never read it. Admins may read it (they already write it).
+-- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS "Admins view quiz questions" ON public.quiz_questions;
 
-  SELECT q.lesson_id INTO _lesson_id
-  FROM public.quizzes q
-  WHERE q.id = _quiz_id;
+CREATE POLICY "Admins view quiz questions"
+  ON public.quiz_questions
+  FOR SELECT
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
-  IF _lesson_id IS NULL THEN
-    RETURN;
-  END IF;
+REVOKE ALL ON public.quiz_questions FROM anon;
 
-  SELECT l.course_id, l.is_published INTO _course_id, _published
-  FROM public.lessons l
-  WHERE l.id = _lesson_id;
-
-  IF NOT public.has_role(_uid, 'admin'::public.app_role) THEN
-    IF _course_id IS NULL OR NOT _published THEN
-      RETURN;
-    END IF;
-    IF NOT EXISTS (
-      SELECT 1 FROM public.enrollments e
-      WHERE e.user_id = _uid AND e.course_id = _course_id
-    ) THEN
-      RETURN;
-    END IF;
-  END IF;
-
-  RETURN QUERY
-  SELECT
-    qq.id,
-    qq.quiz_id,
-    qq.lesson_id,
-    qq.question,
-    qq.question_type,
-    qq.options,
-    qq.order_index
-  FROM public.quiz_questions qq
-  WHERE qq.quiz_id = _quiz_id
-  ORDER BY qq.order_index;
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.get_quiz_questions(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_quiz_questions(uuid) TO authenticated, service_role;
-
--- 7. Replace broken security_invoker quiz_questions_public view so existing queries also enforce enrollment
+-- ---------------------------------------------------------------------------
+-- Step 6. quiz_questions_public: answer-free questions for enrolled students.
+--         The view runs as its owner (it must read the base table students
+--         cannot), filters every row by enrollment or admin role, and is a
+--         security barrier so caller-supplied predicates cannot see rows the
+--         filter removes. It exposes no answer or explanation column.
+-- ---------------------------------------------------------------------------
 DROP VIEW IF EXISTS public.quiz_questions_public;
-CREATE VIEW public.quiz_questions_public AS
+
+CREATE VIEW public.quiz_questions_public
+WITH (security_invoker = false, security_barrier = true) AS
 SELECT
   qq.id,
   qq.quiz_id,
@@ -182,18 +126,37 @@ SELECT
   qq.question,
   qq.question_type,
   qq.options,
-  qq.order_index
+  qq.order_index,
+  qq.created_at
 FROM public.quiz_questions qq
 JOIN public.lessons l ON l.id = qq.lesson_id
 WHERE public.has_role(auth.uid(), 'admin'::public.app_role)
-   OR (
-     l.is_published = true
-     AND EXISTS (
-       SELECT 1 FROM public.enrollments e
-       WHERE e.course_id = l.course_id
-         AND e.user_id = auth.uid()
-     )
-   );
+   OR (l.is_published = true AND public.is_enrolled_in_course(l.course_id));
 
-REVOKE ALL ON public.quiz_questions_public FROM PUBLIC, anon;
+REVOKE ALL ON public.quiz_questions_public FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.quiz_questions_public TO authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- Step 7. Public availability counts. The public catalogue needs to know
+--         whether a published course has teaching; it gets numbers only —
+--         no lesson ids, titles, objectives or content.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.course_teaching_summary()
+RETURNS TABLE (course_id uuid, lesson_count integer, total_minutes integer)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT c.id,
+         count(l.id)::integer,
+         COALESCE(sum(l.estimated_minutes), 0)::integer
+  FROM public.courses c
+  JOIN public.lessons l ON l.course_id = c.id AND l.is_published = true
+  JOIN public.modules m ON m.id = l.module_id AND m.course_id = c.id
+  WHERE c.published = true
+  GROUP BY c.id
+$$;
+
+REVOKE ALL ON FUNCTION public.course_teaching_summary() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.course_teaching_summary() TO anon, authenticated, service_role;

@@ -1,79 +1,108 @@
--- Isolated staging SQL policy verification (WP1).
--- Run against a STAGING database ONLY after applying 001_secure_learning_rls.sql.
--- Verifies: anon, unenrolled student, enrolled student, other student, and admin access rules.
-
+-- Access-rule tests for supabase/migrations_staged/001_secure_learning_rls.sql.
+-- Run ONLY against a throwaway database (scripts/staging/run-local-rls-tests.sh).
+-- Seeds its own rows inside a transaction and rolls everything back.
+\set ON_ERROR_STOP on
 BEGIN;
 
-DO $$
-DECLARE
-  _anon_lesson_count integer;
-  _anon_public_count integer;
-  _anon_resource_count integer;
-  _anon_quiz_count integer;
-  _enrolled_uid uuid;
-  _unenrolled_uid uuid;
-  _course_id uuid;
-  _lesson_id uuid;
-  _quiz_id uuid;
-  _seen integer;
+INSERT INTO public.courses (id, title, published) VALUES
+  ('00000000-0000-0000-0000-0000000000c1', 'Fixture course A', true),
+  ('00000000-0000-0000-0000-0000000000c2', 'Fixture course B', true);
+INSERT INTO public.modules (id, course_id, title) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1', 'Module A1'),
+  ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000c2', 'Module B1');
+INSERT INTO public.lessons (id, course_id, module_id, title, content, estimated_minutes, is_published) VALUES
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'A published', 'SECRET BODY A', 20, true),
+  ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'A draft', 'SECRET DRAFT A', 15, false),
+  ('00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000a2', 'B published', 'SECRET BODY B', 30, true);
+INSERT INTO public.lesson_resources (lesson_id, title, url) VALUES
+  ('00000000-0000-0000-0000-000000000011', 'Resource A', 'internal://a'),
+  ('00000000-0000-0000-0000-000000000021', 'Resource B', 'internal://b');
+INSERT INTO public.quizzes (id, lesson_id, title) VALUES
+  ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-000000000011', 'Quiz A'),
+  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-000000000021', 'Quiz B');
+INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, options, correct_answer, explanation) VALUES
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000d1', 'QA?', '["x","y"]', 1, 'because'),
+  ('00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-0000000000d2', 'QB?', '["x","y"]', 0, 'because');
+-- u1 enrolled in A only, u2 not enrolled anywhere, u3 admin.
+INSERT INTO public.enrollments (user_id, course_id) VALUES
+  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1');
+INSERT INTO public.user_roles (user_id, role) VALUES ('00000000-0000-0000-0000-0000000000e3', 'admin');
+
+CREATE FUNCTION pg_temp.n(_sql text) RETURNS integer LANGUAGE plpgsql AS $$
+DECLARE _n integer;
 BEGIN
-  SELECT c.id INTO _course_id FROM public.courses c WHERE c.slug = 'staging-ai-101' LIMIT 1;
-  IF _course_id IS NULL THEN
-    RAISE EXCEPTION 'Run scripts/staging/seed.ts in staging before executing 01_learning_rls.sql';
-  END IF;
-
-  SELECT l.id INTO _lesson_id FROM public.lessons l WHERE l.course_id = _course_id LIMIT 1;
-  SELECT q.id INTO _quiz_id FROM public.quizzes q WHERE q.lesson_id = _lesson_id LIMIT 1;
-  SELECT id INTO _enrolled_uid FROM auth.users WHERE email = 'student.a@staging.scholars.test';
-  SELECT id INTO _unenrolled_uid FROM auth.users WHERE email = 'student.c@staging.scholars.test';
-
-  -- 1. Anonymous visitor: cannot read protected lessons, resources, or quizzes; CAN read lessons_public
-  SET LOCAL ROLE anon;
-  SELECT count(*) INTO _anon_lesson_count FROM public.lessons WHERE id = _lesson_id;
-  IF _anon_lesson_count <> 0 THEN
-    RAISE EXCEPTION 'FAIL: anon was able to read protected lesson body';
-  END IF;
-
-  SELECT count(*) INTO _anon_public_count FROM public.lessons_public WHERE id = _lesson_id;
-  IF _anon_public_count <> 1 THEN
-    RAISE EXCEPTION 'FAIL: anon could not read syllabus metadata from lessons_public';
-  END IF;
-
-  SELECT count(*) INTO _anon_resource_count FROM public.lesson_resources WHERE lesson_id = _lesson_id;
-  IF _anon_resource_count <> 0 THEN
-    RAISE EXCEPTION 'FAIL: anon was able to read lesson_resources';
-  END IF;
-
-  -- 2. Unenrolled authenticated learner: cannot read lesson body, quiz, or questions
-  RESET ROLE;
-  SET LOCAL ROLE authenticated;
-  PERFORM set_config('request.jwt.claim.sub', _unenrolled_uid::text, true);
-
-  SELECT count(*) INTO _seen FROM public.lessons WHERE id = _lesson_id;
-  IF _seen <> 0 THEN
-    RAISE EXCEPTION 'FAIL: unenrolled student read protected lesson';
-  END IF;
-
-  SELECT count(*) INTO _seen FROM public.get_quiz_questions(_quiz_id);
-  IF _seen <> 0 THEN
-    RAISE EXCEPTION 'FAIL: unenrolled student read quiz questions';
-  END IF;
-
-  -- 3. Enrolled authenticated learner: CAN read lesson body and quiz questions (without answer keys)
-  PERFORM set_config('request.jwt.claim.sub', _enrolled_uid::text, true);
-
-  SELECT count(*) INTO _seen FROM public.lessons WHERE id = _lesson_id;
-  IF _seen <> 1 THEN
-    RAISE EXCEPTION 'FAIL: enrolled student could not read enrolled lesson';
-  END IF;
-
-  SELECT count(*) INTO _seen FROM public.get_quiz_questions(_quiz_id);
-  IF _seen < 1 THEN
-    RAISE EXCEPTION 'FAIL: enrolled student could not fetch quiz questions';
-  END IF;
-
-  RESET ROLE;
-  RAISE NOTICE 'PASS: 01_learning_rls.sql checks succeeded';
+  EXECUTE format('SELECT count(*) FROM (%s) t', _sql) INTO _n;
+  RETURN _n;
+EXCEPTION WHEN insufficient_privilege THEN
+  RETURN -1; -- no table privilege at all
 END $$;
+CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF _got IS DISTINCT FROM _want THEN RAISE EXCEPTION 'FAIL %: got %, want %', _label, _got, _want; END IF;
+  RAISE NOTICE 'ok   %', _label;
+END $$;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO anon, authenticated;
+
+-- ---- Visitor (anon) -------------------------------------------------------
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claims', '', true);
+SELECT pg_temp.expect('visitor: lessons denied', pg_temp.n('SELECT id FROM public.lessons'), -1);
+SELECT pg_temp.expect('visitor: lesson resources denied', pg_temp.n('SELECT id FROM public.lesson_resources'), -1);
+SELECT pg_temp.expect('visitor: quizzes denied', pg_temp.n('SELECT id FROM public.quizzes'), -1);
+SELECT pg_temp.expect('visitor: quiz questions denied', pg_temp.n('SELECT id FROM public.quiz_questions'), -1);
+SELECT pg_temp.expect('visitor: answer-free question view denied', pg_temp.n('SELECT id FROM public.quiz_questions_public'), -1);
+SELECT pg_temp.expect('visitor: course catalogue still public', pg_temp.n('SELECT id FROM public.courses'), 2);
+SELECT pg_temp.expect('visitor: module outline still public', pg_temp.n('SELECT id FROM public.modules'), 2);
+SELECT pg_temp.expect('visitor: availability counts cover both courses', pg_temp.n('SELECT * FROM public.course_teaching_summary()'), 2);
+SELECT pg_temp.expect('visitor: counts published lessons only',
+  (SELECT lesson_count FROM public.course_teaching_summary() WHERE course_id = '00000000-0000-0000-0000-0000000000c1'), 1);
+RESET ROLE;
+
+-- ---- Signed in, not enrolled ---------------------------------------------
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+SELECT pg_temp.expect('not enrolled: no lessons', pg_temp.n('SELECT id FROM public.lessons'), 0);
+SELECT pg_temp.expect('not enrolled: no lesson by id', pg_temp.n($$SELECT id FROM public.lessons WHERE id = '00000000-0000-0000-0000-000000000011'$$), 0);
+SELECT pg_temp.expect('not enrolled: no resources', pg_temp.n('SELECT id FROM public.lesson_resources'), 0);
+SELECT pg_temp.expect('not enrolled: no quizzes', pg_temp.n('SELECT id FROM public.quizzes'), 0);
+SELECT pg_temp.expect('not enrolled: no questions (view)', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 0);
+SELECT pg_temp.expect('not enrolled: no questions (base table)', pg_temp.n('SELECT id FROM public.quiz_questions'), 0);
+DO $$ BEGIN
+  PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb);
+  RAISE EXCEPTION 'FAIL not enrolled: grade_quiz should refuse';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Enroll in this course first' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   not enrolled: grading refused';
+END $$;
+RESET ROLE;
+
+-- ---- Enrolled in course A -------------------------------------------------
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+SELECT pg_temp.expect('enrolled: sees only the published lesson of own course', pg_temp.n('SELECT id FROM public.lessons'), 1);
+SELECT pg_temp.expect('enrolled: reads own lesson body', pg_temp.n($$SELECT id FROM public.lessons WHERE content = 'SECRET BODY A'$$), 1);
+SELECT pg_temp.expect('enrolled: other course lesson hidden', pg_temp.n($$SELECT id FROM public.lessons WHERE course_id = '00000000-0000-0000-0000-0000000000c2'$$), 0);
+SELECT pg_temp.expect('enrolled: own resources only', pg_temp.n('SELECT id FROM public.lesson_resources'), 1);
+SELECT pg_temp.expect('enrolled: own quizzes only', pg_temp.n('SELECT id FROM public.quizzes'), 1);
+SELECT pg_temp.expect('enrolled: own questions via view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 1);
+SELECT pg_temp.expect('enrolled: base question table (answers) hidden', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 0);
+SELECT pg_temp.expect('view exposes no answer or explanation column',
+  (SELECT count(*)::integer FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'quiz_questions_public'
+     AND column_name IN ('correct_answer', 'correct_answers', 'accepted_answers', 'explanation')), 0);
+SELECT pg_temp.expect('enrolled: grading works and scores 100',
+  (public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb) ->> 'percent')::integer, 100);
+SELECT pg_temp.expect('enrolled: attempt recorded', pg_temp.n('SELECT id FROM public.quiz_attempts'), 1);
+RESET ROLE;
+
+-- ---- Admin ----------------------------------------------------------------
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
+SELECT pg_temp.expect('admin: all lessons incl. drafts', pg_temp.n('SELECT id FROM public.lessons'), 3);
+SELECT pg_temp.expect('admin: all resources', pg_temp.n('SELECT id FROM public.lesson_resources'), 2);
+SELECT pg_temp.expect('admin: all quizzes', pg_temp.n('SELECT id FROM public.quizzes'), 2);
+SELECT pg_temp.expect('admin: questions with answers', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 2);
+SELECT pg_temp.expect('admin: question view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 2);
+RESET ROLE;
 
 ROLLBACK;
+\echo ALL LEARNING ACCESS TESTS PASSED
