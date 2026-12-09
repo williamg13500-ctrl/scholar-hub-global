@@ -106,16 +106,16 @@ DROP POLICY IF EXISTS "Anyone can view quiz question prompts" ON public.quiz_que
 DROP POLICY IF EXISTS "Anyone can view quiz questions" ON public.quiz_questions;
 DROP POLICY IF EXISTS "Admins view quiz questions" ON public.quiz_questions;
 
-REVOKE SELECT (id, quiz_id, lesson_id, question, question_type, options, order_index, created_at)
-  ON public.quiz_questions FROM anon, authenticated;
-REVOKE ALL ON public.quiz_questions FROM anon;
+-- Client roles need table privileges for PostgREST, but row-level security
+-- must make the answer-bearing base table administrator-only. Students read
+-- prompts from quiz_questions_public, which deliberately omits answer fields.
+REVOKE ALL ON public.quiz_questions FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.quiz_questions TO authenticated;
 CREATE POLICY "Admins view quiz questions"
   ON public.quiz_questions
   FOR SELECT
   TO authenticated
   USING (public.has_role(auth.uid(), 'admin'::public.app_role));
-
-REVOKE ALL ON public.quiz_questions FROM anon;
 
 -- ---------------------------------------------------------------------------
 -- Step 6. quiz_questions_public: answer-free questions for enrolled students.
