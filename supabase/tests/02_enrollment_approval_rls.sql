@@ -24,7 +24,7 @@ INSERT INTO public.lessons (id, course_id, module_id, title, content, is_publish
 INSERT INTO public.faculty_lectures (id, title, course_id, published) VALUES
   ('00000000-0000-0000-0000-0000000000f1', 'Lecture A', '00000000-0000-0000-0000-0000000000c1', true),
   ('00000000-0000-0000-0000-0000000000f2', 'Lecture B', '00000000-0000-0000-0000-0000000000c2', true),
-  ('00000000-0000-0000-0000-0000000000f3', 'Unassigned lecture', NULL, true);
+  ('00000000-0000-0000-0000-0000000000f3', 'Unassigned lecture', NULL, false);
 INSERT INTO public.enrollments (user_id, course_id, status) VALUES
   ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1', 'pending'),
   ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000c1', 'active'),
@@ -111,7 +111,16 @@ RESET ROLE;
 -- Admin can review every row and approve the pending request with audit attribution.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
-SELECT pg_temp.expect('admin: all lectures including unassigned', pg_temp.n('SELECT id FROM public.faculty_lectures'), 3);
+SELECT pg_temp.expect('admin: all lectures including unassigned drafts', pg_temp.n('SELECT id FROM public.faculty_lectures'), 3);
+DO $
+BEGIN
+  UPDATE public.faculty_lectures
+  SET published = true
+  WHERE id = '00000000-0000-0000-0000-0000000000f3';
+  RAISE EXCEPTION 'FAIL published lecture without course was allowed';
+EXCEPTION WHEN check_violation THEN
+  RAISE NOTICE 'ok   cannot publish lecture without course assignment';
+END $;
 UPDATE public.enrollments
 SET status = 'active', decision_note = 'Approved after eligibility review'
 WHERE user_id = '00000000-0000-0000-0000-0000000000e1'
