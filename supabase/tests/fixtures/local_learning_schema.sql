@@ -115,6 +115,9 @@ CREATE POLICY "Users can submit their own work for published assignments" ON pub
   WITH CHECK (auth.uid() = user_id AND EXISTS (SELECT 1 FROM public.assignments a WHERE a.id = submissions.assignment_id AND a.published = true));
 CREATE POLICY "Users can update their own submissions while still in draft" ON public.submissions FOR UPDATE TO authenticated
   USING (auth.uid() = user_id AND status = 'draft') WITH CHECK (auth.uid() = user_id AND status = 'draft');
+CREATE POLICY "Admins manage submissions" ON public.submissions FOR ALL TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
 CREATE POLICY "Users view own progress" ON public.lesson_progress FOR SELECT TO authenticated USING (auth.uid() = user_id);
 CREATE POLICY "Users insert own progress" ON public.lesson_progress FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Users update own progress" ON public.lesson_progress FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
