@@ -14,7 +14,7 @@
 -- Unchanged on purpose: courses, modules (course-level outline only),
 -- enrollments, lesson_progress, quiz_attempts, grade_quiz, certificates.
 -- No preview flag and no public lesson view exist in this design.
--- Verified locally with scripts/staging/run-local-rls-tests.sh.
+-- Test harness exists; run it in a non-root PostgreSQL environment before release.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
@@ -99,8 +99,9 @@ REVOKE ALL ON public.quizzes FROM anon;
 --         never read it. Admins may read it (they already write it).
 -- ---------------------------------------------------------------------------
 -- A prior migration granted prompt-column reads to every signed-in user and
--- left an unrestricted SELECT policy in place. Remove both; table-level
--- SELECT is re-granted only to authenticated users and RLS limits it to admins.
+-- left an unrestricted SELECT policy in place. Remove both. The base table
+-- remains inaccessible to client roles; admins and enrolled students use the
+-- answer-free, row-filtered view below.
 DROP POLICY IF EXISTS "Anyone can view quiz question prompts" ON public.quiz_questions;
 DROP POLICY IF EXISTS "Anyone can view quiz questions" ON public.quiz_questions;
 DROP POLICY IF EXISTS "Admins view quiz questions" ON public.quiz_questions;
@@ -108,8 +109,6 @@ DROP POLICY IF EXISTS "Admins view quiz questions" ON public.quiz_questions;
 REVOKE SELECT (id, quiz_id, lesson_id, question, question_type, options, order_index, created_at)
   ON public.quiz_questions FROM anon, authenticated;
 REVOKE ALL ON public.quiz_questions FROM anon;
-GRANT SELECT ON public.quiz_questions TO authenticated;
-
 CREATE POLICY "Admins view quiz questions"
   ON public.quiz_questions
   FOR SELECT
