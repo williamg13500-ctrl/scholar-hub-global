@@ -145,12 +145,12 @@ create or replace function public.prevent_policy_approval_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $function$
 begin
   raise exception 'Policy approval history is append-only'
     using errcode = '55000';
 end;
-$;
+$function$;
 
 create trigger policy_approvals_append_only
   before update or delete on public.policy_approvals
