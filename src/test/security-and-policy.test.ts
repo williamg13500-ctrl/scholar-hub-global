@@ -45,7 +45,8 @@ describe("Error handling and staged security policies", () => {
       expect(statements).toContain(`REVOKE ALL ON public.${table} FROM anon;`);
     }
     expect(statements).toContain('CREATE POLICY "Admins view quiz questions" ON public.quiz_questions FOR SELECT TO authenticated USING (public.has_role(auth.uid(), \'admin\'::public.app_role));');
-    expect(statements).toContain("REVOKE ALL ON public.quiz_questions FROM anon;");
+    expect(statements).toContain("REVOKE ALL ON public.quiz_questions FROM PUBLIC, anon, authenticated;");
+    expect(statements).toContain("GRANT SELECT, INSERT, UPDATE, DELETE ON public.quiz_questions TO authenticated;");
     const view = statements.match(/CREATE VIEW public\.quiz_questions_public .*?;/)?.[0];
     expect(view).toBe("CREATE VIEW public.quiz_questions_public WITH (security_invoker = false, security_barrier = true) AS SELECT qq.id, qq.quiz_id, qq.lesson_id, qq.question, qq.question_type, qq.options, qq.order_index, qq.created_at FROM public.quiz_questions qq JOIN public.lessons l ON l.id = qq.lesson_id WHERE public.has_role(auth.uid(), 'admin'::public.app_role) OR (l.is_published = true AND public.is_enrolled_in_course(l.course_id));");
     expect(statements).toContain("REVOKE ALL ON public.quiz_questions_public FROM PUBLIC, anon, authenticated;");
