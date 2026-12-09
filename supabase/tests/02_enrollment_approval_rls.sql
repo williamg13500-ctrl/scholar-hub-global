@@ -120,7 +120,7 @@ EXCEPTION WHEN raise_exception THEN
 END $$;
 DO $$
 BEGIN
-  PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb, '00000000-0000-0000-0000-0000000000d1');
+  PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb);
   RAISE EXCEPTION 'FAIL pending student graded a quiz';
 EXCEPTION WHEN raise_exception THEN
   IF SQLERRM <> 'Administrator approval is required before taking this quiz' THEN RAISE; END IF;
@@ -180,7 +180,7 @@ SELECT pg_temp.expect('active: own lesson only', pg_temp.n('SELECT id FROM publi
 SELECT pg_temp.expect('active: own assignments only', pg_temp.n('SELECT id FROM public.assignments'), 1);
 SELECT pg_temp.expect('active: own quiz question view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 1);
 SELECT pg_temp.expect('active: base answer table hidden', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 0);
-SELECT pg_temp.expect('active: quiz grading succeeds', (public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb, '00000000-0000-0000-0000-0000000000d1') ->> 'percent')::integer, 100);
+SELECT pg_temp.expect('active: quiz grading succeeds', (public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb) ->> 'percent')::integer, 100);
 DO $$
 BEGIN
   INSERT INTO public.submissions (user_id, assignment_id, status, submitted_at)
