@@ -43,9 +43,8 @@ CREATE POLICY "Active students submit their own work"
     )
   );
 
--- Students can edit only their own draft submissions while their enrollment
--- remains active. A server-side submission RPC should own final submission
--- and grading transitions; do not let the client set grades.
+-- Students can edit only their own ungraded drafts while their enrollment
+-- remains active. Migration 007 owns final submission and grading transitions.
 DROP POLICY IF EXISTS "Users can update their own submissions while still in draft" ON public.submissions;
 DROP POLICY IF EXISTS "Active students update own draft submissions" ON public.submissions;
 CREATE POLICY "Active students update own draft submissions"
