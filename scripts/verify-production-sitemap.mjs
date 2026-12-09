@@ -157,18 +157,24 @@ async function main() {
     ...liveUrls.map((url) => new URL(url).pathname).filter((path) => path.startsWith("/faculty/")),
   ];
   const criticalUrls = [...new Set(criticalPaths.map((path) => `${BASE_URL}${path}`))];
-  const results = await Promise.all(criticalUrls.map(async (url) => {
-    try {
-      const response = await request(url, "HEAD");
-      return { url, status: response.status, finalUrl: response.url, error: null };
-    } catch (error) {
-      return { url, status: 0, finalUrl: "", error: error instanceof Error ? error.message : String(error) };
-    }
-  }));
+  const pageUrlsToCheck = [...new Set([...liveUrls, ...criticalUrls])];
+  const results = [];
+  // Probe the complete sitemap in bounded batches to avoid overwhelming production.
+  for (let offset = 0; offset < pageUrlsToCheck.length; offset += 12) {
+    const batch = await Promise.all(pageUrlsToCheck.slice(offset, offset + 12).map(async (url) => {
+      try {
+        const response = await request(url, "HEAD");
+        return { url, status: response.status, finalUrl: response.url, error: null };
+      } catch (error) {
+        return { url, status: 0, finalUrl: "", error: error instanceof Error ? error.message : String(error) };
+      }
+    }));
+    results.push(...batch);
+  }
   for (const result of results) {
     check(
       result.status >= 200 && result.status < 400 && new URL(result.finalUrl || BASE_URL).origin === expectedOrigin,
-      `Production critical-page check failed: ${result.url} (HTTP ${result.status}; ${result.error ?? result.finalUrl})`
+      `Production page check failed: ${result.url} (HTTP ${result.status}; ${result.error ?? result.finalUrl})`
     );
   }
 
@@ -180,7 +186,7 @@ async function main() {
   }
 
   console.log(
-    `Production verification passed: ${liveUrls.length} canonical page URLs, ${liveImages.length} image URLs, ${criticalUrls.length} critical routes reachable, and production sitemap matches the build.`
+    `Production verification passed: ${liveUrls.length} canonical sitemap pages, ${liveImages.length} reachable image URLs, and ${pageUrlsToCheck.length} sitemap/critical page routes reachable; production sitemap matches the build.`
   );
 }
 
