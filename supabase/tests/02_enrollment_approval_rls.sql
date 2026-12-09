@@ -195,7 +195,7 @@ SELECT pg_temp.expect('active: own lesson only', pg_temp.n('SELECT id FROM publi
 SELECT pg_temp.expect('active: own assignments only', pg_temp.n('SELECT id FROM public.assignments'), 1);
 SELECT pg_temp.expect('active: own quiz question view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 1);
 SELECT pg_temp.expect('active: base answer table hidden', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 0);
-DO $
+DO $$
 DECLARE _result jsonb;
 BEGIN
   BEGIN
@@ -245,7 +245,7 @@ BEGIN
     IF SQLERRM <> 'Attempt limit reached. Try again later.' THEN RAISE; END IF;
     RAISE NOTICE 'ok   rolling quiz attempt cap is enforced';
   END;
-END $;
+END $$;
 DO $$
 BEGIN
   INSERT INTO public.submissions (user_id, assignment_id, status, submitted_at)
