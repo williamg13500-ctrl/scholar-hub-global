@@ -1,81 +1,42 @@
-# WP1 implementation audit — follow-up findings
+# WP1 implementation audit — current release status
 
-**Scope:** Read-only source review on the enrollment-approval feature branch, plus narrowly scoped draft changes. No database writes or deployment.
+**Scope:** Source, staged SQL, generated Supabase Edge Function, and CI review for the administrator-approved enrollment release. This document describes the feature branch only; it does not describe production as updated.
 
-## Confirmed source paths
+## Implemented on the feature branch
 
-### Enrollment and learning hooks
-- `src/hooks/useAcademy.ts` inserts enrollment rows directly from `useEnrollInCourse`. The staged migration's default makes new rows pending; the student-facing flow still needs explicit pending-state messaging and duplicate-request handling.
-- `useTouchLesson` previously updated `enrollments.last_lesson_id` as a student. The approval migration removes student UPDATE permission, so this hook was changed to record activity only in `lesson_progress` and no longer update the protected enrollment row.
-- `useCourseDetail` and `useLessonDetail` fetch protected lesson/module/quiz/resource records. These rely on database RLS to prevent pending and non-enrolled users from seeing protected data; client-side route guards are not a security boundary.
+- Student enrollment requests use the pending lifecycle state. Course list/detail screens distinguish pending, active, rejected, suspended, withdrawn and completed states; duplicate requests return the existing status instead of being reported as a new request.
+- The administrator panel has a dedicated enrollment-review queue, separate from admissions applications, with status filters, reviewer notes, approval, rejection, suspension and reactivation actions. Database audit fields record the reviewer and decision time.
+- Staged RLS policies require active status for lesson bodies/resources, quizzes, standalone lectures, assignments, lesson progress and coursework submission. Students cannot self-activate, update or delete their enrollment records.
+- Standalone faculty lectures require a linked course before publication. Student visibility is limited to published lectures for courses with active enrollment; administrators retain access to unassigned and draft records.
+- Public course catalogue availability uses course_teaching_summary(), which returns course IDs and aggregate published lesson counts/minutes rather than lesson IDs/titles, module titles or assignment instructions.
+- The AI Tutor checks active enrollment before assembling lesson context and preserves administrator access through the has_role check. Course and lesson screens also preserve administrator access.
+- The generated MCP Edge Function is updated with the source tools: course listings report enrollment status and assignment listings require active enrollment.
+- Quiz grading is server-authoritative, validates quiz identity and answer indexes, serializes attempts, enforces the attempt limit and reveals answer keys only on a passing or final allowed attempt. The answer-bearing base table is protected by administrator-only RLS; students use the answer-free view.
+- Coursework submission/finalization and grading use server-authoritative RPCs. The internal recalc_course_progress helper is no longer executable by anon/authenticated clients.
+- Generated Supabase types and student/admin UI are updated for the enrollment lifecycle.
 
-### Public catalogue metadata exposure
-- `src/hooks/usePublishedTeaching.ts` still queries lesson IDs/titles, module titles, and published assignment titles from public-facing catalogue code. This is not safe if those materials are intended to be hidden until approval.
-- The public catalogue should consume a narrowly scoped aggregate RPC (course ID, published lesson count, estimated minutes only), not raw lesson/module/assignment rows. Update the consuming components and their tests together before applying RLS changes.
-- Assignment visibility must be treated consistently with the owner's lecture-access rule; the safe default is to restrict assignment instructions to active enrollment while keeping course descriptions and course-level summary metadata public.
+## Automated validation evidence
 
-### AI Tutor
-- `supabase/functions/chat/index.ts` authenticates the caller and uses a Supabase client carrying the caller's Authorization header to fetch lesson content. That makes database RLS the enforcement point for lesson-specific tutoring. Verify the function's runtime client role and RLS behavior in staging; never replace this with a service-role content query without an explicit active-enrollment check.
-- The function currently builds lesson context from a requested lesson ID. Add an explicit active-enrollment check before context assembly as defense in depth, and return a non-revealing unavailable response for pending/rejected/suspended students.
+On feature-branch commit 90f9bd4ea0cf6b89efc95ac61325a71cc4aaf276, GitHub Actions Quality checks run 48344334132 completed successfully:
 
-### MCP learning tools
-- `list_my_courses` originally treated every enrollment row as an active course. It now includes lifecycle status and reports pending requests as awaiting administrator approval with lectures locked.
-- `list_my_assignments` originally used every enrollment row to determine assignment eligibility. It now queries only active enrollment rows.
-- These source changes depend on the staged `status` column and generated database types, so they must ship together with the migration after complete testing.
+- Shared Scholars AI Deno tests passed.
+- Disposable local PostgreSQL harness applied staged migrations in dependency order, re-applied them to check idempotency, and passed the anon/non-enrolled/pending/active/rejected/suspended/withdrawn/completed/admin access matrix.
+- Quiz tests covered answer secrecy, invalid indexes, answer-count mismatch, passing/final-attempt reveal behavior and the attempt cap.
+- Lint, unit tests, CI production-backend isolation, TypeScript, production build, SEO/sitemap checks, live production sitemap/critical-route checks, faculty identity verification, npm production audit and Bun production audit passed.
 
-## Remaining implementation work
-1. Build a student enrollment-request state in the course UI: request, pending, active, rejected, suspended, withdrawn; do not imply lecture access until active.
-2. Add a dedicated administrator enrollment-review queue with approve/reject/suspend/reactivate actions and reviewer notes.
-3. Add active-enrollment checks to the AI Tutor edge function and all server-side learning tools that can access protected content.
-4. Replace public lesson/module/assignment catalogue queries with safe course-level aggregate metadata.
-5. Rework the staged quiz grader: active enrollment required; serialize per-user/per-quiz attempts to close the concurrent attempt-limit race; require an unambiguous quiz ID when a lesson has multiple quizzes; validate integer answer indices against each question's options.
-6. Confirm RLS for lesson progress, submissions, assignments, quiz attempts, quiz question view, and certificates under every lifecycle state.
-7. Run real typecheck, lint, unit tests, local RLS integration tests and production build. Earlier local RLS test execution failed because PostgreSQL initdb was run as root; that is not a passing test.
-8. Verify the production sitemap, faculty identity data, deployed critical paths, and release blockers under the project's four release gates.
+The CodeQL analysis for that same commit was still running when this status was written. Any subsequent source commit must be validated on its own head before release.
 
-## Draft code changes made on this branch
-- MCP course listing now exposes the enrollment lifecycle state rather than presenting pending requests as active.
-- MCP assignment listing now requires active enrollment.
-- Lesson activity no longer tries to update the enrollment approval record.
-- Supabase generated types include the staged enrollment lifecycle fields.
+## Remaining production gates
+
+1. Connect the Supabase project and inspect the actual production migration history, schema, RLS policies, storage access configuration and existing enrollment/lecture rows. The local fixture is not a substitute for production database inspection.
+2. Review each existing enrollment before the staged backfill changes it to pending. Do not bulk-activate existing rows. Approve only records the owner confirms are eligible.
+3. Identify any already-published faculty_lectures rows without a course association. They remain unavailable to students until an administrator maps them to the correct course.
+4. Apply the staged migrations only after the production review, in this dependency order: 001_secure_learning_rls.sql, 005_approval_required_enrollment.sql, 002_server_authoritative_quizzes.sql, 004_lectures_signed_in_only.sql, 006_active_enrollment_coursework_rls.sql, 007_server_authoritative_assignment_submissions.sql.
+5. Deploy the application and verify the deployed site, critical student/admin flows, production sitemap/canonical URLs, faculty identity data and actual database access behavior after deployment.
 
 ## Explicit non-actions
-- No SQL has been executed against production.
-- No migration has been applied.
-- No PR merge, deployment, publish, or production content changes have occurred.
-- No test/build result is claimed by this audit.
 
-
-## Additional implementation pass — 2026-12-09
-
-### Completed on the feature branch (not deployed)
-- Standalone `faculty_lectures` now has a nullable course association in the staged migration. Student SELECT is limited to published lectures whose linked course has an active enrollment; administrators retain access. Existing unassigned lectures remain unavailable to students until an administrator maps them.
-- The lecture admin form now requires a course association before a lecture can be published, and generated Supabase types / lecture queries include the course link.
-- The public teaching-availability hook now calls `course_teaching_summary()` and returns aggregate lesson counts and minutes only. It no longer queries public lesson titles/IDs, module titles, or assignment titles.
-- Public course catalogue pages now display aggregate teaching availability only; lesson/module/assignment metadata is not rendered there.
-- Course-availability tests now exercise the aggregate-only model.
-
-### Still blocking release
-1. Student enrollment request UI must display the full lifecycle and submit pending requests safely, including duplicate-request handling.
-2. Administrator enrollment-review queue must support approve, reject, suspend, reactivate and reviewer notes; the existing Admissions queue is for admissions applications, not enrollment requests.
-3. Audit every route, RPC, Edge Function and MCP tool for active-enrollment enforcement; preserve administrator access and avoid leaking course content through alternate paths.
-4. Quiz grader migration and quiz question access need role/lifecycle integration tests against the actual staged migration sequence.
-5. Add role-matrix RLS tests covering anon, signed-in non-enrolled, pending, active, rejected, suspended, withdrawn, completed and admin for lessons, standalone lectures, assignments, submissions, progress, quiz questions/attempts and certificates.
-6. Resolve the production dependency audit failure reported by CI: vulnerable `cross-spawn` and nested `katex` versions are in the npm production lockfile. Do not use `npm audit fix --force` without reviewing the resulting dependency graph and compatibility.
-7. Run CI on the final branch head and verify all required jobs pass. The prior successful build/SEO/sitemap/faculty checks belong to an earlier commit and do not validate subsequent changes.
-8. Re-run the local RLS integration harness in a non-root PostgreSQL environment; a root-based initdb failure is not a pass.
-9. After all source/test gates pass, review the existing enrollment row before approving it, apply staged migrations in a dependency-safe order, and verify the deployed site and database access behavior.
-
-No production database change, migration, merge or deployment has been made.
-
-
-### Student and administrator workflows now present on the branch
-- Course detail and course-list screens now treat enrollment as active only when `status = 'active'`; new students submit a request and see a pending-approval message rather than a false enrolled state.
-- The admin panel now has a separate Enrollment review queue, with status filters, reviewer notes, approval, rejection and suspension/reactivation actions. This is distinct from the admissions-application queue.
-- Both the public course catalogue and the signed-in course browser use the aggregate teaching summary RPC rather than querying lesson rows to calculate public availability.
-
-### Expanded local RLS integration harness
-- The disposable PostgreSQL fixture now includes standalone lectures, assignments, submissions, lesson progress and the auth.users table needed by the review audit FK.
-- The harness applies 001, 005, 002, 004 and 006 in dependency order, repeats the staged migrations to check re-runnability, then exercises the access matrix.
-- Added assertions for student self-activation denial, active-only lesson/lecture/assignment/quiz/progress access, quiz grading, coursework submission, admin approval audit attribution, and the database constraint preventing publication of unassigned standalone lectures.
-- CI now installs PostgreSQL and runs the local harness. The first run exposed that the GitHub runner lacked the `initdb` binary; the workflow now installs the PostgreSQL server package before running the harness. The corrected run is still pending validation.
+- No production database query or write has been made in this pass.
+- No staged migration has been applied to production.
+- PR #42 has not been merged; no deployment or production content change has occurred.
+- The production site remains unchanged.
