@@ -121,6 +121,14 @@ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN
   RAISE NOTICE 'ok   pending student cannot create lesson progress';
 END $$;
+DO $$
+BEGIN
+  PERFORM public.submit_assignment('00000000-0000-0000-0000-0000000000b1');
+  RAISE EXCEPTION 'FAIL pending student submitted an assignment';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Administrator approval is required before submitting coursework' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   pending student cannot submit assignment';
+END $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -156,6 +164,37 @@ INSERT INTO public.submissions (user_id, assignment_id, status)
 VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000b1', 'draft');
 INSERT INTO public.lesson_progress (user_id, lesson_id)
 VALUES (auth.uid(), '00000000-0000-0000-0000-000000000011');
+DO $$
+DECLARE _submission public.submissions%ROWTYPE;
+BEGIN
+  _submission := public.submit_assignment('00000000-0000-0000-0000-0000000000b1');
+  IF _submission.status <> 'submitted' OR _submission.submitted_at IS NULL THEN
+    RAISE EXCEPTION 'FAIL secure submit RPC did not finalize the draft';
+  END IF;
+END $$;
+DO $$
+BEGIN
+  UPDATE public.submissions
+  SET status = 'graded', grade = 100
+  WHERE user_id = auth.uid()
+    AND assignment_id = '00000000-0000-0000-0000-0000000000b1';
+  RAISE EXCEPTION 'FAIL student directly graded a submission';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Use the secure submission RPC for final submission and grading' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   student cannot directly finalize or grade a submission';
+END $$;
+DO $$
+BEGIN
+  PERFORM public.grade_submission(
+    (SELECT id FROM public.submissions WHERE user_id = auth.uid() AND assignment_id = '00000000-0000-0000-0000-0000000000b1'),
+    80,
+    'Student cannot self-grade'
+  );
+  RAISE EXCEPTION 'FAIL student invoked admin grading RPC';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Administrator access required to grade submissions' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   only administrators can grade submissions';
+END $$;
 SELECT pg_temp.expect('active: cannot read unassigned lecture', pg_temp.n($$SELECT id FROM public.faculty_lectures WHERE course_id IS NULL$$), 0);
 RESET ROLE;
 
@@ -176,6 +215,20 @@ UPDATE public.enrollments
 SET status = 'active', decision_note = 'Approved after eligibility review'
 WHERE user_id = '00000000-0000-0000-0000-0000000000e1'
   AND course_id = '00000000-0000-0000-0000-0000000000c1';
+DO $$
+DECLARE _graded public.submissions%ROWTYPE;
+BEGIN
+  _graded := public.grade_submission(
+    (SELECT id FROM public.submissions
+     WHERE user_id = '00000000-0000-0000-0000-0000000000e2'
+       AND assignment_id = '00000000-0000-0000-0000-0000000000b1'),
+    85,
+    'Good work'
+  );
+  IF _graded.status <> 'graded' OR _graded.grade <> 85 OR _graded.feedback <> 'Good work' THEN
+    RAISE EXCEPTION 'FAIL administrator grading RPC did not record the grade';
+  END IF;
+END $$;
 RESET ROLE;
 
 SELECT pg_temp.expect('approval: reviewer audit recorded',
