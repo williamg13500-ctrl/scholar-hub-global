@@ -88,27 +88,23 @@ export const useCatalog = () =>
   useQuery({
     queryKey: ["academy", "catalog"],
     queryFn: async () => {
-      const [{ data: courses, error }, { data: lessons, error: le }] = await Promise.all([
+      const [{ data: courses, error }, { data: summary, error: summaryError }] = await Promise.all([
         db.from("courses").select("*").eq("status", "published").order("subject").order("order_index"),
-        db.from("lessons").select("id, course_id, estimated_minutes, is_published"),
+        db.rpc("course_teaching_summary"),
       ]);
       if (error) throw error;
-      if (le) throw le;
-      const byCourse = new Map<string, { lessons: number; minutes: number }>();
-      for (const l of (lessons ?? [])) {
-        if (!l.is_published) continue;
-        const cur = byCourse.get(l.course_id) ?? { lessons: 0, minutes: 0 };
-        cur.lessons += 1;
-        cur.minutes += l.estimated_minutes ?? 0;
-        byCourse.set(l.course_id, cur);
-      }
+      if (summaryError) throw summaryError;
+      const byCourse = new Map((summary ?? []).map((row) => [row.course_id, row]));
       return ((courses ?? []) as AcademyCourse[])
-        .map((c) => ({
-          ...c,
-          lessonCount: byCourse.get(c.id)?.lessons ?? 0,
-          totalMinutes: byCourse.get(c.id)?.minutes ?? c.estimated_minutes ?? 0,
-        }))
-        .filter((c) => c.lessonCount > 0);
+        .map((course) => {
+          const aggregate = byCourse.get(course.id);
+          return {
+            ...course,
+            lessonCount: aggregate?.lesson_count ?? 0,
+            totalMinutes: aggregate?.total_minutes ?? course.estimated_minutes ?? 0,
+          };
+        })
+        .filter((course) => course.lessonCount > 0);
     },
     staleTime: 60 * 1000,
   });
