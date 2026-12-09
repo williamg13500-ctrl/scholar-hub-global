@@ -58,8 +58,13 @@ BEGIN
 
   SELECT count(*) INTO _quiz_count
   FROM public.quizzes q WHERE q.lesson_id = _lesson_id;
-  IF _quiz_id IS NULL AND _quiz_count <> 1 THEN
-    RAISE EXCEPTION 'Specify a quiz ID for this lesson';
+  IF _quiz_id IS NULL THEN
+    IF _quiz_count <> 1 THEN
+      RAISE EXCEPTION 'Specify a quiz ID for this lesson';
+    END IF;
+    SELECT q.id INTO _quiz_id
+    FROM public.quizzes q
+    WHERE q.lesson_id = _lesson_id;
   END IF;
 
   SELECT q.id, COALESCE(q.passing_score, 70), q.max_attempts_per_day
