@@ -72,6 +72,16 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
 
+-- Stub for the live internal helper. The staged approval migration must revoke
+-- client execution because it accepts arbitrary user/course identifiers.
+CREATE FUNCTION public.recalc_course_progress(_user_id uuid, _course_id uuid)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $
+BEGIN
+  RETURN;
+END;
+$;
+GRANT EXECUTE ON FUNCTION public.recalc_course_progress(uuid, uuid) TO PUBLIC;
+
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.modules ENABLE ROW LEVEL SECURITY;
