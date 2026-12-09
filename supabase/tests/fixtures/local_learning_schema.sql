@@ -7,6 +7,7 @@ CREATE ROLE authenticated NOLOGIN;
 CREATE ROLE service_role NOLOGIN BYPASSRLS;
 
 CREATE SCHEMA auth;
+CREATE TABLE auth.users (id uuid PRIMARY KEY);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT NULLIF(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid
 $$;
@@ -25,6 +26,12 @@ CREATE TABLE public.quizzes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), less
 CREATE TABLE public.quiz_questions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), lesson_id uuid NOT NULL, quiz_id uuid REFERENCES public.quizzes(id), question text NOT NULL, options jsonb NOT NULL DEFAULT '[]',
   correct_answer integer NOT NULL, explanation text, order_index integer NOT NULL DEFAULT 0, question_type text NOT NULL DEFAULT 'single', created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE public.enrollments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, course_id uuid NOT NULL REFERENCES public.courses(id));
+CREATE TABLE public.faculty_lectures (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  course_id uuid REFERENCES public.courses(id),
+  published boolean NOT NULL DEFAULT false
+);
 CREATE TABLE public.quiz_attempts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, lesson_id uuid NOT NULL, quiz_id uuid, answers jsonb NOT NULL, score integer NOT NULL, total integer NOT NULL, percent integer NOT NULL, passed boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 
 -- Legacy broad table grants (the live project predates explicit grants).
@@ -46,6 +53,7 @@ ALTER TABLE public.lesson_resources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quizzes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quiz_questions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.enrollments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.faculty_lectures ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quiz_attempts ENABLE ROW LEVEL SECURITY;
 
 -- Live policies, copied as they were read on 2026-12-08.
@@ -69,6 +77,8 @@ CREATE POLICY "Admins manage quiz questions insert" ON public.quiz_questions FOR
 CREATE POLICY "Admins manage quiz questions update" ON public.quiz_questions FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 CREATE POLICY "Admins manage quiz questions delete" ON public.quiz_questions FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 CREATE POLICY "Users can view own enrollments" ON public.enrollments FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Anyone reads published lectures" ON public.faculty_lectures FOR SELECT TO anon, authenticated USING (published = true);
+CREATE POLICY "Admins read all lectures" ON public.faculty_lectures FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 CREATE POLICY "Users can enroll themselves" ON public.enrollments FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Users view own quiz attempts" ON public.quiz_attempts FOR SELECT USING (auth.uid() = user_id);
 
