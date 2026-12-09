@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the staged learning-access migration and its tests against a THROWAWAY
+# Runs the production learning-access migrations and its tests against a THROWAWAY
 # local Postgres cluster created under a temp folder. It never connects to the
 # real backend: every PG* variable is cleared and only a local socket is used.
 set -euo pipefail
@@ -16,21 +16,21 @@ pg_ctl -D "$WORK/data" -o "-c listen_addresses='' -k $WORK -p $PORT" -w -l "$WOR
 run() { psql -X -q -v ON_ERROR_STOP=1 -h "$WORK" -p "$PORT" -U postgres -d postgres "$@"; }
 
 run -f "$ROOT/supabase/tests/fixtures/local_learning_schema.sql"
-run -f "$ROOT/supabase/migrations_staged/001_secure_learning_rls.sql"
+run -f "$ROOT/supabase/migrations/20261209090000_secure_learning_rls.sql"
 # Applying twice proves the migration is safe to re-run.
-run -f "$ROOT/supabase/migrations_staged/001_secure_learning_rls.sql"
+run -f "$ROOT/supabase/migrations/20261209090000_secure_learning_rls.sql"
 run -f "$ROOT/supabase/tests/01_learning_rls.sql"
 
 # Approval lifecycle must be installed before lecture RLS because it replaces
 # is_enrolled_in_course() with an active-status check.
-run -f "$ROOT/supabase/migrations_staged/005_approval_required_enrollment.sql"
-run -f "$ROOT/supabase/migrations_staged/005_approval_required_enrollment.sql"
-run -f "$ROOT/supabase/migrations_staged/002_server_authoritative_quizzes.sql"
-run -f "$ROOT/supabase/migrations_staged/002_server_authoritative_quizzes.sql"
-run -f "$ROOT/supabase/migrations_staged/004_lectures_signed_in_only.sql"
-run -f "$ROOT/supabase/migrations_staged/004_lectures_signed_in_only.sql"
-run -f "$ROOT/supabase/migrations_staged/006_active_enrollment_coursework_rls.sql"
-run -f "$ROOT/supabase/migrations_staged/006_active_enrollment_coursework_rls.sql"
-run -f "$ROOT/supabase/migrations_staged/007_server_authoritative_assignment_submissions.sql"
-run -f "$ROOT/supabase/migrations_staged/007_server_authoritative_assignment_submissions.sql"
+run -f "$ROOT/supabase/migrations/20261209090100_approval_required_enrollment.sql"
+run -f "$ROOT/supabase/migrations/20261209090100_approval_required_enrollment.sql"
+run -f "$ROOT/supabase/migrations/20261209090200_server_authoritative_quizzes.sql"
+run -f "$ROOT/supabase/migrations/20261209090200_server_authoritative_quizzes.sql"
+run -f "$ROOT/supabase/migrations/20261209090300_lectures_signed_in_only.sql"
+run -f "$ROOT/supabase/migrations/20261209090300_lectures_signed_in_only.sql"
+run -f "$ROOT/supabase/migrations/20261209090400_active_enrollment_coursework_rls.sql"
+run -f "$ROOT/supabase/migrations/20261209090400_active_enrollment_coursework_rls.sql"
+run -f "$ROOT/supabase/migrations/20261209090500_server_authoritative_assignment_submissions.sql"
+run -f "$ROOT/supabase/migrations/20261209090500_server_authoritative_assignment_submissions.sql"
 run -f "$ROOT/supabase/tests/02_enrollment_approval_rls.sql"
