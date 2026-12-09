@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import LessonQuizRunner from "@/components/LessonQuiz";
 import LessonTutor from "@/components/LessonTutor";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useUserRole";
 import {
   useCourseDetail,
   useLessonDetail,
@@ -29,6 +30,7 @@ import {
 const LessonPage = () => {
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
   const { user, loading } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
 
   const courseQuery = useCourseDetail(courseId);
@@ -60,7 +62,8 @@ const LessonPage = () => {
   const quiz = lessonData?.quiz ?? null;
   const quizPassed = lessonData?.quizPassed ?? false;
   const completed = lessonData?.completed ?? false;
-  const isEnrolled = !!courseData?.enrollment;
+  const enrollmentStatus = courseData?.enrollment?.status ?? null;
+  const isEnrolled = enrollmentStatus === "active" || isAdmin;
   const canComplete = isEnrolled && (!quiz || quizPassed);
 
   const handleEnroll = async () => {
@@ -139,7 +142,11 @@ const LessonPage = () => {
           </div>
         ) : !lessonData?.lesson || !courseData ? (
           <div className="gradient-card rounded-xl border border-border/50 p-6 text-muted-foreground">
-            This lesson does not exist or is not published.
+            {courseData?.enrollment?.status === "pending"
+              ? "Your enrollment request is awaiting administrator approval. Lecture content remains locked until approval."
+              : courseData?.enrollment?.status
+                ? `Your enrollment is ${courseData.enrollment.status}. Lecture content is unavailable for this status.`
+                : "This lesson does not exist or is not published. Request course enrollment before opening lesson content."}
           </div>
         ) : (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
