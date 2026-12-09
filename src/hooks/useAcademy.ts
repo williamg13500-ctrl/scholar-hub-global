@@ -317,6 +317,7 @@ export const useTouchLesson = () => {
   const { user } = useAuth();
   return useMutation({
     mutationFn: async ({ lessonId, courseId }: { lessonId: string; courseId: string }) => {
+      void courseId; // Retained for existing callers; enrollment rows are no longer mutated here.
       if (!user) return;
       const { error: progressErr } = await db.from("lesson_progress").upsert(
         { user_id: user.id, lesson_id: lessonId, last_opened_at: new Date().toISOString() },
