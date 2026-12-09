@@ -195,7 +195,57 @@ SELECT pg_temp.expect('active: own lesson only', pg_temp.n('SELECT id FROM publi
 SELECT pg_temp.expect('active: own assignments only', pg_temp.n('SELECT id FROM public.assignments'), 1);
 SELECT pg_temp.expect('active: own quiz question view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 1);
 SELECT pg_temp.expect('active: base answer table hidden', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 0);
-SELECT pg_temp.expect('active: quiz grading succeeds', (public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb) ->> 'percent')::integer, 100);
+DO $
+DECLARE _result jsonb;
+BEGIN
+  BEGIN
+    PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[2]'::jsonb);
+    RAISE EXCEPTION 'FAIL out-of-range quiz answer was accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Answer index out of range at position 0' THEN RAISE; END IF;
+    RAISE NOTICE 'ok   quiz answer index is range-checked';
+  END;
+
+  BEGIN
+    PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1,0]'::jsonb);
+    RAISE EXCEPTION 'FAIL mismatched quiz answer count was accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Answer count does not match the configured quiz' THEN RAISE; END IF;
+    RAISE NOTICE 'ok   quiz answer count is validated';
+  END;
+
+  _result := public.grade_quiz('00000000-0000-0000-0000-000000000011', '[0]'::jsonb);
+  IF COALESCE((_result ->> 'passed')::boolean, true)
+     OR COALESCE((_result ->> 'answers_revealed')::boolean, true)
+     OR (_result -> 'questions' -> 0 ->> 'correct_answer') IS NOT NULL
+     OR (_result ->> 'attempts_remaining')::integer <> 2 THEN
+    RAISE EXCEPTION 'FAIL first failed attempt revealed the answer key or miscounted attempts: %', _result;
+  END IF;
+  RAISE NOTICE 'ok   failed quiz attempt hides answer key';
+
+  _result := public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb);
+  IF NOT COALESCE((_result ->> 'passed')::boolean, false)
+     OR NOT COALESCE((_result ->> 'answers_revealed')::boolean, false)
+     OR (_result -> 'questions' -> 0 ->> 'correct_answer')::integer <> 1 THEN
+    RAISE EXCEPTION 'FAIL passing quiz attempt did not reveal answer key: %', _result;
+  END IF;
+  RAISE NOTICE 'ok   passing quiz attempt reveals answer key';
+
+  _result := public.grade_quiz('00000000-0000-0000-0000-000000000011', '[0]'::jsonb);
+  IF NOT COALESCE((_result ->> 'answers_revealed')::boolean, false)
+     OR (_result ->> 'attempts_remaining')::integer <> 0 THEN
+    RAISE EXCEPTION 'FAIL final allowed attempt did not reveal answers: %', _result;
+  END IF;
+  RAISE NOTICE 'ok   final allowed quiz attempt reveals answer key';
+
+  BEGIN
+    PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb);
+    RAISE EXCEPTION 'FAIL quiz attempt cap was bypassed';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Attempt limit reached. Try again later.' THEN RAISE; END IF;
+    RAISE NOTICE 'ok   rolling quiz attempt cap is enforced';
+  END;
+END $;
 DO $$
 BEGIN
   INSERT INTO public.submissions (user_id, assignment_id, status, submitted_at)
