@@ -45,6 +45,7 @@ export const lectureSchema = z.object({
   summary: z.string().trim().min(20, "Summary must be at least 20 characters").max(600),
   topic: z.string().trim().min(2, "Topic is required").max(80),
   faculty_id: z.string().uuid().nullable(),
+  course_id: z.string().uuid().nullable(),
   video_url: optionalUrl,
   source_url: optionalUrl,
   license: z
@@ -54,6 +55,10 @@ export const lectureSchema = z.object({
     .transform((v) => (v === "" ? null : v)),
   duration_minutes: z.number().int().min(1).max(600).nullable(),
   published: z.boolean(),
+}).superRefine((lecture, ctx) => {
+  if (lecture.published && !lecture.course_id) {
+    ctx.addIssue({ code: "custom", path: ["course_id"], message: "Choose a course before publishing this lecture" });
+  }
 });
 export type LectureInput = z.infer<typeof lectureSchema>;
 
