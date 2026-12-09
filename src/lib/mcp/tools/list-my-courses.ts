@@ -4,6 +4,7 @@ import { supabaseForUser } from "../supabase";
 interface EnrolledCourseRow {
   course_id: string;
   progress: number | null;
+  status: string;
   enrolled_at: string;
   completed_at: string | null;
   courses: { title?: string; catalog_code?: string | null; level?: string | null } | null;
@@ -20,7 +21,7 @@ export default defineTool({
     const db = supabaseForUser(ctx);
     const { data, error } = await db
       .from("enrollments")
-      .select("course_id, progress, enrolled_at, completed_at, courses(title, catalog_code, level)")
+      .select("course_id, progress, enrolled_at, completed_at, status, courses(title, catalog_code, level)")
       .eq("user_id", ctx.getUserId()!)
       .order("enrolled_at", { ascending: false })
       .limit(100);
@@ -30,13 +31,14 @@ export default defineTool({
       title: String(e.courses?.title ?? "Untitled course"),
       code: e.courses?.catalog_code ? String(e.courses.catalog_code) : null,
       level: e.courses?.level ? String(e.courses.level) : null,
-      progress_percent: Number(e.progress ?? 0),
+      status: String(e.status ?? "unknown"),
+      progress_percent: e.status === "active" ? Number(e.progress ?? 0) : 0,
       enrolled_at: String(e.enrolled_at),
       completed_at: e.completed_at ? String(e.completed_at) : null,
     }));
     const text = courses.length
       ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.progress_percent}%${c.completed_at ? " — completed" : ""}`).join("\n")
-      : "You are not enrolled in any courses yet.";
+      : "You have no course enrollment requests yet.";
     return { content: [{ type: "text", text }], structuredContent: { courses } };
   },
 });
