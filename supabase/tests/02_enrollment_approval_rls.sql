@@ -93,33 +93,34 @@ BEGIN
   INSERT INTO public.enrollments (user_id, course_id, status)
   VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000c2', 'active');
   RAISE EXCEPTION 'FAIL student inserted an active enrollment';
-EXCEPTION WHEN insufficient_privilege THEN
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'New enrollment requests must begin as pending' THEN RAISE; END IF;
   RAISE NOTICE 'ok   student cannot insert active enrollment';
-END $;
-DO $
+END $$;
+DO $$
 BEGIN
   PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb);
   RAISE EXCEPTION 'FAIL pending student graded a quiz';
 EXCEPTION WHEN raise_exception THEN
   IF SQLERRM <> 'Administrator approval is required before taking this quiz' THEN RAISE; END IF;
   RAISE NOTICE 'ok   pending student cannot grade quiz';
-END $;
-DO $
+END $$;
+DO $$
 BEGIN
   INSERT INTO public.submissions (user_id, assignment_id, status)
   VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000b1', 'draft');
   RAISE EXCEPTION 'FAIL pending student submitted coursework';
 EXCEPTION WHEN insufficient_privilege THEN
   RAISE NOTICE 'ok   pending student cannot submit coursework';
-END $;
-DO $
+END $$;
+DO $$
 BEGIN
   INSERT INTO public.lesson_progress (user_id, lesson_id)
   VALUES (auth.uid(), '00000000-0000-0000-0000-000000000011');
   RAISE EXCEPTION 'FAIL pending student created lesson progress';
 EXCEPTION WHEN insufficient_privilege THEN
   RAISE NOTICE 'ok   pending student cannot create lesson progress';
-END $;
+END $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -162,7 +163,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
 SELECT pg_temp.expect('admin: all lectures including unassigned drafts', pg_temp.n('SELECT id FROM public.faculty_lectures'), 3);
-DO $
+DO $$
 BEGIN
   UPDATE public.faculty_lectures
   SET published = true
@@ -170,7 +171,7 @@ BEGIN
   RAISE EXCEPTION 'FAIL published lecture without course was allowed';
 EXCEPTION WHEN check_violation THEN
   RAISE NOTICE 'ok   cannot publish lecture without course assignment';
-END $;
+END $$;
 UPDATE public.enrollments
 SET status = 'active', decision_note = 'Approved after eligibility review'
 WHERE user_id = '00000000-0000-0000-0000-0000000000e1'
