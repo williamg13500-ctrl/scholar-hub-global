@@ -37,7 +37,7 @@ export default defineTool({
       completed_at: e.completed_at ? String(e.completed_at) : null,
     }));
     const text = courses.length
-      ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.progress_percent}%${c.completed_at ? " — completed" : ""}`).join("\n")
+      ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.status === "active" ? `${c.progress_percent}%${c.completed_at ? " — completed" : ""}` : c.status === "pending" ? "awaiting administrator approval — lectures are locked" : c.status}`).join("\n")
       : "You have no course enrollment requests yet.";
     return { content: [{ type: "text", text }], structuredContent: { courses } };
   },
