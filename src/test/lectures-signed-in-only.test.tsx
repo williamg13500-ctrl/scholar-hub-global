@@ -94,7 +94,7 @@ describe("staged migration 004: standalone lectures are signed-in only", () => {
   const statements = sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
 
   it("is staged, not a live migration, and carries the not-applied header", () => {
-    expect(sql.split("\n")[1]).toBe(
+    expect(sql.split("\n")[0]).toBe(
       "-- STAGED SECURITY MIGRATION — apply only after 005_approval_required_enrollment.sql.",
     );
     expect(existsSync(join(process.cwd(), "supabase/migrations/004_lectures_signed_in_only.sql"))).toBe(false);
