@@ -87,7 +87,7 @@ END $$;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO anon, authenticated;
 
 -- Internal progress recalculation must never be exposed as a client RPC.
-DO $
+DO $$
 BEGIN
   IF has_function_privilege('anon', 'public.recalc_course_progress(uuid, uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'FAIL anon can execute internal progress recalculation';
@@ -99,7 +99,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL service_role cannot execute internal progress recalculation';
   END IF;
   RAISE NOTICE 'ok   progress recalculation is service-role only';
-END $;
+END $$;
 
 -- Anonymous visitors cannot read standalone lectures or lesson bodies.
 SET LOCAL ROLE anon;
