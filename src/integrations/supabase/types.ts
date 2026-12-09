@@ -434,6 +434,7 @@ export type Database = {
           created_at: string
           duration_minutes: number | null
           faculty_id: string | null
+          course_id: string | null
           id: string
           license: string | null
           published: boolean
@@ -449,6 +450,7 @@ export type Database = {
           created_at?: string
           duration_minutes?: number | null
           faculty_id?: string | null
+          course_id?: string | null
           id?: string
           license?: string | null
           published?: boolean
@@ -476,6 +478,13 @@ export type Database = {
           video_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "faculty_lectures_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "faculty_lectures_faculty_id_fkey"
             columns: ["faculty_id"]
