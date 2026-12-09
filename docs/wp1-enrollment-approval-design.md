@@ -32,7 +32,7 @@ The local PostgreSQL integration harness applies these exact files in this order
 
 ## Production audit findings (2026-12-09)
 
-- The live database still has the legacy enrollment schema and public content policies; none of the six migrations is applied.
+- The live database still has the legacy enrollment schema and public content policies; none of the six migrations is applied. The repository also has a separate pending governance migration (20261129090000) absent from production; resolve its scope before using an apply-all-pending migration command.
 - There is one existing JavaScript Essentials enrollment from 2026-08-28 with no progress recorded. Eligibility has not been established.
 - Migration 005 intentionally backfills existing enrollments to `pending`. Do not auto-activate the existing row; an administrator should approve it only after confirming eligibility.
 - The production `faculty_lectures` table currently has zero rows, so there are no existing lectures to map to a course.
