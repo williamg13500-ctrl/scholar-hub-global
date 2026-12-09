@@ -27,5 +27,5 @@ CREATE POLICY "Active students read published lectures"
     public.has_role(auth.uid(), 'admin'::public.app_role)
     OR (published = true AND course_id IS NOT NULL AND public.is_enrolled_in_course(course_id))
   );
-REVOKE SELECT ON public.faculty_lectures FROM anon;
+REVOKE SELECT ON public.faculty_lectures FROM PUBLIC, anon;
 COMMIT;
