@@ -29,6 +29,11 @@ CREATE POLICY "Active students submit their own work"
   TO authenticated
   WITH CHECK (
     auth.uid() = user_id
+    AND status = 'draft'
+    AND grade IS NULL
+    AND feedback IS NULL
+    AND graded_at IS NULL
+    AND submitted_at IS NULL
     AND EXISTS (
       SELECT 1
       FROM public.assignments a
@@ -61,6 +66,9 @@ CREATE POLICY "Active students update own draft submissions"
     auth.uid() = user_id
     AND status = 'draft'
     AND grade IS NULL
+    AND feedback IS NULL
+    AND graded_at IS NULL
+    AND submitted_at IS NULL
     AND EXISTS (
       SELECT 1
       FROM public.assignments a
