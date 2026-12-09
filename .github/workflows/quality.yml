@@ -40,6 +40,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Run shared Scholars AI Deno tests
         run: deno test --allow-env supabase/functions/_shared/scholars-ai/engine.test.ts
+      - name: Type-check changed Supabase Edge Functions
+        run: deno check supabase/functions/chat/index.ts supabase/functions/mcp/index.ts
       - name: Install PostgreSQL server for local RLS tests
         run: |
           sudo apt-get update
