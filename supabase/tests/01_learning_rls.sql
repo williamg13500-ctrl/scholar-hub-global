@@ -36,12 +36,12 @@ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN
   RETURN -1; -- no table privilege at all
 END $$;
-CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $
+CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   IF _got IS DISTINCT FROM _want THEN RAISE EXCEPTION 'FAIL %: got %, want %', _label, _got, _want; END IF;
   RAISE NOTICE 'ok   %', _label;
-END $;
-CREATE FUNCTION pg_temp.expect_error(_label text, _sql text, _want text) RETURNS void LANGUAGE plpgsql AS $
+END $$;
+CREATE FUNCTION pg_temp.expect_error(_label text, _sql text, _want text) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE _actual text;
 BEGIN
   BEGIN
@@ -55,11 +55,11 @@ BEGIN
     RAISE EXCEPTION 'FAIL %: got error %, want %', _label, _actual, _want;
   END;
   RAISE EXCEPTION 'FAIL %: expected error % but statement succeeded', _label, _want;
-END $;
+END $$;
 CREATE FUNCTION pg_temp.expect_quiz_result(
   _label text, _result jsonb, _passed boolean, _revealed boolean,
   _answer integer, _remaining integer
-) RETURNS void LANGUAGE plpgsql AS $
+) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE _actual_answer text;
 BEGIN
   IF (_result ->> 'passed')::boolean IS DISTINCT FROM _passed THEN
@@ -80,7 +80,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL %: remaining attempts were unexpected: %', _label, _result;
   END IF;
   RAISE NOTICE 'ok   %', _label;
-END $;
+END $$;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO anon, authenticated;
 
 -- ---- Visitor (anon) -------------------------------------------------------
