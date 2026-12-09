@@ -36,14 +36,22 @@ CREATE TABLE public.assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id uuid NOT NULL REFERENCES public.courses(id),
   title text NOT NULL,
-  published boolean NOT NULL DEFAULT false
+  published boolean NOT NULL DEFAULT false,
+  max_points integer NOT NULL DEFAULT 100
 );
 CREATE TABLE public.submissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,
   assignment_id uuid NOT NULL REFERENCES public.assignments(id),
+  content text NOT NULL DEFAULT '',
+  file_url text,
   status text NOT NULL DEFAULT 'draft',
-  grade numeric
+  submitted_at timestamptz,
+  grade numeric,
+  feedback text,
+  graded_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE public.lesson_progress (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
