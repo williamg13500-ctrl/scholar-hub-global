@@ -160,8 +160,15 @@ SELECT pg_temp.expect('active: own assignments only', pg_temp.n('SELECT id FROM 
 SELECT pg_temp.expect('active: own quiz question view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 1);
 SELECT pg_temp.expect('active: base answer table hidden', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 0);
 SELECT pg_temp.expect('active: quiz grading succeeds', (public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb) ->> 'percent')::integer, 100);
-INSERT INTO public.submissions (user_id, assignment_id, status)
-VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000b1', 'draft');
+DO $
+BEGIN
+  INSERT INTO public.submissions (user_id, assignment_id, status, submitted_at)
+  VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000b1', 'submitted', now());
+  RAISE EXCEPTION 'FAIL student directly inserted a submitted record';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Use the secure submission RPC for final submission and grading' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   student cannot insert a finalized submission directly';
+END $;
 INSERT INTO public.lesson_progress (user_id, lesson_id)
 VALUES (auth.uid(), '00000000-0000-0000-0000-000000000011');
 DO $$
@@ -172,17 +179,17 @@ BEGIN
     RAISE EXCEPTION 'FAIL secure submit RPC did not finalize the draft';
   END IF;
 END $$;
-DO $$
+DO $
+DECLARE _changed integer;
 BEGIN
   UPDATE public.submissions
   SET status = 'graded', grade = 100
   WHERE user_id = auth.uid()
     AND assignment_id = '00000000-0000-0000-0000-0000000000b1';
-  RAISE EXCEPTION 'FAIL student directly graded a submission';
-EXCEPTION WHEN raise_exception THEN
-  IF SQLERRM <> 'Use the secure submission RPC for final submission and grading' THEN RAISE; END IF;
+  GET DIAGNOSTICS _changed = ROW_COUNT;
+  IF _changed <> 0 THEN RAISE EXCEPTION 'FAIL student directly graded a submission'; END IF;
   RAISE NOTICE 'ok   student cannot directly finalize or grade a submission';
-END $$;
+END $;
 DO $$
 BEGIN
   PERFORM public.grade_submission(
@@ -215,7 +222,18 @@ UPDATE public.enrollments
 SET status = 'active', decision_note = 'Approved after eligibility review'
 WHERE user_id = '00000000-0000-0000-0000-0000000000e1'
   AND course_id = '00000000-0000-0000-0000-0000000000c1';
-DO $$
+DO $
+BEGIN
+  UPDATE public.submissions
+  SET grade = 100, status = 'graded', graded_at = now()
+  WHERE user_id = '00000000-0000-0000-0000-0000000000e2'
+    AND assignment_id = '00000000-0000-0000-0000-0000000000b1';
+  RAISE EXCEPTION 'FAIL admin direct grading bypassed RPC';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Use the secure submission RPC for final submission and grading' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   administrator grading transitions require the RPC';
+END $;
+DO $
 DECLARE _graded public.submissions%ROWTYPE;
 BEGIN
   _graded := public.grade_submission(
