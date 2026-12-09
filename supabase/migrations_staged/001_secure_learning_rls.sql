@@ -98,7 +98,17 @@ REVOKE ALL ON public.quizzes FROM anon;
 -- Step 5. quiz_questions: the base table holds correct answers, so students
 --         never read it. Admins may read it (they already write it).
 -- ---------------------------------------------------------------------------
+-- A prior migration granted prompt-column reads to every signed-in user and
+-- left an unrestricted SELECT policy in place. Remove both; table-level
+-- SELECT is re-granted only to authenticated users and RLS limits it to admins.
+DROP POLICY IF EXISTS "Anyone can view quiz question prompts" ON public.quiz_questions;
+DROP POLICY IF EXISTS "Anyone can view quiz questions" ON public.quiz_questions;
 DROP POLICY IF EXISTS "Admins view quiz questions" ON public.quiz_questions;
+
+REVOKE SELECT (id, quiz_id, lesson_id, question, question_type, options, order_index, created_at)
+  ON public.quiz_questions FROM anon, authenticated;
+REVOKE ALL ON public.quiz_questions FROM anon;
+GRANT SELECT ON public.quiz_questions TO authenticated;
 
 CREATE POLICY "Admins view quiz questions"
   ON public.quiz_questions
