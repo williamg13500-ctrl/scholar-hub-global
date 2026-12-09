@@ -293,12 +293,34 @@ export const useEnrollInCourse = () => {
   return useMutation({
     mutationFn: async (courseId: string) => {
       if (!user) throw new Error("Sign in to enroll");
-      const { error } = await db
-        .from("enrollments")
-        .insert({ user_id: user.id, course_id: courseId })
-        .select()
+
+      const readExisting = () => db.from("enrollments")
+        .select("status")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
         .maybeSingle();
-      if (error && !error.message?.includes("duplicate")) throw error;
+      const { data: existing, error: lookupError } = await readExisting();
+      if (lookupError) throw lookupError;
+
+      if (existing) {
+        if (existing.status === "pending" || existing.status === "active") {
+          return { status: existing.status, alreadyRequested: true };
+        }
+        throw new Error(`Your existing enrollment is ${existing.status}. Contact an administrator if you need it reviewed again.`);
+      }
+
+      const { error } = await db.from("enrollments")
+        .insert({ user_id: user.id, course_id: courseId });
+      if (error?.code === "23505") {
+        // A second tab may have submitted between the lookup and insert.
+        const { data: duplicate, error: duplicateError } = await readExisting();
+        if (duplicateError) throw duplicateError;
+        if (duplicate && (duplicate.status === "pending" || duplicate.status === "active")) {
+          return { status: duplicate.status, alreadyRequested: true };
+        }
+      }
+      if (error) throw error;
+      return { status: "pending", alreadyRequested: false };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["academy"] });
