@@ -63,9 +63,15 @@ const CourseDetailPage = () => {
   const handleEnroll = async () => {
     if (!data) return;
     try {
-      await enroll.mutateAsync(data.course.id);
+      const result = await enroll.mutateAsync(data.course.id);
       await query.refetch();
-      toast.success("Request submitted — lectures unlock after administrator approval.");
+      if (result.alreadyRequested) {
+        toast.success(result.status === "active"
+          ? "Your enrollment is already approved."
+          : "Your enrollment request is already pending administrator approval.");
+      } else {
+        toast.success("Request submitted — lectures unlock after administrator approval.");
+      }
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not enroll");
     }
