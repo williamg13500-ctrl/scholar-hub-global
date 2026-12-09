@@ -79,11 +79,12 @@ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN
   RETURN -1;
 END $$;
-CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $
+CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $fn$
 BEGIN
   IF _got IS DISTINCT FROM _want THEN RAISE EXCEPTION 'FAIL %: got %, want %', _label, _got, _want; END IF;
   RAISE NOTICE 'ok   %', _label;
-END $;
+END $fn$;
+
 CREATE FUNCTION pg_temp.expect_error(_label text, _sql text, _want text) RETURNS void LANGUAGE plpgsql AS $fn$
 DECLARE _actual text;
 BEGIN
