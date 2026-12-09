@@ -40,10 +40,11 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Run shared Scholars AI Deno tests
         run: deno test --allow-env supabase/functions/_shared/scholars-ai/engine.test.ts
-      - name: Install PostgreSQL for local RLS tests
+      - name: Install PostgreSQL server for local RLS tests
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql
+          PG_MAJOR="$(pg_config --version | awk '{print $2}' | cut -d. -f1)"
+          sudo apt-get install -y "postgresql-${PG_MAJOR}"
       - name: Run staged enrollment and lecture RLS integration tests
         run: |
           echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
