@@ -47,7 +47,9 @@ jobs:
           sudo apt-get install -y "postgresql-${PG_MAJOR}"
       - name: Run staged enrollment and lecture RLS integration tests
         run: |
-          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+          PG_BIN="$(pg_config --bindir)"
+          echo "$PG_BIN" >> "$GITHUB_PATH"
+          export PATH="$PG_BIN:$PATH"
           bash scripts/staging/run-local-rls-tests.sh
       - name: Run lint with zero warnings
         run: bun run lint -- --max-warnings=0
