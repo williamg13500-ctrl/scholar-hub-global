@@ -12,7 +12,7 @@ interface AssignmentRow {
   due_date: string | null;
   max_points: number;
   course_id: string;
-  courses: { title?: string } | null;
+  courses: { title?: string } | { title?: string }[] | null;
 }
 
 interface SubmissionRow {
@@ -44,10 +44,11 @@ export default defineTool({
     const byId = new Map(((subs ?? []) as SubmissionRow[]).map((s) => [s.assignment_id, s]));
     const assignments = ((asg ?? []) as AssignmentRow[]).map((a) => {
       const s = byId.get(a.id);
+      const course = Array.isArray(a.courses) ? a.courses[0] : a.courses;
       return {
         assignment_id: String(a.id),
         title: String(a.title),
-        course: String(a.courses?.title ?? ""),
+        course: String(course?.title ?? ""),
         due_date: a.due_date ? String(a.due_date) : null,
         max_points: Number(a.max_points),
         status: s ? String(s.status) : "not started",
