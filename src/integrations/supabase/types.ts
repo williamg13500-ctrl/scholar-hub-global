@@ -384,6 +384,11 @@ export type Database = {
           id: string
           last_lesson_id: string | null
           progress: number
+          status: string
+          requested_at: string
+          reviewed_by: string | null
+          reviewed_at: string | null
+          decision_note: string | null
           user_id: string
         }
         Insert: {
@@ -393,6 +398,11 @@ export type Database = {
           id?: string
           last_lesson_id?: string | null
           progress?: number
+          status?: string
+          requested_at?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          decision_note?: string | null
           user_id: string
         }
         Update: {
@@ -402,6 +412,11 @@ export type Database = {
           id?: string
           last_lesson_id?: string | null
           progress?: number
+          status?: string
+          requested_at?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          decision_note?: string | null
           user_id?: string
         }
         Relationships: [
