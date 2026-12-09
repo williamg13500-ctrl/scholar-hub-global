@@ -92,6 +92,11 @@ $function$;
 REVOKE ALL ON FUNCTION public.is_enrolled_in_course(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_enrolled_in_course(uuid) TO authenticated, service_role;
 
+-- Progress recalculation accepts an arbitrary user/course pair and is an internal
+-- helper for the SECURITY DEFINER certificate issuer, not a client RPC.
+REVOKE ALL ON FUNCTION public.recalc_course_progress(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.recalc_course_progress(uuid, uuid) TO service_role;
+
 -- Record the reviewing administrator whenever an approval state changes.
 CREATE OR REPLACE FUNCTION public.set_enrollment_review_audit()
 RETURNS trigger
