@@ -20,3 +20,11 @@ run -f "$ROOT/supabase/migrations_staged/001_secure_learning_rls.sql"
 # Applying twice proves the migration is safe to re-run.
 run -f "$ROOT/supabase/migrations_staged/001_secure_learning_rls.sql"
 run -f "$ROOT/supabase/tests/01_learning_rls.sql"
+
+# Approval lifecycle must be installed before lecture RLS because it replaces
+# is_enrolled_in_course() with an active-status check.
+run -f "$ROOT/supabase/migrations_staged/005_approval_required_enrollment.sql"
+run -f "$ROOT/supabase/migrations_staged/005_approval_required_enrollment.sql"
+run -f "$ROOT/supabase/migrations_staged/004_lectures_signed_in_only.sql"
+run -f "$ROOT/supabase/migrations_staged/004_lectures_signed_in_only.sql"
+run -f "$ROOT/supabase/tests/02_enrollment_approval_rls.sql"
