@@ -25,6 +25,21 @@ INSERT INTO public.faculty_lectures (id, title, course_id, published) VALUES
   ('00000000-0000-0000-0000-0000000000f1', 'Lecture A', '00000000-0000-0000-0000-0000000000c1', true),
   ('00000000-0000-0000-0000-0000000000f2', 'Lecture B', '00000000-0000-0000-0000-0000000000c2', true),
   ('00000000-0000-0000-0000-0000000000f3', 'Unassigned lecture', NULL, false);
+INSERT INTO public.quizzes (id, lesson_id, title) VALUES
+  ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-000000000011', 'Quiz A'),
+  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-000000000021', 'Quiz B');
+INSERT INTO public.quiz_questions (lesson_id, quiz_id, question, options, correct_answer, explanation) VALUES
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000d1', 'Question A?', '["no","yes"]', 1, 'A explanation'),
+  ('00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-0000000000d2', 'Question B?', '["no","yes"]', 1, 'B explanation');
+INSERT INTO public.assignments (id, course_id, title, published) VALUES
+  ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000c1', 'Assignment A', true),
+  ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000c2', 'Assignment B', true);
+INSERT INTO public.submissions (user_id, assignment_id, status) VALUES
+  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000b1', 'draft'),
+  ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000b1', 'draft');
+INSERT INTO public.lesson_progress (user_id, lesson_id) VALUES
+  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-000000000011'),
+  ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-000000000011');
 INSERT INTO public.enrollments (user_id, course_id, status) VALUES
   ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1', 'pending'),
   ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000c1', 'active'),
@@ -62,6 +77,9 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
 SELECT pg_temp.expect('pending: no lesson content', pg_temp.n('SELECT id FROM public.lessons'), 0);
 SELECT pg_temp.expect('pending: no standalone lecture', pg_temp.n('SELECT id FROM public.faculty_lectures'), 0);
+SELECT pg_temp.expect('pending: no assignments', pg_temp.n('SELECT id FROM public.assignments'), 0);
+SELECT pg_temp.expect('pending: no quiz questions', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 0);
+SELECT pg_temp.expect('pending: no lesson progress', pg_temp.n('SELECT id FROM public.lesson_progress'), 0);
 DO $$
 DECLARE _changed integer;
 BEGIN
@@ -77,7 +95,31 @@ BEGIN
   RAISE EXCEPTION 'FAIL student inserted an active enrollment';
 EXCEPTION WHEN insufficient_privilege THEN
   RAISE NOTICE 'ok   student cannot insert active enrollment';
-END $$;
+END $;
+DO $
+BEGIN
+  PERFORM public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb);
+  RAISE EXCEPTION 'FAIL pending student graded a quiz';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'Administrator approval is required before taking this quiz' THEN RAISE; END IF;
+  RAISE NOTICE 'ok   pending student cannot grade quiz';
+END $;
+DO $
+BEGIN
+  INSERT INTO public.submissions (user_id, assignment_id, status)
+  VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000b1', 'draft');
+  RAISE EXCEPTION 'FAIL pending student submitted coursework';
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'ok   pending student cannot submit coursework';
+END $;
+DO $
+BEGIN
+  INSERT INTO public.lesson_progress (user_id, lesson_id)
+  VALUES (auth.uid(), '00000000-0000-0000-0000-000000000011');
+  RAISE EXCEPTION 'FAIL pending student created lesson progress';
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'ok   pending student cannot create lesson progress';
+END $;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -105,6 +147,14 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
 SELECT pg_temp.expect('active: own lecture only', pg_temp.n('SELECT id FROM public.faculty_lectures'), 1);
 SELECT pg_temp.expect('active: own lesson only', pg_temp.n('SELECT id FROM public.lessons'), 1);
+SELECT pg_temp.expect('active: own assignments only', pg_temp.n('SELECT id FROM public.assignments'), 1);
+SELECT pg_temp.expect('active: own quiz question view', pg_temp.n('SELECT id FROM public.quiz_questions_public'), 1);
+SELECT pg_temp.expect('active: base answer table hidden', pg_temp.n('SELECT correct_answer FROM public.quiz_questions'), 0);
+SELECT pg_temp.expect('active: quiz grading succeeds', (public.grade_quiz('00000000-0000-0000-0000-000000000011', '[1]'::jsonb) ->> 'percent')::integer, 100);
+INSERT INTO public.submissions (user_id, assignment_id, status)
+VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000b1', 'draft');
+INSERT INTO public.lesson_progress (user_id, lesson_id)
+VALUES (auth.uid(), '00000000-0000-0000-0000-000000000011');
 SELECT pg_temp.expect('active: cannot read unassigned lecture', pg_temp.n($$SELECT id FROM public.faculty_lectures WHERE course_id IS NULL$$), 0);
 RESET ROLE;
 
