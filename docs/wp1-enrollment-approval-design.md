@@ -1,20 +1,13 @@
 # WP1 — Administrator-approved enrollment and lecture access
 
-**Status:** Draft committed to a feature branch. Not merged, not deployed, and not applied to Supabase.
+**Status:** Implemented on `feat/enrollment-approval-gates`; deployable migrations are tracked in `supabase/migrations/`. Not merged or deployed.
 
 ## Owner decision
+
 Enrollment requests require administrator approval before lectures or other protected learning content become visible. Self-enrollment is a request only; it never activates access.
 
-## Verified current state
-- `public.enrollments` has no status column.
-- It has a unique constraint on `(user_id, course_id)`.
-- Current policies allow users to insert, update, and delete their own enrollment rows.
-- The live database currently contains one enrollment row. Its eligibility has not been verified.
-- Existing lesson/resource/quiz policies use published content and/or enrollment existence, rather than an approved active state.
-- The staged `is_enrolled_in_course(uuid)` helper currently checks only that an enrollment row exists.
-- The current student enrollment hook inserts directly into `enrollments`.
+## Enrollment lifecycle
 
-## Proposed lifecycle
 - `pending`: request submitted; no protected learning access.
 - `active`: administrator approved; protected learning access granted.
 - `rejected`: declined; no access.
@@ -24,22 +17,32 @@ Enrollment requests require administrator approval before lectures or other prot
 
 Only administrators can change an enrollment's status. Students can read their own request and submit a pending request. They cannot update approval fields, self-activate, or delete the audit trail.
 
-## Draft migration
-`supabase/migrations_staged/005_approval_required_enrollment.sql` adds lifecycle/audit columns, replaces self-service update/delete policies, constrains student inserts to pending, adds an admin management policy, and changes `is_enrolled_in_course` to require `status = 'active'`.
+## Production migrations
 
-Existing rows are deliberately backfilled to `pending`. The one existing live enrollment must be reviewed and explicitly approved if eligible. Do not auto-activate it.
+The deployable migration sequence is:
 
-## Required follow-up before applying
-1. Update the student UI from direct enrollment insert to a request/pending state; add a clear admin approval queue and actions.
-2. Update every content gate and server function to require active enrollment. In particular, staged migration 002 currently checks enrollment existence directly inside `grade_quiz`; change it to use the active-enrollment helper.
-3. Replace public catalogue lesson/module/assignment-level queries with safe course-level metadata. Current `usePublishedTeaching.ts` queries lessons and modules.
-4. Review AI Tutor edge-function access, lesson route guards, assignment access, quiz attempts, MCP learning tools, and progress updates.
-5. Add tests for anonymous, authenticated non-enrolled, pending, active, rejected, suspended, withdrawn, completed, and administrator roles.
-6. Run local database tests in a non-root PostgreSQL environment; the earlier root-based `initdb` attempt did not verify the staged RLS suite.
-7. Reconcile existing enrollments with the owner before production migration.
+1. `20261209090000_secure_learning_rls.sql`
+2. `20261209090100_approval_required_enrollment.sql`
+3. `20261209090200_server_authoritative_quizzes.sql`
+4. `20261209090300_lectures_signed_in_only.sql`
+5. `20261209090400_active_enrollment_coursework_rls.sql`
+6. `20261209090500_server_authoritative_assignment_submissions.sql`
 
-## Safety notes
-- This is a staged draft only. It must not be applied to production without explicit owner approval.
-- No production data has been changed.
-- The migration alone is not a complete feature: frontend request/review workflows and all other access paths must be completed and tested first.
-- The status trigger assumes approvals are performed through an authenticated administrator session so `auth.uid()` identifies the reviewer.
+The local PostgreSQL integration harness applies these exact files in this order and reapplies them to check idempotency. It uses a disposable local cluster and clears external database environment variables.
+
+## Production audit findings (2026-12-09)
+
+- The live database still has the legacy enrollment schema and public content policies; none of the six migrations is applied.
+- There is one existing JavaScript Essentials enrollment from 2026-08-28 with no progress recorded. Eligibility has not been established.
+- Migration 005 intentionally backfills existing enrollments to `pending`. Do not auto-activate the existing row; an administrator should approve it only after confirming eligibility.
+- The production `faculty_lectures` table currently has zero rows, so there are no existing lectures to map to a course.
+- The current production site remains on `main`; this feature branch has not been merged or deployed.
+
+## Release requirements
+
+1. The owner reviews the existing JavaScript Essentials enrollment and confirms whether it is eligible for approval.
+2. Merge the validated feature branch and apply the six migrations through the normal Supabase migration process, not ad-hoc SQL.
+3. Deploy the merged application.
+4. Verify student request/pending/approved flows, administrator review queue, AI Tutor, quiz and coursework access, production sitemap/canonicals, faculty identity data, and actual post-deployment database access behavior.
+
+No production data, policies, schema objects, or deployment have been changed by this work so far.
