@@ -22,6 +22,7 @@ CREATE POLICY "Active students view published assignments"
 -- Students may read only their own submissions (existing policy retained).
 -- New submissions require active enrollment in the assignment's course.
 DROP POLICY IF EXISTS "Users can submit their own work for published assignments" ON public.submissions;
+DROP POLICY IF EXISTS "Active students submit their own work" ON public.submissions;
 CREATE POLICY "Active students submit their own work"
   ON public.submissions
   FOR INSERT
@@ -41,6 +42,7 @@ CREATE POLICY "Active students submit their own work"
 -- remains active. A server-side submission RPC should own final submission
 -- and grading transitions; do not let the client set grades.
 DROP POLICY IF EXISTS "Users can update their own submissions while still in draft" ON public.submissions;
+DROP POLICY IF EXISTS "Active students update own draft submissions" ON public.submissions;
 CREATE POLICY "Active students update own draft submissions"
   ON public.submissions
   FOR UPDATE
@@ -73,6 +75,10 @@ DROP POLICY IF EXISTS "Users view own progress" ON public.lesson_progress;
 DROP POLICY IF EXISTS "Users insert own progress" ON public.lesson_progress;
 DROP POLICY IF EXISTS "Users update own progress" ON public.lesson_progress;
 DROP POLICY IF EXISTS "Users delete own progress" ON public.lesson_progress;
+DROP POLICY IF EXISTS "Active students view own lesson progress" ON public.lesson_progress;
+DROP POLICY IF EXISTS "Active students insert own lesson progress" ON public.lesson_progress;
+DROP POLICY IF EXISTS "Active students update own lesson progress" ON public.lesson_progress;
+DROP POLICY IF EXISTS "Active students delete own lesson progress" ON public.lesson_progress;
 
 CREATE POLICY "Active students view own lesson progress"
   ON public.lesson_progress FOR SELECT TO authenticated
