@@ -47,7 +47,7 @@ const CoursesPage = () => {
     setEnrollingId(courseId);
     try {
       await enroll.mutateAsync(courseId);
-      toast.success("Enrolled — open the course to start Lesson 1");
+      toast.success("Request submitted — lectures unlock after administrator approval.");
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not enroll");
     } finally {
@@ -178,7 +178,7 @@ const CoursesPage = () => {
                     </span>
                   </div>
 
-                  {enrollment && (
+                  {enrollment?.status === "active" && (
                     <div className="mb-3">
                       <div className="h-1.5 rounded-full bg-secondary">
                         <div
@@ -195,19 +195,23 @@ const CoursesPage = () => {
                       to={`/portal/courses/${course.id}`}
                       className="flex-1 rounded-lg border border-border px-4 py-2 text-center font-heading text-sm text-foreground transition-colors hover:border-primary/40"
                     >
-                      {enrollment ? "Continue" : "View course"}
+                      {enrollment?.status === "active" ? "Continue" : "View course"}
                     </Link>
-                    {enrollment ? (
-                      <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 font-heading text-sm text-primary">
-                        <CheckCircle2 size={16} />
+                    {enrollment?.status === "active" ? (
+                      <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 font-heading text-sm text-primary" aria-label="Enrollment active">
+                        <CheckCircle2 size={16} /> Active
                       </div>
+                    ) : enrollment ? (
+                      <span className="rounded-lg bg-secondary px-3 py-2 font-heading text-xs text-muted-foreground">
+                        {enrollment.status === "pending" ? "Awaiting approval" : enrollment.status}
+                      </span>
                     ) : (
                       <button
                         onClick={() => handleEnroll(course.id)}
                         disabled={enrollingId === course.id}
                         className="rounded-lg bg-primary px-4 py-2 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
                       >
-                        {enrollingId === course.id ? "…" : "Enroll"}
+                        {enrollingId === course.id ? "…" : "Request"}
                       </button>
                     )}
                   </div>
