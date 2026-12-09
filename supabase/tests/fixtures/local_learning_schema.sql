@@ -109,6 +109,9 @@ CREATE POLICY "Admins manage quiz questions delete" ON public.quiz_questions FOR
 CREATE POLICY "Users can view own enrollments" ON public.enrollments FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "Anyone reads published lectures" ON public.faculty_lectures FOR SELECT TO anon, authenticated USING (published = true);
 CREATE POLICY "Admins read all lectures" ON public.faculty_lectures FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins manage lectures" ON public.faculty_lectures FOR ALL TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
 CREATE POLICY "Published assignments are viewable by everyone" ON public.assignments FOR SELECT TO anon, authenticated USING (published = true);
 CREATE POLICY "Users view own submissions" ON public.submissions FOR SELECT TO authenticated USING (auth.uid() = user_id);
 CREATE POLICY "Users can submit their own work for published assignments" ON public.submissions FOR INSERT TO authenticated
