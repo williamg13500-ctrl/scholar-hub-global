@@ -323,12 +323,8 @@ export const useTouchLesson = () => {
         { onConflict: "user_id,lesson_id", ignoreDuplicates: false },
       );
       if (progressErr) throw progressErr;
-      const { error: enrollErr } = await db
-        .from("enrollments")
-        .update({ last_lesson_id: lessonId })
-        .eq("user_id", user.id)
-        .eq("course_id", courseId);
-      if (enrollErr) throw enrollErr;
+      // Enrollment rows are administrator-controlled approval records.
+      // Keep student activity in lesson_progress; never mutate enrollment state here.
     },
   });
 };
