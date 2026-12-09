@@ -7,7 +7,7 @@ interface EnrolledCourseRow {
   status: string;
   enrolled_at: string;
   completed_at: string | null;
-  courses: { title?: string; catalog_code?: string | null; level?: string | null } | null;
+  courses: { title?: string; catalog_code?: string | null; level?: string | null } | { title?: string; catalog_code?: string | null; level?: string | null }[] | null;
 }
 
 export default defineTool({
@@ -26,16 +26,19 @@ export default defineTool({
       .order("enrolled_at", { ascending: false })
       .limit(100);
     if (error) throw new ToolError("Could not load your courses.");
-    const courses = ((data ?? []) as EnrolledCourseRow[]).map((e) => ({
-      course_id: String(e.course_id),
-      title: String(e.courses?.title ?? "Untitled course"),
-      code: e.courses?.catalog_code ? String(e.courses.catalog_code) : null,
-      level: e.courses?.level ? String(e.courses.level) : null,
-      status: String(e.status ?? "unknown"),
-      progress_percent: e.status === "active" ? Number(e.progress ?? 0) : 0,
-      enrolled_at: String(e.enrolled_at),
-      completed_at: e.completed_at ? String(e.completed_at) : null,
-    }));
+    const courses = ((data ?? []) as EnrolledCourseRow[]).map((e) => {
+      const course = Array.isArray(e.courses) ? e.courses[0] : e.courses;
+      return {
+        course_id: String(e.course_id),
+        title: String(course?.title ?? "Untitled course"),
+        code: course?.catalog_code ? String(course.catalog_code) : null,
+        level: course?.level ? String(course.level) : null,
+        status: String(e.status ?? "unknown"),
+        progress_percent: e.status === "active" ? Number(e.progress ?? 0) : 0,
+        enrolled_at: String(e.enrolled_at),
+        completed_at: e.completed_at ? String(e.completed_at) : null,
+      };
+    });
     const text = courses.length
       ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.status === "active" ? `${c.progress_percent}%${c.completed_at ? " — completed" : ""}` : c.status === "pending" ? "awaiting administrator approval — lectures are locked" : c.status}`).join("\n")
       : "You have no course enrollment requests yet.";
