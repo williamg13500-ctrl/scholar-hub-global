@@ -76,6 +76,8 @@ jobs:
       - name: Verify faculty identities against official profiles
         if: always()
         run: bun scripts/verify-faculty-integrity.mjs
+      - name: Install npm dependency graph from the committed npm lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Audit npm production dependency lockfile
         run: npm audit --omit=dev
       - name: Audit Bun production dependencies
