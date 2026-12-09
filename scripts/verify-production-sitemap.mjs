@@ -104,7 +104,7 @@ async function main() {
       `Production image entries differ from the verified build. Missing: ${missingImages.join(", ") || "none"}; unexpected: ${unexpectedImages.join(", ") || "none"}.`
     );
 
-    const privatePaths = ["/dashboard", "/portal", "/admin", "/chat", "/profile", "/projects"];
+    const privatePaths = ["/dashboard", "/portal", "/portal/lectures", "/lectures", "/admin", "/chat", "/profile", "/projects"];
     const excludedPaths = [...privatePaths, "/auth"];
     for (const path of excludedPaths) {
       check(
@@ -124,7 +124,7 @@ async function main() {
   const criticalPaths = [
     "/", "/about", "/schools", "/departments", "/programs", "/courses",
     "/interdisciplinary", "/faculty", "/admissions", "/experience",
-    "/labs", "/research", "/lectures", "/community", "/studio", "/contact", "/privacy",
+    "/labs", "/research", "/community", "/studio", "/contact", "/privacy",
     ...liveUrls.map((url) => new URL(url).pathname).filter((path) => path.startsWith("/faculty/")),
   ];
   const criticalUrls = [...new Set(criticalPaths.map((path) => `${BASE_URL}${path}`))];

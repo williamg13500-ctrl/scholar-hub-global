@@ -1,9 +1,10 @@
 import { Mail, Phone, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import mascotLogo from "@/assets/mascot-logo.png";
+import { useAuth } from "@/hooks/useAuth";
 import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_URL } from "@/data/schools";
 
-const links = [
+const links: { label: string; to: string; signedInOnly?: boolean }[] = [
   { label: "Schools", to: "/schools" },
   { label: "Departments", to: "/departments" },
   { label: "Programs", to: "/programs" },
@@ -11,7 +12,7 @@ const links = [
   { label: "Faculty", to: "/faculty" },
   { label: "Labs", to: "/labs" },
   { label: "Research", to: "/research" },
-  { label: "Lectures", to: "/lectures" },
+  { label: "Lectures", to: "/portal/lectures", signedInOnly: true },
   { label: "Community", to: "/community" },
   { label: "Studio", to: "/studio" },
   { label: "Admissions", to: "/admissions" },
@@ -20,7 +21,11 @@ const links = [
   { label: "Privacy", to: "/privacy" },
 ];
 
-const Footer = () => (
+const Footer = () => {
+  const { user } = useAuth();
+  // Lecture links are shown to signed-in users only.
+  const visibleLinks = links.filter((l) => !l.signedInOnly || !!user);
+  return (
   <footer className="border-t border-border bg-card/40">
     <div className="container mx-auto px-5 py-8 sm:px-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -32,7 +37,7 @@ const Footer = () => (
         </Link>
 
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-          {links.map((l) => (
+          {visibleLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}
@@ -75,5 +80,6 @@ const Footer = () => (
     </div>
   </footer>
 );
+};
 
 export default Footer;

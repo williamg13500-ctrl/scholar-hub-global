@@ -177,7 +177,7 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
       <Field id="lec-lic" label="License (optional)" hint="e.g. CC BY 4.0"><input id="lec-lic" className={input} value={f.license} onChange={(e) => set("license", e.target.value)} /></Field>
       <Field id="lec-min" label="Duration in minutes (optional)"><input id="lec-min" type="number" min={1} max={600} className={input} value={f.duration_minutes} onChange={(e) => set("duration_minutes", e.target.value)} /></Field>
       <label className="flex items-center gap-2 font-body text-sm text-foreground sm:col-span-2">
-        <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} /> Published (visible on the public lectures page)
+        <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} /> Published (visible to signed-in users in the portal lectures page)
       </label>
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={save.isPending} className="btn-primary inline-flex items-center gap-2">{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />} Save</button>
@@ -199,7 +199,7 @@ export const LecturesAdmin = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="lec-admin-h" className="font-heading text-lg font-semibold text-foreground">Lectures</h2>
-          <p className="font-body text-xs text-muted-foreground">Standalone lectures. Published ones appear on /lectures; course lessons are managed under Lessons.</p>
+          <p className="font-body text-xs text-muted-foreground">Standalone lectures. Published ones appear to signed-in users on /portal/lectures; course lessons are managed under Lessons.</p>
         </div>
         {!editing && <button onClick={() => setEditing("new")} className="btn-primary inline-flex items-center gap-2"><Plus size={16} aria-hidden="true" /> Add lecture</button>}
       </div>

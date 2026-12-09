@@ -31,7 +31,6 @@ const ExperiencePage = lazy(() => import("./pages/ExperiencePage"));
 const LabsPage = lazy(() => import("./pages/LabsPage"));
 const ResearchPage = lazy(() => import("./pages/ResearchPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
-const PublicLecturesPage = lazy(() => import("./pages/PublicLecturesPage"));
 const StudioPage = lazy(() => import("./pages/StudioPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -119,7 +118,8 @@ const App = () => (
             <Route path="/labs" element={<LabsPage />} />
             <Route path="/research" element={<ResearchPage />} />
             <Route path="/community" element={<CommunityPage />} />
-            <Route path="/lectures" element={<PublicLecturesPage />} />
+            {/* Lectures are for signed-in users only: the portal guard asks visitors to sign in, then returns them. */}
+            <Route path="/lectures" element={<Navigate to="/portal/lectures" replace />} />
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
 import { PortalPageHeader } from "@/components/PortalLayout";
 import { useMyLectures } from "@/hooks/usePortalRecords";
+import { useLectureRows } from "@/hooks/useFacultyAdmin";
 
 const FILTERS = [
   { key: "all", label: "All" },
@@ -12,6 +13,7 @@ const FILTERS = [
 
 const LecturesPage = () => {
   const { data: rows, isLoading, error } = useMyLectures();
+  const standalone = useLectureRows({ onlyPublished: true });
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const [courseId, setCourseId] = useState<string>("all");
 
@@ -144,6 +146,30 @@ const LecturesPage = () => {
           );
         })}
       </div>
+
+      {standalone.isError && (
+        <p role="alert" className="mt-6 font-body text-sm text-destructive">We could not load the standalone lectures.</p>
+      )}
+      {(standalone.data?.length ?? 0) > 0 && (
+        <section aria-labelledby="standalone-lectures" className="mt-6 rounded-lg border border-border bg-card">
+          <header className="border-b border-border px-4 py-3">
+            <h2 id="standalone-lectures" className="font-heading text-[13px] font-semibold text-foreground">Standalone lectures</h2>
+            <p className="font-body text-xs text-muted-foreground">Lectures that are not part of a course.</p>
+          </header>
+          <ul className="divide-y divide-border">
+            {standalone.data!.map((l) => (
+              <li key={l.id} className="px-4 py-3">
+                <p className="font-heading text-sm text-foreground">{l.title}</p>
+                <p className="mt-0.5 font-body text-xs text-muted-foreground">
+                  {l.topic}{l.duration_minutes ? ` · ${l.duration_minutes} min` : ""}
+                </p>
+                <p className="mt-1 font-body text-sm text-muted-foreground">{l.summary}</p>
+                {l.license && <p className="mt-1 font-body text-xs text-muted-foreground">License: {l.license}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };

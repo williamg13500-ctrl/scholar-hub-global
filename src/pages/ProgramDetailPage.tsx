@@ -5,6 +5,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
+import { useAuth } from "@/hooks/useAuth";
 import { organizationRef } from "@/lib/seoSchema";
 import {
   getProgramBySlug,
@@ -57,6 +58,8 @@ const CourseRow = ({ code }: { code: string }) => {
 
 const ProgramDetailPage = () => {
   const { programSlug = "" } = useParams();
+  // The review curriculum contains lesson content, so it is shown to signed-in users only.
+  const { user } = useAuth();
 
   if (interdisciplinaryAsPrograms.some((p) => p.slug === programSlug)) {
     return <Navigate to={`/interdisciplinary/${programSlug}`} replace />;
@@ -117,7 +120,7 @@ const ProgramDetailPage = () => {
       <section className="py-8 sm:py-10">
         <div className="container mx-auto grid gap-8 px-5 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">
-            {program.slug === "ai-foundations" && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading proposed curriculum…</p>}><CurriculumReview /></Suspense>}
+            {user && program.slug === "ai-foundations" && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading proposed curriculum…</p>}><CurriculumReview /></Suspense>}
             {program.slug === "ai-foundations" && (
               <section aria-labelledby="ai-foundations-qa" className="rounded border border-border bg-card/40 p-6">
                 <h2 id="ai-foundations-qa" className="font-display text-xl font-semibold text-foreground">

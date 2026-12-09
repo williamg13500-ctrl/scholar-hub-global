@@ -9,10 +9,10 @@ import mascotLogo from "@/assets/mascot-logo.png";
 interface NavItem {
   label: string;
   to?: string;
-  items?: { label: string; to: string; hint?: string }[];
+  items?: { label: string; to: string; hint?: string; signedInOnly?: boolean }[];
 }
 
-const navItems: NavItem[] = [
+const allNavItems: NavItem[] = [
   {
     label: "Explore",
     items: [
@@ -31,7 +31,7 @@ const navItems: NavItem[] = [
     items: [
       { label: "Research overview", to: "/research", hint: "Areas of inquiry by school" },
       { label: "Projects & labs", to: "/labs", hint: "Applied research and build work" },
-      { label: "Lecture library", to: "/lectures", hint: "Published lectures by course" },
+      { label: "Lecture library", to: "/portal/lectures", hint: "Lectures for signed-in students", signedInOnly: true },
       { label: "Interdisciplinary programs", to: "/interdisciplinary", hint: "Cross-school pathways" },
       { label: "Faculty & scholars", to: "/faculty", hint: "Distinguished scholar directory" },
     ],
@@ -52,6 +52,10 @@ const Navbar = () => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const { user } = useAuth();
+  // Lecture links are shown to signed-in users only.
+  const navItems = allNavItems.map((item) =>
+    item.items ? { ...item, items: item.items.filter((sub) => !sub.signedInOnly || !!user) } : item,
+  );
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const navRef = useRef<HTMLDivElement>(null);

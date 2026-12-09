@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 Disallow: /portal
+Disallow: /portal/lectures
+Disallow: /lectures
 Disallow: /admin
 Disallow: /chat
 Disallow: /profile

@@ -9,6 +9,7 @@ import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
 import { usePublishedTeaching } from "@/hooks/usePublishedTeaching";
 import { studyPath, teachingFor } from "@/lib/courseAvailability";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import {
   getCourseByKey,
   getSchoolBySlug,
@@ -25,6 +26,8 @@ const CurriculumReview = lazy(() => import("@/components/academic/CurriculumRevi
 const CourseCatalogDetailPage = () => {
   const { courseKey = "" } = useParams();
   const teachingQuery = usePublishedTeaching();
+  // Lesson lists and lesson content are shown to signed-in users only.
+  const { user } = useAuth();
 
   // Legacy student-portal links used the database course id.
   if (UUID.test(courseKey)) return <Navigate to={`/portal/courses/${courseKey}`} replace />;
@@ -93,13 +96,13 @@ const CourseCatalogDetailPage = () => {
       <section className="py-8 sm:py-10">
         <div className="container mx-auto grid gap-8 px-5 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-8">
-            {["AI-101", "AI-110", "AI-201"].includes(course.code) && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading academic review content…</p>}><CurriculumReview courseKey={course.key} /></Suspense>}
+            {user && ["AI-101", "AI-110", "AI-201"].includes(course.code) && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading academic review content…</p>}><CurriculumReview courseKey={course.key} /></Suspense>}
             <div className="space-y-3 text-sm text-muted-foreground">
               {teachingQuery.isPending ? <p role="status">Checking published teaching…</p> : teachingQuery.isError ? <p role="alert">Teaching availability could not be verified. No study link is offered. <Button variant="outline" size="sm" onClick={() => teachingQuery.refetch()}>Retry</Button></p> : teaching ? <>
                 <h2 className="font-heading text-base text-foreground">Currently delivered: {teaching.title}</h2>
                 <p>{teaching.modules.length} modules · {teaching.lessons.length} published lessons · {teaching.assignments.length} published assignments · {teaching.lessons.reduce((sum, l) => sum + l.estimated_minutes, 0)} estimated lesson minutes, excluding practice and assignments.</p>
-                <p>The syllabus below describes the intended scope, not a guarantee that every topic is delivered. See the linked course for the current lesson list. Syllabus hours are planning estimates, not verified total workload.</p>
-                <details><summary className="cursor-pointer text-foreground">Published modules and lessons</summary><ul className="mt-2 space-y-3">{teaching.modules.map((m) => <li key={m.id}>{m.title}<ul className="ml-4 mt-1 list-disc">{teaching.lessons.filter((l) => l.module_id === m.id).map((l) => <li key={l.id}>{l.title}</li>)}</ul></li>)}</ul></details>
+                <p>The syllabus below describes the intended scope, not a guarantee that every topic is delivered. Syllabus hours are planning estimates, not verified total workload.</p>
+                {user ? <details><summary className="cursor-pointer text-foreground">Published modules and lessons</summary><ul className="mt-2 space-y-3">{teaching.modules.map((m) => <li key={m.id}>{m.title}<ul className="ml-4 mt-1 list-disc">{teaching.lessons.filter((l) => l.module_id === m.id).map((l) => <li key={l.id}>{l.title}</li>)}</ul></li>)}</ul></details> : <p><Link to="/auth" className="text-primary underline underline-offset-4">Sign in</Link> to see the lesson list for this course.</p>}
                 <h3 className="font-heading text-foreground">Assessment currently available</h3>
                 <ul className="list-disc pl-5">{teaching.assignments.map((a) => <li key={a.id}>{a.title} · {a.max_points} points</li>)}</ul>
                 <p>Completion certificates require completion of published lessons and passing their required quizzes. Assignment grades are recorded separately; no weighted course grade or separately weighted project is promised.</p>
@@ -121,18 +124,20 @@ const CourseCatalogDetailPage = () => {
             {written ? (
               <div>
                 <h2 className="font-heading text-sm uppercase tracking-[0.18em] text-muted-foreground">
-                  Syllabus: intended modules & lessons
+                  {user ? "Syllabus: intended modules & lessons" : "Syllabus: intended modules"}
                 </h2>
                 <div className="mt-3 space-y-4">
                   {written.modules.map((m) => (
                     <details key={m.title} className="rounded-2xl border border-border/50 bg-card/40 p-5">
                       <summary className="cursor-pointer font-heading text-sm text-foreground">{m.title}</summary>
                       <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground">{m.summary}</p>
-                      <ul className="mt-3 space-y-1.5">
-                        {m.lessons.map((l) => (
-                          <li key={l} className="font-body text-sm text-muted-foreground">— {l}</li>
-                        ))}
-                      </ul>
+                      {user && (
+                        <ul className="mt-3 space-y-1.5">
+                          {m.lessons.map((l) => (
+                            <li key={l} className="font-body text-sm text-muted-foreground">— {l}</li>
+                          ))}
+                        </ul>
+                      )}
                     </details>
                   ))}
                 </div>

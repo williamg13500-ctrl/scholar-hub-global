@@ -91,11 +91,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://aischolarhub.online/lectures</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://aischolarhub.online/community</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
