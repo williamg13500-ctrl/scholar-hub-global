@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { unwrapAll } from "@/hooks/usePortalRecords";
 
-describe("Error handling and staged security policies", () => {
+describe("Error handling and production security policies", () => {
   it("unwrapAll throws the first backend error instead of swallowing it", () => {
     const err = new Error("permission denied");
     expect(() =>
@@ -21,9 +21,9 @@ describe("Error handling and staged security policies", () => {
     expect(src).toMatch(/never present AI responses as official lecturer grades/i);
   });
 
-  it("staged WP1 migration restricts teaching to enrolled learners and exposes only safe public counts", () => {
+  it("production WP1 migration restricts teaching to enrolled learners and exposes only safe public counts", () => {
     const sql = readFileSync(
-      join(process.cwd(), "supabase/migrations_staged/001_secure_learning_rls.sql"),
+      join(process.cwd(), "supabase/migrations/20261209090000_secure_learning_rls.sql"),
       "utf8",
     );
     const statements = sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
@@ -62,9 +62,9 @@ describe("Error handling and staged security policies", () => {
     expect(statements).toContain("GRANT EXECUTE ON FUNCTION public.course_teaching_summary() TO anon, authenticated, service_role;");
   });
 
-  it("staged WP2 migration blocks direct quiz_attempts inserts and enforces attempt cap + delayed reveal", () => {
+  it("production WP2 migration blocks direct quiz_attempts inserts and enforces attempt cap + delayed reveal", () => {
     const sql = readFileSync(
-      join(process.cwd(), "supabase/migrations_staged/002_server_authoritative_quizzes.sql"),
+      join(process.cwd(), "supabase/migrations/20261209090200_server_authoritative_quizzes.sql"),
       "utf8",
     );
     expect(sql).toMatch(/DROP POLICY IF EXISTS "Users insert own quiz attempts"/);
