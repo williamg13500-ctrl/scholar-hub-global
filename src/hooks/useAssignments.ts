@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { Tables } from "@/integrations/supabase/types";
 
 export const useCourseAssignments = (courseId?: string) =>
   useQuery({
@@ -129,7 +130,7 @@ export const useSaveSubmission = () => {
         submitted_at: null,
       };
 
-      let draft;
+      let draft: Tables<"submissions">;
       if (existing) {
         const { data, error } = await supabase
           .from("submissions")
