@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import Seo from "@/components/Seo";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useUserRole";
 import { useCourseAssignments } from "@/hooks/useAssignments";
 import {
   useCourseDetail,
@@ -30,6 +31,7 @@ import {
 const CourseDetailPage = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const { user, loading } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const query = useCourseDetail(courseId);
   const enroll = useEnrollInCourse();
   const { data: assignments = [] } = useCourseAssignments(query.data?.course.id);
@@ -58,7 +60,7 @@ const CourseDetailPage = () => {
 
   const data = query.data;
   const enrollmentStatus = data?.enrollment?.status ?? null;
-  const isEnrolled = enrollmentStatus === "active";
+  const isEnrolled = enrollmentStatus === "active" || isAdmin;
 
   const handleEnroll = async () => {
     if (!data) return;
