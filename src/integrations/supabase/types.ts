@@ -1183,6 +1183,40 @@ export type Database = {
       }
     }
     Functions: {
+      grade_submission: {
+        Args: { _feedback?: string | null; _grade: number; _submission_id: string }
+        Returns: {
+          assignment_id: string
+          content: string
+          created_at: string
+          feedback: string | null
+          file_url: string | null
+          grade: number | null
+          graded_at: string | null
+          id: string
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+      }
+      submit_assignment: {
+        Args: { _assignment_id: string }
+        Returns: {
+          assignment_id: string
+          content: string
+          created_at: string
+          feedback: string | null
+          file_url: string | null
+          grade: number | null
+          graded_at: string | null
+          id: string
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+      }
       course_teaching_summary: {
         Args: Record<PropertyKey, never>
         Returns: {
