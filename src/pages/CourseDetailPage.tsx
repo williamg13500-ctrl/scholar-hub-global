@@ -57,14 +57,15 @@ const CourseDetailPage = () => {
 
 
   const data = query.data;
-  const isEnrolled = !!data?.enrollment;
+  const enrollmentStatus = data?.enrollment?.status ?? null;
+  const isEnrolled = enrollmentStatus === "active";
 
   const handleEnroll = async () => {
     if (!data) return;
     try {
       await enroll.mutateAsync(data.course.id);
       await query.refetch();
-      toast.success("Enrolled — start with Lesson 1");
+      toast.success("Request submitted — lectures unlock after administrator approval.");
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not enroll");
     }
@@ -190,14 +191,24 @@ const CourseDetailPage = () => {
             ) : (
               <div className="gradient-card mt-6 rounded-xl border border-border/50 p-6 text-center">
                 <Lock size={28} className="mx-auto mb-3 text-muted-foreground" />
-                <p className="mb-4 text-muted-foreground">Enroll to open the lessons and track your progress.</p>
-                <button
-                  onClick={handleEnroll}
-                  disabled={enroll.isPending}
-                  className="rounded-lg bg-primary px-6 py-2 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
-                >
-                  {enroll.isPending ? "Enrolling…" : "Enroll for free"}
-                </button>
+                {enrollmentStatus === "pending" ? (
+                  <p className="mb-2 text-muted-foreground">Your enrollment request is pending administrator review. Lectures remain locked until it is approved.</p>
+                ) : enrollmentStatus ? (
+                  <p className="mb-2 text-muted-foreground">
+                    Your enrollment is {enrollmentStatus}. Lecture access is unavailable. Contact an administrator if you believe this is incorrect.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mb-4 text-muted-foreground">Request enrollment. An administrator must approve your request before lectures and coursework unlock.</p>
+                    <button
+                      onClick={handleEnroll}
+                      disabled={enroll.isPending}
+                      className="rounded-lg bg-primary px-6 py-2 font-heading text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                    >
+                      {enroll.isPending ? "Submitting…" : "Request enrollment"}
+                    </button>
+                  </>
+                )}
               </div>
             )}
 
