@@ -49,20 +49,40 @@ Keep answers clear, encouraging, and concise. Use markdown formatting.`;
 
     let lessonPrompt = "";
     if (lessonId) {
-      const { data: lesson } = await supabase.from("lessons")
-        .select("id, title, objective, content, order_index, course_id, module_id")
+      // Resolve only the course linkage first. Do not fetch lesson content until
+      // the caller's active enrollment has been verified.
+      const { data: lessonRef } = await supabase.from("lessons")
+        .select("id, course_id, is_published")
         .eq("id", lessonId).maybeSingle();
-      if (lesson) {
-        const [courseRes, moduleRes, prevRes] = await Promise.all([
-          supabase.from("courses").select("title").eq("id", lesson.course_id).maybeSingle(),
-          lesson.module_id
-            ? supabase.from("modules").select("title").eq("id", lesson.module_id).maybeSingle()
-            : Promise.resolve({ data: null }),
-          supabase.from("lessons").select("title").eq("course_id", lesson.course_id)
-            .lt("order_index", lesson.order_index).order("order_index", { ascending: true }).limit(25),
-        ]);
-        const previous = (prevRes.data ?? []).map((item: { title: string }) => item.title);
-        lessonPrompt = `
+      if (lessonRef?.is_published && lessonRef.course_id) {
+        const { data: enrollment } = await supabase.from("enrollments")
+          .select("id")
+          .eq("user_id", claims.claims.sub)
+          .eq("course_id", lessonRef.course_id)
+          .eq("status", "active")
+          .maybeSingle();
+
+        if (!enrollment) {
+          return new Response(JSON.stringify({ error: "This lesson is available after an administrator approves your course enrollment." }), {
+            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
+        const { data: lesson } = await supabase.from("lessons")
+          .select("id, title, objective, content, order_index, course_id, module_id")
+          .eq("id", lessonId).maybeSingle();
+        if (lesson) {
+          const [courseRes, moduleRes, prevRes] = await Promise.all([
+            supabase.from("courses").select("title").eq("id", lesson.course_id).maybeSingle(),
+            lesson.module_id
+              ? supabase.from("modules").select("title").eq("id", lesson.module_id).maybeSingle()
+              : Promise.resolve({ data: null }),
+            supabase.from("lessons").select("title").eq("course_id", lesson.course_id)
+              .eq("is_published", true)
+              .lt("order_index", lesson.order_index).order("order_index", { ascending: true }).limit(25),
+          ]);
+          const previous = (prevRes.data ?? []).map((item: { title: string }) => item.title);
+          lessonPrompt = `
 
 You are tutoring INSIDE a specific lesson. Ground every answer in this lesson; do not answer as a generic chatbot.
 Course: ${courseRes.data?.title ?? "Unknown"}
@@ -79,9 +99,13 @@ Rules:
 - If asked to quiz me, generate questions from this lesson and reveal answers only after the student replies.
 - Never hand over complete solutions to graded assignments — give hints and guide the reasoning.
 - If a question is outside this lesson, answer briefly and connect it back to the lesson.`;
+        }
+      } else {
+        return new Response(JSON.stringify({ error: "Lesson not available." }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
     }
-
     const response = await createCompletion({
       model: "google/gemini-3-flash-preview",
       messages: [{ role: "system", content: basePrompt + lessonPrompt }, ...messages],
