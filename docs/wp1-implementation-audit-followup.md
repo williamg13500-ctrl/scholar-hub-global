@@ -67,3 +67,15 @@
 9. After all source/test gates pass, review the existing enrollment row before approving it, apply staged migrations in a dependency-safe order, and verify the deployed site and database access behavior.
 
 No production database change, migration, merge or deployment has been made.
+
+
+### Student and administrator workflows now present on the branch
+- Course detail and course-list screens now treat enrollment as active only when `status = 'active'`; new students submit a request and see a pending-approval message rather than a false enrolled state.
+- The admin panel now has a separate Enrollment review queue, with status filters, reviewer notes, approval, rejection and suspension/reactivation actions. This is distinct from the admissions-application queue.
+- Both the public course catalogue and the signed-in course browser use the aggregate teaching summary RPC rather than querying lesson rows to calculate public availability.
+
+### Expanded local RLS integration harness
+- The disposable PostgreSQL fixture now includes standalone lectures, assignments, submissions, lesson progress and the auth.users table needed by the review audit FK.
+- The harness applies 001, 005, 002, 004 and 006 in dependency order, repeats the staged migrations to check re-runnability, then exercises the access matrix.
+- Added assertions for student self-activation denial, active-only lesson/lecture/assignment/quiz/progress access, quiz grading, coursework submission, admin approval audit attribution, and the database constraint preventing publication of unassigned standalone lectures.
+- CI now installs PostgreSQL and runs the local harness. The first run exposed that the GitHub runner lacked the `initdb` binary; the workflow now installs the PostgreSQL server package before running the harness. The corrected run is still pending validation.
