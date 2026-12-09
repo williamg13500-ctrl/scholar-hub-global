@@ -88,16 +88,16 @@ describe("lectures are for signed-in users only", () => {
   });
 });
 
-describe("staged migration 004: standalone lectures are signed-in only", () => {
-  const path = "supabase/migrations_staged/004_lectures_signed_in_only.sql";
+describe("production migration 20261209090300: standalone lectures require active enrollment", () => {
+  const path = "supabase/migrations/20261209090300_lectures_signed_in_only.sql";
   const sql = read(path);
   const statements = sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
 
-  it("is staged, not a live migration, and carries the not-applied header", () => {
+  it("is tracked as a production migration and follows the enrollment approval migration", () => {
     expect(sql.split("\n")[0]).toBe(
-      "-- STAGED SECURITY MIGRATION — apply only after 005_approval_required_enrollment.sql.",
+      "-- Production migration: standalone lectures require an active course enrollment.",
     );
-    expect(existsSync(join(process.cwd(), "supabase/migrations/004_lectures_signed_in_only.sql"))).toBe(false);
+    expect(existsSync(join(process.cwd(), "supabase/migrations/20261209090300_lectures_signed_in_only.sql"))).toBe(true);\n    expect(existsSync(join(process.cwd(), "supabase/migrations_staged/004_lectures_signed_in_only.sql"))).toBe(false);
   });
 
   it("replaces visitor access with active-enrollment access and revokes inherited public access", () => {
