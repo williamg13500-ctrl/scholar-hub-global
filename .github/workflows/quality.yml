@@ -26,6 +26,12 @@ jobs:
           node-version: 20
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
+      - name: Set up Python for curriculum validation tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install curriculum test dependency
+        run: python -m pip install --disable-pip-version-check numpy
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
