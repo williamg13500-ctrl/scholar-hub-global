@@ -97,7 +97,9 @@ describe("production migration 20261209090300: standalone lectures require activ
     expect(sql.split("\n")[0]).toBe(
       "-- Production migration: standalone lectures require an active course enrollment.",
     );
-    expect(existsSync(join(process.cwd(), "supabase/migrations/20261209090300_lectures_signed_in_only.sql"))).toBe(true);\n    expect(existsSync(join(process.cwd(), "supabase/migrations_staged/004_lectures_signed_in_only.sql"))).toBe(false);
+    expect(sql).toContain("-- Apply after 20261209090100_approval_required_enrollment.sql.");
+    expect(existsSync(join(process.cwd(), "supabase/migrations/20261209090300_lectures_signed_in_only.sql"))).toBe(true);
+    expect(existsSync(join(process.cwd(), "supabase/migrations_staged/004_lectures_signed_in_only.sql"))).toBe(false);
   });
 
   it("replaces visitor access with active-enrollment access and revokes inherited public access", () => {
