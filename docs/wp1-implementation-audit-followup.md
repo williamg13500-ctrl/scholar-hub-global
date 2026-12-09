@@ -44,3 +44,26 @@
 - No migration has been applied.
 - No PR merge, deployment, publish, or production content changes have occurred.
 - No test/build result is claimed by this audit.
+
+
+## Additional implementation pass — 2026-12-09
+
+### Completed on the feature branch (not deployed)
+- Standalone `faculty_lectures` now has a nullable course association in the staged migration. Student SELECT is limited to published lectures whose linked course has an active enrollment; administrators retain access. Existing unassigned lectures remain unavailable to students until an administrator maps them.
+- The lecture admin form now requires a course association before a lecture can be published, and generated Supabase types / lecture queries include the course link.
+- The public teaching-availability hook now calls `course_teaching_summary()` and returns aggregate lesson counts and minutes only. It no longer queries public lesson titles/IDs, module titles, or assignment titles.
+- Public course catalogue pages now display aggregate teaching availability only; lesson/module/assignment metadata is not rendered there.
+- Course-availability tests now exercise the aggregate-only model.
+
+### Still blocking release
+1. Student enrollment request UI must display the full lifecycle and submit pending requests safely, including duplicate-request handling.
+2. Administrator enrollment-review queue must support approve, reject, suspend, reactivate and reviewer notes; the existing Admissions queue is for admissions applications, not enrollment requests.
+3. Audit every route, RPC, Edge Function and MCP tool for active-enrollment enforcement; preserve administrator access and avoid leaking course content through alternate paths.
+4. Quiz grader migration and quiz question access need role/lifecycle integration tests against the actual staged migration sequence.
+5. Add role-matrix RLS tests covering anon, signed-in non-enrolled, pending, active, rejected, suspended, withdrawn, completed and admin for lessons, standalone lectures, assignments, submissions, progress, quiz questions/attempts and certificates.
+6. Resolve the production dependency audit failure reported by CI: vulnerable `cross-spawn` and nested `katex` versions are in the npm production lockfile. Do not use `npm audit fix --force` without reviewing the resulting dependency graph and compatibility.
+7. Run CI on the final branch head and verify all required jobs pass. The prior successful build/SEO/sitemap/faculty checks belong to an earlier commit and do not validate subsequent changes.
+8. Re-run the local RLS integration harness in a non-root PostgreSQL environment; a root-based initdb failure is not a pass.
+9. After all source/test gates pass, review the existing enrollment row before approving it, apply staged migrations in a dependency-safe order, and verify the deployed site and database access behavior.
+
+No production database change, migration, merge or deployment has been made.
