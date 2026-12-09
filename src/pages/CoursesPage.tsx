@@ -46,8 +46,12 @@ const CoursesPage = () => {
   const handleEnroll = async (courseId: string) => {
     setEnrollingId(courseId);
     try {
-      await enroll.mutateAsync(courseId);
-      toast.success("Request submitted — lectures unlock after administrator approval.");
+      const result = await enroll.mutateAsync(courseId);
+      toast.success(result.alreadyRequested
+        ? result.status === "active"
+          ? "Your enrollment is already approved."
+          : "Your enrollment request is already pending administrator approval."
+        : "Request submitted — lectures unlock after administrator approval.");
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not enroll");
     } finally {
