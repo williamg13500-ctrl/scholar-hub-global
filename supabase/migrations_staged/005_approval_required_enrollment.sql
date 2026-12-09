@@ -57,6 +57,11 @@ CREATE POLICY "Students request enrollment pending"
     AND status = 'pending'
     AND reviewed_by IS NULL
     AND reviewed_at IS NULL
+    AND decision_note IS NULL
+    AND EXISTS (
+      SELECT 1 FROM public.courses c
+      WHERE c.id = enrollments.course_id AND c.published = true
+    )
   );
 
 CREATE POLICY "Admins manage enrollment requests"
@@ -99,8 +104,10 @@ BEGIN
     IF NEW.status <> 'pending' THEN
       RAISE EXCEPTION 'New enrollment requests must begin as pending';
     END IF;
+    NEW.requested_at := now();
     NEW.reviewed_by := NULL;
     NEW.reviewed_at := NULL;
+    NEW.decision_note := NULL;
   ELSIF NEW.status IS DISTINCT FROM OLD.status THEN
     NEW.reviewed_by := auth.uid();
     NEW.reviewed_at := now();
