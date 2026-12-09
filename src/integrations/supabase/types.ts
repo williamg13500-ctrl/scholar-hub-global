@@ -384,6 +384,11 @@ export type Database = {
           id: string
           last_lesson_id: string | null
           progress: number
+          status: string
+          requested_at: string
+          reviewed_by: string | null
+          reviewed_at: string | null
+          decision_note: string | null
           user_id: string
         }
         Insert: {
@@ -393,6 +398,11 @@ export type Database = {
           id?: string
           last_lesson_id?: string | null
           progress?: number
+          status?: string
+          requested_at?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          decision_note?: string | null
           user_id: string
         }
         Update: {
@@ -402,6 +412,11 @@ export type Database = {
           id?: string
           last_lesson_id?: string | null
           progress?: number
+          status?: string
+          requested_at?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          decision_note?: string | null
           user_id?: string
         }
         Relationships: [
@@ -419,6 +434,7 @@ export type Database = {
           created_at: string
           duration_minutes: number | null
           faculty_id: string | null
+          course_id: string | null
           id: string
           license: string | null
           published: boolean
@@ -434,6 +450,7 @@ export type Database = {
           created_at?: string
           duration_minutes?: number | null
           faculty_id?: string | null
+          course_id?: string | null
           id?: string
           license?: string | null
           published?: boolean
@@ -461,6 +478,13 @@ export type Database = {
           video_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "faculty_lectures_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "faculty_lectures_faculty_id_fkey"
             columns: ["faculty_id"]
@@ -1159,6 +1183,48 @@ export type Database = {
       }
     }
     Functions: {
+      grade_submission: {
+        Args: { _feedback?: string | null; _grade: number; _submission_id: string }
+        Returns: {
+          assignment_id: string
+          content: string
+          created_at: string
+          feedback: string | null
+          file_url: string | null
+          grade: number | null
+          graded_at: string | null
+          id: string
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+      }
+      submit_assignment: {
+        Args: { _assignment_id: string }
+        Returns: {
+          assignment_id: string
+          content: string
+          created_at: string
+          feedback: string | null
+          file_url: string | null
+          grade: number | null
+          graded_at: string | null
+          id: string
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+      }
+      course_teaching_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          course_id: string
+          lesson_count: number
+          total_minutes: number
+        }[]
+      }
       grade_quiz: {
         Args: { _answers: Json; _lesson_id: string; _quiz_id?: string }
         Returns: Json

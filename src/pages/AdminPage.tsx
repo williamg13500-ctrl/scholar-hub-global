@@ -5,11 +5,12 @@ import { type LucideIcon, Plus, Trash2, BookOpen, Users, Layers, FileText, Save,
 import { toast } from "sonner";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
 import AdmissionsQueue from "@/components/admin/AdmissionsQueue";
+import EnrollmentReviewQueue from "@/components/admin/EnrollmentReviewQueue";
 import AdminGuard from "@/components/admin/AdminGuard";
 import { FacultyAdmin, LecturesAdmin } from "@/components/admin/FacultyLecturesAdmin";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Tab = "admissions" | "faculty" | "lectures" | "courses" | "lessons" | "departments" | "users" | "assignments";
+type Tab = "admissions" | "enrollments" | "faculty" | "lectures" | "courses" | "lessons" | "departments" | "users" | "assignments";
 type SubmissionWithProfile = Tables<"submissions"> & {
   profiles: Pick<Tables<"profiles">, "id" | "full_name" | "email"> | null;
 };
@@ -25,6 +26,7 @@ const AdminPanel = () => {
 
   const tabs: { key: Tab; label: string; icon: LucideIcon }[] = [
     { key: "admissions", label: "Admissions", icon: Inbox },
+    { key: "enrollments", label: "Enrollment review", icon: ClipboardList },
     { key: "courses", label: "Courses", icon: BookOpen },
     { key: "lessons", label: "Lessons", icon: FileText },
     { key: "assignments", label: "Assignments", icon: ClipboardList },
@@ -58,6 +60,7 @@ const AdminPanel = () => {
           </div>
 
           {tab === "admissions" && <AdmissionsQueue />}
+          {tab === "enrollments" && <EnrollmentReviewQueue />}
           {tab === "courses" && <AdminCourses />}
 
           {tab === "lessons" && <AdminLessons />}

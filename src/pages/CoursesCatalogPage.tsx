@@ -201,8 +201,8 @@ const CoursesCatalogPage = () => {
               <h2 id="additional-teaching" className="font-heading text-lg text-foreground">Additional available teaching</h2>
               <p className="mt-2 text-sm text-muted-foreground">Published courses without a verified catalog equivalent. Their scope is shown in the student portal.</p>
               <ul className="mt-3 space-y-2">
-                {teaching.data.filter((r) => r.modules.length && r.lessons.length && !allCourses.some((c) => teachingFor(c, teaching.data ?? [])?.id === r.id)).map((r) => (
-                  <li key={r.id}><Link to={`/portal/courses/${r.id}`} className="text-sm text-primary underline underline-offset-4">{r.title}</Link> <span className="text-xs text-muted-foreground">· {r.lessons.length} published lessons</span></li>
+                {teaching.data.filter((r) => r.lesson_count > 0 && !allCourses.some((c) => teachingFor(c, teaching.data ?? [])?.id === r.id)).map((r) => (
+                  <li key={r.id}><Link to={`/portal/courses/${r.id}`} className="text-sm text-primary underline underline-offset-4">{r.title}</Link> <span className="text-xs text-muted-foreground">· {r.lesson_count} published lessons</span></li>
                 ))}
               </ul>
             </section>

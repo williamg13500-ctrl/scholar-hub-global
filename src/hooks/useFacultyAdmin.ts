@@ -11,7 +11,18 @@ export interface LectureRow extends LectureInput {
 const FACULTY_COLS =
   "id, slug, name, title, affiliation, region, country, expertise, bio, profile_url, relationship_status, school_slugs, published";
 const LECTURE_COLS =
-  "id, slug, title, summary, topic, faculty_id, video_url, source_url, license, duration_minutes, published, updated_at";
+  "id, slug, title, summary, topic, faculty_id, course_id, video_url, source_url, license, duration_minutes, published, updated_at";
+
+export const useLectureCourseOptions = () =>
+  useQuery({
+    queryKey: ["lecture-course-options"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("courses").select("id, title").order("title");
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+  });
 
 /** Rows visible to the current user. RLS returns only published rows unless the user is an admin. */
 export const useFacultyRows = (opts: { onlyPublished?: boolean } = {}) =>

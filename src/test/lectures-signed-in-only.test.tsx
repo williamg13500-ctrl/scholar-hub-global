@@ -70,11 +70,14 @@ describe("lectures are for signed-in users only", () => {
     expect(robots).toContain("Disallow: /portal/lectures");
   });
 
-  it("public course and program pages show lesson lists and review lessons to signed-in users only", () => {
+  it("public course and program pages expose aggregate teaching availability, not lesson metadata", () => {
     const course = read("src/pages/CourseCatalogDetailPage.tsx");
     expect(course).toContain('{user && ["AI-101", "AI-110", "AI-201"].includes(course.code) && <Suspense');
-    expect(course).toContain('{user ? <details><summary className="cursor-pointer text-foreground">Published modules and lessons</summary>');
-    expect(course).toMatch(/\{user && \(\s*<ul className="mt-3 space-y-1\.5">\s*\{m\.lessons\.map/);
+    expect(course).toContain("teaching.lesson_count");
+    expect(course).toContain("Individual lecture titles, module contents, assignments and assessment instructions are shown only inside the student portal after administrator-approved enrollment.");
+    expect(course).not.toContain("teaching.modules");
+    expect(course).not.toContain("teaching.lessons");
+    expect(course).not.toContain("teaching.assignments");
     expect(read("src/pages/ProgramDetailPage.tsx")).toContain('{user && program.slug === "ai-foundations" && <Suspense');
   });
 
@@ -85,36 +88,40 @@ describe("lectures are for signed-in users only", () => {
   });
 });
 
-describe("staged migration 004: standalone lectures are signed-in only", () => {
-  const path = "supabase/migrations_staged/004_lectures_signed_in_only.sql";
+describe("production migration 20261209090300: standalone lectures require active enrollment", () => {
+  const path = "supabase/migrations/20261209090300_lectures_signed_in_only.sql";
   const sql = read(path);
   const statements = sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
 
-  it("is staged, not a live migration, and carries the not-applied header", () => {
-    expect(sql.split("\n")[1]).toBe(
-      "-- STAGED MIGRATION — NOT APPLIED. DO NOT RUN WITHOUT EXPLICIT OWNER APPROVAL.",
+  it("is tracked as a production migration and follows the enrollment approval migration", () => {
+    expect(sql.split("\n")[0]).toBe(
+      "-- Production migration: standalone lectures require an active course enrollment.",
     );
-    expect(existsSync(join(process.cwd(), "supabase/migrations/004_lectures_signed_in_only.sql"))).toBe(false);
+    expect(sql).toContain("-- Apply after 20261209090100_approval_required_enrollment.sql.");
+    expect(existsSync(join(process.cwd(), "supabase/migrations/20261209090300_lectures_signed_in_only.sql"))).toBe(true);
+    expect(existsSync(join(process.cwd(), "supabase/migrations_staged/004_lectures_signed_in_only.sql"))).toBe(false);
   });
 
-  it("replaces the visitor policy with a signed-in one and revokes anon access", () => {
+  it("replaces visitor access with active-enrollment access and revokes inherited public access", () => {
     expect(statements).toContain('DROP POLICY IF EXISTS "Anyone reads published lectures" ON public.faculty_lectures;');
     expect(statements).toContain(
-      'CREATE POLICY "Signed-in users read published lectures" ON public.faculty_lectures FOR SELECT TO authenticated USING (published = true);',
+      'CREATE POLICY "Active students read published lectures" ON public.faculty_lectures FOR SELECT TO authenticated USING ( public.has_role(auth.uid(), \'admin\'::public.app_role) OR (published = true AND course_id IS NOT NULL AND public.is_enrolled_in_course(course_id)) );',
     );
-    expect(statements).toContain("REVOKE SELECT ON public.faculty_lectures FROM anon;");
+    expect(statements).toContain("REVOKE SELECT ON public.faculty_lectures FROM PUBLIC, anon;");
+    expect(statements).toContain("ADD COLUMN IF NOT EXISTS course_id uuid REFERENCES public.courses(id) ON DELETE RESTRICT;");
   });
 
   it("creates exactly one policy, grants nothing, and never mentions anon except to revoke", () => {
     expect(statements.match(/CREATE POLICY/g)).toHaveLength(1);
     expect(statements).not.toMatch(/\bGRANT\b/);
     expect(statements).not.toMatch(/TO[^;]*\banon\b/);
-    expect(statements).not.toMatch(/\bPUBLIC\b/);
+    expect(statements.match(/REVOKE SELECT ON public\.faculty_lectures FROM PUBLIC, anon;/g)).toHaveLength(1);
+    expect(statements.replace("REVOKE SELECT ON public.faculty_lectures FROM PUBLIC, anon;", "")).not.toMatch(/\bPUBLIC\b/);
   });
 
   it("keeps the admin policies and row-level security in place", () => {
     const dropped = [...statements.matchAll(/DROP POLICY IF EXISTS "([^"]+)"/g)].map((m) => m[1]);
-    expect(dropped.sort()).toEqual(["Anyone reads published lectures", "Signed-in users read published lectures"]);
+    expect(dropped.sort()).toEqual(["Active students read published lectures", "Anyone reads published lectures", "Signed-in users read published lectures"]);
     expect(statements).not.toMatch(/DISABLE ROW LEVEL SECURITY/);
     expect(statements).not.toMatch(/Admins (read all|insert|update|delete) lectures/);
     const live = read("supabase/migrations/20261029140000_faculty_and_lectures_admin.sql");

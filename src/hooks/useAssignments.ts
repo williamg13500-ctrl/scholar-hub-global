@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import type { Tables } from "@/integrations/supabase/types";
 
 export const useCourseAssignments = (courseId?: string) =>
   useQuery({
@@ -109,43 +110,54 @@ export const useSaveSubmission = () => {
       status: "draft" | "submitted";
     }) => {
       if (!user) throw new Error("Not authenticated");
-      const { data: existing } = await supabase
+      const { data: existing, error: existingError } = await supabase
         .from("submissions")
         .select("id, status")
         .eq("assignment_id", assignmentId)
         .eq("user_id", user.id)
         .maybeSingle();
+      if (existingError) throw existingError;
+      if (existing && (existing.status === "submitted" || existing.status === "graded")) {
+        throw new Error("Submission already finalized");
+      }
 
-      const payload = {
+      const draftPayload = {
         assignment_id: assignmentId,
         user_id: user.id,
         content,
         file_url: fileUrl || null,
-        status,
-        submitted_at: status === "submitted" ? new Date().toISOString() : null,
+        status: "draft" as const,
+        submitted_at: null,
       };
 
+      let draft: Tables<"submissions">;
       if (existing) {
-        if (existing.status === "submitted" || existing.status === "graded") {
-          throw new Error("Submission already finalized");
-        }
         const { data, error } = await supabase
           .from("submissions")
-          .update(payload)
+          .update(draftPayload)
           .eq("id", existing.id)
           .select()
           .single();
         if (error) throw error;
-        return data;
+        draft = data;
       } else {
         const { data, error } = await supabase
           .from("submissions")
-          .insert(payload)
+          .insert(draftPayload)
           .select()
           .single();
         if (error) throw error;
+        draft = data;
+      }
+
+      if (status === "submitted") {
+        const { data, error } = await supabase.rpc("submit_assignment", {
+          _assignment_id: assignmentId,
+        });
+        if (error) throw error;
         return data;
       }
+      return draft;
     },
     onSuccess: (...[, variables]) => {
       qc.invalidateQueries({ queryKey: ["my-submission", variables.assignmentId, user?.id] });
@@ -168,17 +180,11 @@ export const useGradeSubmission = () => {
       maxPoints: number;
     }) => {
       const clamped = Math.max(0, Math.min(grade, maxPoints));
-      const { data, error } = await supabase
-        .from("submissions")
-        .update({
-          grade: clamped,
-          feedback: feedback || null,
-          status: "graded",
-          graded_at: new Date().toISOString(),
-        })
-        .eq("id", submissionId)
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc("grade_submission", {
+        _submission_id: submissionId,
+        _grade: clamped,
+        _feedback: feedback || null,
+      });
       if (error) throw error;
       return data;
     },

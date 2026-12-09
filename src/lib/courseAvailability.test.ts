@@ -5,9 +5,12 @@ import { availabilityFor, studyPath, teachingFor, type PublishedTeaching } from 
 const python = getCourseByKey("AI-101");
 if (!python) throw new Error("AI-101 missing");
 const record: PublishedTeaching = {
-  id: "verified-course-id", slug: "python-for-ai", catalog_code: "AI-101", title: "Python for Artificial Intelligence",
-  modules: [{ id: "m1", title: "Python essentials" }],
-  lessons: [{ id: "l1", module_id: "m1", title: "Values", estimated_minutes: 35 }], assignments: [],
+  id: "verified-course-id",
+  slug: "python-for-ai",
+  catalog_code: "AI-101",
+  title: "Python for Artificial Intelligence",
+  lesson_count: 8,
+  total_minutes: 280,
 };
 
 describe("catalog teaching availability", () => {
@@ -15,14 +18,12 @@ describe("catalog teaching availability", () => {
     expect(availabilityFor(python, [])).toBe("syllabus");
     expect(studyPath(python, [])).toBeUndefined();
   });
-  it("links a unique published course with modules and lessons to its actual ID", () => {
+  it("links a unique published course with nonzero aggregate teaching to its actual ID", () => {
     expect(availabilityFor(python, [record])).toBe("available");
     expect(studyPath(python, [record])).toBe("/portal/courses/verified-course-id");
   });
-  it("rejects empty teaching, orphan lessons and ambiguous matches", () => {
-    expect(teachingFor(python, [{ ...record, lessons: [] }])).toBeUndefined();
-    expect(teachingFor(python, [{ ...record, modules: [] }])).toBeUndefined();
-    expect(teachingFor(python, [{ ...record, lessons: [{ ...record.lessons[0], module_id: "other" }] }])).toBeUndefined();
+  it("rejects empty teaching and ambiguous matches", () => {
+    expect(teachingFor(python, [{ ...record, lesson_count: 0 }])).toBeUndefined();
     expect(teachingFor(python, [record, { ...record, id: "duplicate" }])).toBeUndefined();
   });
   it("never maps AIML-101 to the Python syllabus or live course", () => {

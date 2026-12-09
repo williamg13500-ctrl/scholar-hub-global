@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { useDeleteRecord, useFacultyRows, useLectureRows, useSaveRecord, type LectureRow } from "@/hooks/useFacultyAdmin";
+import { useDeleteRecord, useFacultyRows, useLectureRows, useLectureCourseOptions, useSaveRecord, type LectureRow } from "@/hooks/useFacultyAdmin";
 import {
   REGIONS,
   RELATIONSHIP_STATUSES,
@@ -135,12 +135,12 @@ export const FacultyAdmin = () => {
 
 /* ---------------- Lectures ---------------- */
 
-const emptyLecture = { slug: "", title: "", summary: "", topic: "", faculty_id: "", video_url: "", source_url: "", license: "", duration_minutes: "", published: false };
+const emptyLecture = { slug: "", title: "", summary: "", topic: "", faculty_id: "", course_id: "", video_url: "", source_url: "", license: "", duration_minutes: "", published: false };
 
-const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDone: () => void; faculty: FacultyRow[] }) => {
+const LectureForm = ({ initial, onDone, faculty, courses }: { initial?: LectureRow; onDone: () => void; faculty: FacultyRow[]; courses: { id: string; title: string }[] }) => {
   const [f, setF] = useState(
     initial
-      ? { ...initial, faculty_id: initial.faculty_id ?? "", video_url: initial.video_url ?? "", source_url: initial.source_url ?? "", license: initial.license ?? "", duration_minutes: initial.duration_minutes?.toString() ?? "" }
+      ? { ...initial, faculty_id: initial.faculty_id ?? "", course_id: initial.course_id ?? "", video_url: initial.video_url ?? "", source_url: initial.source_url ?? "", license: initial.license ?? "", duration_minutes: initial.duration_minutes?.toString() ?? "" }
       : emptyLecture,
   );
   const save = useSaveRecord("faculty_lectures");
@@ -150,7 +150,7 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
     e.preventDefault();
     const parsed = lectureSchema.safeParse({
       slug: f.slug, title: f.title, summary: f.summary, topic: f.topic, published: f.published,
-      faculty_id: f.faculty_id || null, video_url: f.video_url, source_url: f.source_url, license: f.license,
+      faculty_id: f.faculty_id || null, course_id: f.course_id || null, video_url: f.video_url, source_url: f.source_url, license: f.license,
       duration_minutes: f.duration_minutes === "" ? null : Number(f.duration_minutes),
     });
     if (!parsed.success) return toast.error(firstIssue(parsed.error));
@@ -165,6 +165,12 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
       <Field id="lec-title" label="Title"><input id="lec-title" className={input} value={f.title} onChange={(e) => { set("title", e.target.value); if (!initial) set("slug", slugify(e.target.value)); }} required /></Field>
       <Field id="lec-slug" label="URL slug"><input id="lec-slug" className={input} value={f.slug} onChange={(e) => set("slug", e.target.value)} required /></Field>
       <Field id="lec-topic" label="Topic"><input id="lec-topic" className={input} value={f.topic} onChange={(e) => set("topic", e.target.value)} required /></Field>
+      <Field id="lec-course" label="Course (required to publish">
+        <select id="lec-course" className={input} value={f.course_id} onChange={(e) => set("course_id", e.target.value)}>
+          <option value="">— Keep as admin-only draft —</option>
+          {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+        </select>
+      </Field>
       <Field id="lec-fac" label="Lecturer (optional)">
         <select id="lec-fac" className={input} value={f.faculty_id} onChange={(e) => set("faculty_id", e.target.value)}>
           <option value="">— None —</option>
@@ -177,7 +183,7 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
       <Field id="lec-lic" label="License (optional)" hint="e.g. CC BY 4.0"><input id="lec-lic" className={input} value={f.license} onChange={(e) => set("license", e.target.value)} /></Field>
       <Field id="lec-min" label="Duration in minutes (optional)"><input id="lec-min" type="number" min={1} max={600} className={input} value={f.duration_minutes} onChange={(e) => set("duration_minutes", e.target.value)} /></Field>
       <label className="flex items-center gap-2 font-body text-sm text-foreground sm:col-span-2">
-        <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} /> Published (visible to signed-in users in the portal lectures page)
+        <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} /> Published (visible only to students with active enrollment in the selected course)
       </label>
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={save.isPending} className="btn-primary inline-flex items-center gap-2">{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />} Save</button>
@@ -190,6 +196,7 @@ const LectureForm = ({ initial, onDone, faculty }: { initial?: LectureRow; onDon
 export const LecturesAdmin = () => {
   const { data = [], isLoading, isError } = useLectureRows();
   const { data: faculty = [] } = useFacultyRows();
+  const { data: courses = [] } = useLectureCourseOptions();
   const del = useDeleteRecord("faculty_lectures");
   const [editing, setEditing] = useState<LectureRow | "new" | null>(null);
   const names = new Map(faculty.map((p) => [p.id, p.name]));
@@ -199,11 +206,11 @@ export const LecturesAdmin = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="lec-admin-h" className="font-heading text-lg font-semibold text-foreground">Lectures</h2>
-          <p className="font-body text-xs text-muted-foreground">Standalone lectures. Published ones appear to signed-in users on /portal/lectures; course lessons are managed under Lessons.</p>
+          <p className="font-body text-xs text-muted-foreground">Standalone lectures are linked to a course. Only administrators and students with active enrollment in that course can read published lectures. Unassigned lectures remain admin-only.</p>
         </div>
         {!editing && <button onClick={() => setEditing("new")} className="btn-primary inline-flex items-center gap-2"><Plus size={16} aria-hidden="true" /> Add lecture</button>}
       </div>
-      {editing && <LectureForm key={editing === "new" ? "new" : editing.id} initial={editing === "new" ? undefined : editing} faculty={faculty} onDone={() => setEditing(null)} />}
+      {editing && <LectureForm key={editing === "new" ? "new" : editing.id} initial={editing === "new" ? undefined : editing} faculty={faculty} courses={courses} onDone={() => setEditing(null)} />}
       <StatusLine loading={isLoading} error={isError} empty={data.length === 0} noun="lectures" />
       {data.length > 0 && <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
         {data.map((r) => (

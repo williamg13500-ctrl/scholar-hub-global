@@ -40,12 +40,13 @@ describe("faculty validation", () => {
 });
 
 describe("lecture validation", () => {
-  const base = { slug: "intro", title: "Intro talk", summary: "A synthetic summary long enough.", topic: "AI", faculty_id: null, video_url: "", source_url: "", license: "", duration_minutes: null, published: true };
+  const base = { slug: "intro", title: "Intro talk", summary: "A synthetic summary long enough.", topic: "AI", faculty_id: null, course_id: "00000000-0000-4000-8000-000000000001", video_url: "", source_url: "", license: "", duration_minutes: null, published: true };
   it("turns blank optional URLs into null", () => {
     const r = lectureSchema.parse(base);
     expect(r.video_url).toBeNull();
     expect(r.license).toBeNull();
   });
+  it("requires a course before publishing", () => expect(lectureSchema.safeParse({ ...base, course_id: null }).success).toBe(false));
   it("rejects javascript: URLs", () => expect(lectureSchema.safeParse({ ...base, video_url: "javascript:alert(1)" }).success).toBe(false));
   it("rejects durations over 600 minutes", () => expect(lectureSchema.safeParse({ ...base, duration_minutes: 601 }).success).toBe(false));
   it("only treats https as safe for rendering", () => {

@@ -10,11 +10,11 @@ import { defineTool, ToolError } from "npm:@lovable.dev/mcp-js@3.3.1";
 
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
-function runtimeEnv(name) {
+function runtimeEnv(name: string) {
   const runtime = globalThis;
   return runtime.Deno?.env?.get?.(name) ?? runtime.process?.env?.[name];
 }
-function configuredEnv(names) {
+function configuredEnv(names: readonly string[]) {
   for (const name of names) {
     const value = runtimeEnv(name)?.trim();
     if (value) return value;
@@ -45,7 +45,7 @@ function supabasePublishableKey() {
   if (legacy) return legacy;
   throw new Error("SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required");
 }
-function supabaseForUser(ctx) {
+function supabaseForUser(ctx: { getToken(): string | undefined }) {
   const token = ctx.getToken();
   if (!token) throw new Error("supabaseForUser requires a verified OAuth token");
   return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
@@ -64,18 +64,22 @@ var list_my_courses_default = defineTool({
   handler: async (_args, ctx) => {
     if (!ctx.isAuthenticated()) throw new ToolError("Not authenticated");
     const db = supabaseForUser(ctx);
-    const { data, error } = await db.from("enrollments").select("course_id, progress, enrolled_at, completed_at, courses(title, catalog_code, level)").eq("user_id", ctx.getUserId()).order("enrolled_at", { ascending: false }).limit(100);
+    const { data, error } = await db.from("enrollments").select("course_id, progress, status, enrolled_at, completed_at, courses(title, catalog_code, level)").eq("user_id", ctx.getUserId()).order("enrolled_at", { ascending: false }).limit(100);
     if (error) throw new ToolError("Could not load your courses.");
-    const courses = (data ?? []).map((e) => ({
-      course_id: String(e.course_id),
-      title: String(e.courses?.title ?? "Untitled course"),
-      code: e.courses?.catalog_code ? String(e.courses.catalog_code) : null,
-      level: e.courses?.level ? String(e.courses.level) : null,
-      progress_percent: Number(e.progress ?? 0),
-      enrolled_at: String(e.enrolled_at),
-      completed_at: e.completed_at ? String(e.completed_at) : null
-    }));
-    const text = courses.length ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.progress_percent}%${c.completed_at ? " \u2014 completed" : ""}`).join("\n") : "You are not enrolled in any courses yet.";
+    const courses = (data ?? []).map((e) => {
+      const course = Array.isArray(e.courses) ? e.courses[0] : e.courses;
+      return {
+        course_id: String(e.course_id),
+        title: String(course?.title ?? "Untitled course"),
+        code: course?.catalog_code ? String(course.catalog_code) : null,
+        level: course?.level ? String(course.level) : null,
+        status: String(e.status ?? "unknown"),
+        progress_percent: e.status === "active" ? Number(e.progress ?? 0) : 0,
+        enrolled_at: String(e.enrolled_at),
+        completed_at: e.completed_at ? String(e.completed_at) : null
+      };
+    });
+    const text = courses.length ? courses.map((c) => `${c.title}${c.code ? ` (${c.code})` : ""}: ${c.status === "active" ? `${c.progress_percent}%${c.completed_at ? " — completed" : ""}` : c.status === "pending" ? "awaiting administrator approval — lectures are locked" : c.status}`).join("\n") : "You have no course enrollment requests yet.";
     return { content: [{ type: "text", text }], structuredContent: { courses } };
   }
 });
@@ -92,10 +96,10 @@ var list_my_assignments_default = defineTool2({
     if (!ctx.isAuthenticated()) throw new ToolError2("Not authenticated");
     const db = supabaseForUser(ctx);
     const uid = ctx.getUserId();
-    const { data: enr, error: e1 } = await db.from("enrollments").select("course_id").eq("user_id", uid);
+    const { data: enr, error: e1 } = await db.from("enrollments").select("course_id, status").eq("user_id", uid).eq("status", "active");
     if (e1) throw new ToolError2("Could not load your assignments.");
     const ids = (enr ?? []).map((r) => r.course_id);
-    if (ids.length === 0) return { content: [{ type: "text", text: "No assignments \u2014 you are not enrolled in any courses." }], structuredContent: { assignments: [] } };
+    if (ids.length === 0) return { content: [{ type: "text", text: "No assignments are available. Course access requires administrator-approved active enrollment." }], structuredContent: { assignments: [] } };
     const [{ data: asg, error: e2 }, { data: subs, error: e3 }] = await Promise.all([
       db.from("assignments").select("id, title, due_date, max_points, course_id, courses(title)").in("course_id", ids).eq("published", true).order("due_date").limit(200),
       db.from("submissions").select("assignment_id, status, grade, submitted_at").eq("user_id", uid)
@@ -104,10 +108,11 @@ var list_my_assignments_default = defineTool2({
     const byId = new Map((subs ?? []).map((s) => [s.assignment_id, s]));
     const assignments = (asg ?? []).map((a) => {
       const s = byId.get(a.id);
+      const course = Array.isArray(a.courses) ? a.courses[0] : a.courses;
       return {
         assignment_id: String(a.id),
         title: String(a.title),
-        course: String(a.courses?.title ?? ""),
+        course: String(course?.title ?? ""),
         due_date: a.due_date ? String(a.due_date) : null,
         max_points: Number(a.max_points),
         status: s ? String(s.status) : "not started",

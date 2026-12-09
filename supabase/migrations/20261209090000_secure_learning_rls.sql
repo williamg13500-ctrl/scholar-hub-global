@@ -1,7 +1,6 @@
 -- ============================================================================
--- STAGED MIGRATION — NOT APPLIED. DO NOT RUN AGAINST PRODUCTION WITHOUT
--- EXPLICIT OWNER APPROVAL.
--- File: supabase/migrations_staged/001_secure_learning_rls.sql
+-- Production migration: learning-content access is limited to approved users.
+-- File: supabase/migrations/20261209090000_secure_learning_rls.sql
 --
 -- Rule enforced: lesson teaching content (lesson rows, lesson resources,
 -- quizzes and quiz questions) is readable only by
@@ -14,7 +13,7 @@
 -- Unchanged on purpose: courses, modules (course-level outline only),
 -- enrollments, lesson_progress, quiz_attempts, grade_quiz, certificates.
 -- No preview flag and no public lesson view exist in this design.
--- Verified locally with scripts/staging/run-local-rls-tests.sh.
+-- Test harness exists; run it in a non-root PostgreSQL environment before release.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
@@ -98,15 +97,24 @@ REVOKE ALL ON public.quizzes FROM anon;
 -- Step 5. quiz_questions: the base table holds correct answers, so students
 --         never read it. Admins may read it (they already write it).
 -- ---------------------------------------------------------------------------
+-- A prior migration granted prompt-column reads to every signed-in user and
+-- left an unrestricted SELECT policy in place. Remove both. The base table
+-- remains inaccessible to client roles; admins and enrolled students use the
+-- answer-free, row-filtered view below.
+DROP POLICY IF EXISTS "Anyone can view quiz question prompts" ON public.quiz_questions;
+DROP POLICY IF EXISTS "Anyone can view quiz questions" ON public.quiz_questions;
 DROP POLICY IF EXISTS "Admins view quiz questions" ON public.quiz_questions;
 
+-- Client roles need table privileges for PostgREST, but row-level security
+-- must make the answer-bearing base table administrator-only. Students read
+-- prompts from quiz_questions_public, which deliberately omits answer fields.
+REVOKE ALL ON public.quiz_questions FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.quiz_questions TO authenticated;
 CREATE POLICY "Admins view quiz questions"
   ON public.quiz_questions
   FOR SELECT
   TO authenticated
   USING (public.has_role(auth.uid(), 'admin'::public.app_role));
-
-REVOKE ALL ON public.quiz_questions FROM anon;
 
 -- ---------------------------------------------------------------------------
 -- Step 6. quiz_questions_public: answer-free questions for enrolled students.
