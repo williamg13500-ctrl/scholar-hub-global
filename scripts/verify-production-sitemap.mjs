@@ -104,6 +104,35 @@ async function main() {
       `Production image entries differ from the verified build. Missing: ${missingImages.join(", ") || "none"}; unexpected: ${unexpectedImages.join(", ") || "none"}.`
     );
 
+    check(new Set(liveImages).size === liveImages.length, "Production sitemap contains duplicate image URLs.");
+
+    // Entry parity alone does not prove an image is actually served. Check every
+    // published image URL and require an image content type from production.
+    const imageResults = await Promise.all(liveImages.map(async (url) => {
+      try {
+        let response = await request(url, "HEAD");
+        if ([403, 405, 501].includes(response.status)) response = await request(url, "GET");
+        const contentType = response.headers.get("content-type") ?? "";
+        const ok = response.ok && /^image\//i.test(contentType);
+        if (response.body) await response.body.cancel().catch(() => {});
+        return { url, status: response.status, contentType, ok };
+      } catch (error) {
+        return {
+          url,
+          status: 0,
+          contentType: "",
+          ok: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    }));
+    for (const result of imageResults) {
+      check(
+        result.ok,
+        `Production sitemap image is not reachable as an image: ${result.url} (HTTP ${result.status}; content-type ${result.contentType || "missing"}; ${result.error ?? "no response error"}).`
+      );
+    }
+
     const privatePaths = ["/dashboard", "/portal", "/portal/lectures", "/lectures", "/admin", "/chat", "/profile", "/projects"];
     const excludedPaths = [...privatePaths, "/auth"];
     for (const path of excludedPaths) {
