@@ -1183,6 +1183,14 @@ export type Database = {
       }
     }
     Functions: {
+      course_teaching_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          course_id: string
+          lesson_count: number
+          total_minutes: number
+        }[]
+      }
       grade_quiz: {
         Args: { _answers: Json; _lesson_id: string; _quiz_id?: string }
         Returns: Json
