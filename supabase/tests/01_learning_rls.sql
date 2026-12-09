@@ -36,11 +36,51 @@ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN
   RETURN -1; -- no table privilege at all
 END $$;
-CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $$
+CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $
 BEGIN
   IF _got IS DISTINCT FROM _want THEN RAISE EXCEPTION 'FAIL %: got %, want %', _label, _got, _want; END IF;
   RAISE NOTICE 'ok   %', _label;
-END $$;
+END $;
+CREATE FUNCTION pg_temp.expect_error(_label text, _sql text, _want text) RETURNS void LANGUAGE plpgsql AS $
+DECLARE _actual text;
+BEGIN
+  BEGIN
+    EXECUTE _sql;
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS _actual = MESSAGE_TEXT;
+    IF _actual = _want THEN
+      RAISE NOTICE 'ok   %', _label;
+      RETURN;
+    END IF;
+    RAISE EXCEPTION 'FAIL %: got error %, want %', _label, _actual, _want;
+  END;
+  RAISE EXCEPTION 'FAIL %: expected error % but statement succeeded', _label, _want;
+END $;
+CREATE FUNCTION pg_temp.expect_quiz_result(
+  _label text, _result jsonb, _passed boolean, _revealed boolean,
+  _answer integer, _remaining integer
+) RETURNS void LANGUAGE plpgsql AS $
+DECLARE _actual_answer text;
+BEGIN
+  IF (_result ->> 'passed')::boolean IS DISTINCT FROM _passed THEN
+    RAISE EXCEPTION 'FAIL %: passed value was unexpected: %', _label, _result;
+  END IF;
+  IF (_result ->> 'answers_revealed')::boolean IS DISTINCT FROM _revealed THEN
+    RAISE EXCEPTION 'FAIL %: answer reveal state was unexpected: %', _label, _result;
+  END IF;
+  _actual_answer := _result -> 'questions' -> 0 ->> 'correct_answer';
+  IF _answer IS NULL THEN
+    IF _actual_answer IS NOT NULL THEN
+      RAISE EXCEPTION 'FAIL %: answer key was exposed: %', _label, _result;
+    END IF;
+  ELSIF _actual_answer IS NULL OR _actual_answer::integer IS DISTINCT FROM _answer THEN
+    RAISE EXCEPTION 'FAIL %: answer key was not returned correctly: %', _label, _result;
+  END IF;
+  IF (_result ->> 'attempts_remaining')::integer IS DISTINCT FROM _remaining THEN
+    RAISE EXCEPTION 'FAIL %: remaining attempts were unexpected: %', _label, _result;
+  END IF;
+  RAISE NOTICE 'ok   %', _label;
+END $;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO anon, authenticated;
 
 -- ---- Visitor (anon) -------------------------------------------------------
