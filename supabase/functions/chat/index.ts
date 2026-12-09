@@ -55,17 +55,27 @@ Keep answers clear, encouraging, and concise. Use markdown formatting.`;
         .select("id, course_id, is_published")
         .eq("id", lessonId).maybeSingle();
       if (lessonRef?.is_published && lessonRef.course_id) {
-        const { data: enrollment } = await supabase.from("enrollments")
-          .select("id")
-          .eq("user_id", claims.claims.sub)
-          .eq("course_id", lessonRef.course_id)
-          .eq("status", "active")
-          .maybeSingle();
+        // Preserve administrator access while requiring active enrollment for students.
+        const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+          _user_id: claims.claims.sub,
+          _role: "admin",
+        });
+        if (roleError) throw roleError;
 
-        if (!enrollment) {
-          return new Response(JSON.stringify({ error: "This lesson is available after an administrator approves your course enrollment." }), {
-            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
+        if (!isAdmin) {
+          const { data: enrollment, error: enrollmentError } = await supabase.from("enrollments")
+            .select("id")
+            .eq("user_id", claims.claims.sub)
+            .eq("course_id", lessonRef.course_id)
+            .eq("status", "active")
+            .maybeSingle();
+          if (enrollmentError) throw enrollmentError;
+
+          if (!enrollment) {
+            return new Response(JSON.stringify({ error: "This lesson is available after an administrator approves your course enrollment." }), {
+              status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+            });
+          }
         }
 
         const { data: lesson } = await supabase.from("lessons")
