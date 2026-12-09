@@ -1,0 +1,136 @@
+-- Approval lifecycle and standalone lecture access matrix.
+-- Run only through scripts/staging/run-local-rls-tests.sh on a throwaway database.
+\set ON_ERROR_STOP on
+BEGIN;
+
+INSERT INTO auth.users (id) VALUES
+  ('00000000-0000-0000-0000-0000000000e1'),
+  ('00000000-0000-0000-0000-0000000000e2'),
+  ('00000000-0000-0000-0000-0000000000e3'),
+  ('00000000-0000-0000-0000-0000000000e4'),
+  ('00000000-0000-0000-0000-0000000000e5'),
+  ('00000000-0000-0000-0000-0000000000e6'),
+  ('00000000-0000-0000-0000-0000000000e7');
+
+INSERT INTO public.courses (id, title, published) VALUES
+  ('00000000-0000-0000-0000-0000000000c1', 'Approval course A', true),
+  ('00000000-0000-0000-0000-0000000000c2', 'Approval course B', true);
+INSERT INTO public.modules (id, course_id, title) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1', 'Module A'),
+  ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000c2', 'Module B');
+INSERT INTO public.lessons (id, course_id, module_id, title, content, is_published) VALUES
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'Lesson A', 'PRIVATE A', true),
+  ('00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000a2', 'Lesson B', 'PRIVATE B', true);
+INSERT INTO public.faculty_lectures (id, title, course_id, published) VALUES
+  ('00000000-0000-0000-0000-0000000000f1', 'Lecture A', '00000000-0000-0000-0000-0000000000c1', true),
+  ('00000000-0000-0000-0000-0000000000f2', 'Lecture B', '00000000-0000-0000-0000-0000000000c2', true),
+  ('00000000-0000-0000-0000-0000000000f3', 'Unassigned lecture', NULL, true);
+INSERT INTO public.enrollments (user_id, course_id, status) VALUES
+  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1', 'pending'),
+  ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000c1', 'active'),
+  ('00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000c2', 'suspended'),
+  ('00000000-0000-0000-0000-0000000000e5', '00000000-0000-0000-0000-0000000000c1', 'rejected'),
+  ('00000000-0000-0000-0000-0000000000e6', '00000000-0000-0000-0000-0000000000c1', 'withdrawn'),
+  ('00000000-0000-0000-0000-0000000000e7', '00000000-0000-0000-0000-0000000000c1', 'completed');
+INSERT INTO public.user_roles (user_id, role)
+VALUES ('00000000-0000-0000-0000-0000000000e4', 'admin');
+
+CREATE FUNCTION pg_temp.n(_sql text) RETURNS integer LANGUAGE plpgsql AS $$
+DECLARE _n integer;
+BEGIN
+  EXECUTE format('SELECT count(*) FROM (%s) t', _sql) INTO _n;
+  RETURN _n;
+EXCEPTION WHEN insufficient_privilege THEN
+  RETURN -1;
+END $$;
+CREATE FUNCTION pg_temp.expect(_label text, _got integer, _want integer) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF _got IS DISTINCT FROM _want THEN RAISE EXCEPTION 'FAIL %: got %, want %', _label, _got, _want; END IF;
+  RAISE NOTICE 'ok   %', _label;
+END $$;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO anon, authenticated;
+
+-- Anonymous visitors cannot read standalone lectures or lesson bodies.
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claims', '', true);
+SELECT pg_temp.expect('anon: lecture table denied', pg_temp.n('SELECT id FROM public.faculty_lectures'), -1);
+SELECT pg_temp.expect('anon: lessons denied', pg_temp.n('SELECT id FROM public.lessons'), -1);
+RESET ROLE;
+
+-- Pending, rejected, suspended, withdrawn and completed are all locked.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+SELECT pg_temp.expect('pending: no lesson content', pg_temp.n('SELECT id FROM public.lessons'), 0);
+SELECT pg_temp.expect('pending: no standalone lecture', pg_temp.n('SELECT id FROM public.faculty_lectures'), 0);
+DO $$
+DECLARE _changed integer;
+BEGIN
+  UPDATE public.enrollments SET status = 'active'
+  WHERE user_id = auth.uid() AND course_id = '00000000-0000-0000-0000-0000000000c1';
+  GET DIAGNOSTICS _changed = ROW_COUNT;
+  IF _changed <> 0 THEN RAISE EXCEPTION 'FAIL pending student self-activated'; END IF;
+END $$;
+DO $$
+BEGIN
+  INSERT INTO public.enrollments (user_id, course_id, status)
+  VALUES (auth.uid(), '00000000-0000-0000-0000-0000000000c2', 'active');
+  RAISE EXCEPTION 'FAIL student inserted an active enrollment';
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'ok   student cannot insert active enrollment';
+END $$;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e5","role":"authenticated"}', true);
+SELECT pg_temp.expect('rejected: no lecture', pg_temp.n('SELECT id FROM public.faculty_lectures'), 0);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e3","role":"authenticated"}', true);
+SELECT pg_temp.expect('suspended: no lecture', pg_temp.n('SELECT id FROM public.faculty_lectures'), 0);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e6","role":"authenticated"}', true);
+SELECT pg_temp.expect('withdrawn: no lecture', pg_temp.n('SELECT id FROM public.faculty_lectures'), 0);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e7","role":"authenticated"}', true);
+SELECT pg_temp.expect('completed: no lecture', pg_temp.n('SELECT id FROM public.faculty_lectures'), 0);
+RESET ROLE;
+
+-- Active students see only the lecture and lesson for their own course.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e2","role":"authenticated"}', true);
+SELECT pg_temp.expect('active: own lecture only', pg_temp.n('SELECT id FROM public.faculty_lectures'), 1);
+SELECT pg_temp.expect('active: own lesson only', pg_temp.n('SELECT id FROM public.lessons'), 1);
+SELECT pg_temp.expect('active: cannot read unassigned lecture', pg_temp.n($$SELECT id FROM public.faculty_lectures WHERE course_id IS NULL$$), 0);
+RESET ROLE;
+
+-- Admin can review every row and approve the pending request with audit attribution.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e4","role":"authenticated"}', true);
+SELECT pg_temp.expect('admin: all lectures including unassigned', pg_temp.n('SELECT id FROM public.faculty_lectures'), 3);
+UPDATE public.enrollments
+SET status = 'active', decision_note = 'Approved after eligibility review'
+WHERE user_id = '00000000-0000-0000-0000-0000000000e1'
+  AND course_id = '00000000-0000-0000-0000-0000000000c1';
+RESET ROLE;
+
+SELECT pg_temp.expect('approval: reviewer audit recorded',
+  (SELECT count(*)::integer FROM public.enrollments
+   WHERE user_id = '00000000-0000-0000-0000-0000000000e1'
+     AND status = 'active'
+     AND reviewed_by = '00000000-0000-0000-0000-0000000000e4'
+     AND reviewed_at IS NOT NULL
+     AND decision_note = 'Approved after eligibility review'), 1);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', true);
+SELECT pg_temp.expect('approved: lecture becomes visible', pg_temp.n('SELECT id FROM public.faculty_lectures'), 1);
+SELECT pg_temp.expect('approved: lesson becomes visible', pg_temp.n('SELECT id FROM public.lessons'), 1);
+RESET ROLE;
+
+ROLLBACK;
+\echo ALL ENROLLMENT APPROVAL ACCESS TESTS PASSED
