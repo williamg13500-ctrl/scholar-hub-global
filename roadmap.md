@@ -17,5 +17,5 @@ Scope: development-only code, staged migrations, tests, and CI. No production mi
 - [x] Remove the staging password fallback and test fail-closed seeding.
 - [x] Keep caller-supplied tutor history out of privileged model roles and test the boundary.
 - [x] Verify selected fixes: 181 tests pass; zero-warning lint; build OK typecheck; production build; all 42 review bodies absent from browser assets; visitor program/course browser checks pass.
-- [ ] Live quiz-result forgery protection awaits owner approval to apply the existing staged WP2 migration.
+- [x] Live quiz-result forgery protection applied: learners can no longer write quiz results directly (the attempt cap and delayed reveal in staged WP2 remain unapplied).
 - [ ] Review function and tutor fixes await owner approval to deploy; existing staging passwords require rotation.
