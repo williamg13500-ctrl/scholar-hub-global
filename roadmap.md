@@ -11,3 +11,11 @@ Scope: development-only code, staged migrations, tests, and CI. No production mi
 - [x] WP6: SEO/robots verified (`public/robots.txt` keeps `/auth` crawlable for `noindex` de-indexing, disallows private portal routes, `scripts/verify-seo-assets.mjs` passes)
 - [x] WP7: CI workflow updates (`.github/workflows/quality.yml`) with production-ref safety guard
 - [x] Verify: tests, lint (`--max-warnings 0`), staging guard, SEO check, and preview build
+
+## Selected security findings (source-only; no live changes)
+- [x] Protect review lessons through verified server sign-in and remove browser-bundled lesson data.
+- [x] Remove the staging password fallback and test fail-closed seeding.
+- [x] Keep caller-supplied tutor history out of privileged model roles and test the boundary.
+- [x] Verify selected fixes: 181 tests pass; zero-warning lint; build OK typecheck; production build; all 42 review bodies absent from browser assets; visitor program/course browser checks pass.
+- [ ] Live quiz-result forgery protection awaits owner approval to apply the existing staged WP2 migration.
+- [ ] Review function and tutor fixes await owner approval to deploy; existing staging passwords require rotation.

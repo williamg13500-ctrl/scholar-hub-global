@@ -183,8 +183,8 @@ for c in public['courses']:
    if l['id'] in FIGURES:
     vid,lead=FIGURES[l['id']]
     l['content']=l['content'].rstrip()+'\n\n### Figure\n\n'+lead+'\n\n```visual\n'+vid+'\n```\n'
-# No live quiz questions/keys or synthetic official marks enter the browser bundle.
-out=ROOT/'src/data/curricula'
+# The answer-free review edition is server-only, never part of browser assets.
+out=ROOT/'supabase/functions/curriculum-review'
 public_text=json.dumps(public,ensure_ascii=False,indent=2)+'\n'
 if '--check' in sys.argv:
  if (SOURCE/'instructor-edition.json').read_text()!=instructor_text or (out/'ai-foundations-review.json').read_text()!=public_text:

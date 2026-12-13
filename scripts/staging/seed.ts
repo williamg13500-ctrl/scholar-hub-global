@@ -11,6 +11,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { assertIsolatedStagingTarget } from "../../src/lib/envGuard";
+import { requireStagingPassword } from "./password";
 
 export const STAGING_EMAIL_DOMAIN = "staging.scholars.test";
 export const STAGING_COURSE_SLUGS = ["staging-ai-101", "staging-ai-110"] as const;
@@ -29,7 +30,7 @@ async function main() {
   const backendUrl = process.env["STAGING_BACKEND_URL"];
   const serviceKey = process.env["STAGING_SERVICE_ROLE_KEY"];
   const appUrl = process.env["STAGING_APP_URL"];
-  const testPassword = process.env["STAGING_TEST_PASSWORD"] ?? "StagingOnly!2026#Test";
+  const testPassword = requireStagingPassword(process.env["STAGING_TEST_PASSWORD"]);
 
   assertIsolatedStagingTarget({ appEnv, backendUrl, appUrl });
   if (!serviceKey) {

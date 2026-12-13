@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import review from "@/data/curricula/ai-foundations-review.json";
+import review from "../../supabase/functions/curriculum-review/ai-foundations-review.json";
 
 const root = resolve(__dirname, "../..");
 

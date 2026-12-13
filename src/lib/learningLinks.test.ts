@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { classifyLink, isStudentLearningLink, findExternalUrls } from "./learningLinks";
-import review from "@/data/curricula/ai-foundations-review.json";
+import review from "../../supabase/functions/curriculum-review/ai-foundations-review.json";
 import { allCourses } from "@/data/catalog";
 import { getVisual } from "@/components/lesson/visuals";
 import { denseParameterCount, normalPdf, standardError } from "@/components/lesson/visuals/logic";

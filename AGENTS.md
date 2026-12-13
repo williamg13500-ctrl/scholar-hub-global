@@ -1,6 +1,6 @@
 # Project architecture
 
-- Keep versioned proposed curricula and instructor answer keys outside the served bundle, generating a separate public review edition without live quiz keys; this prevents proposal presentation from changing official teaching or exposing assessments.
+- Keep proposed curricula and instructor keys outside browser assets; generate the answer-free review edition inside the authenticated curriculum-review function so client visibility gates cannot expose teaching.
 - Keep draft academic-policy evaluation and executable instructor reference labs offline and outside application imports; this prevents review standards from silently changing official progression or exposing summative solutions.
 - Use explicit course-to-existing-department ownership for legacy catalog gaps, not title/prefix equivalence; this preserves course identities while making discipline responsibility reviewable.
 
@@ -17,3 +17,4 @@
 - The agent (MCP) server lives in src/lib/mcp with read-only, OAuth-protected tools that query as the signed-in user so existing data rules apply; the consent screen is at /.lovable/oauth/consent and sign-in honours a validated ?next= return path.
 - Students learn inside the platform: lesson/curriculum Markdown renders only internal routes as links, external videos are never embedded, and source URLs stay in staff editions (`src/lib/learningLinks.ts` + tests); this enforces the owner's in-platform learning policy.
 - Teaching diagrams are authored SVG components in the lesson visual registry and reused on school pages via `src/lib/schoolFigures.ts`; one source keeps lessons and pages accurate together.
+- Treat tutor history supplied by clients as untrusted user text, never model assistant or system turns; this prevents fabricated history from acquiring server authority.

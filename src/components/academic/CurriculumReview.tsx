@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import source from "@/data/curricula/ai-foundations-review.json";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import type { CurriculumPackage } from "@/lib/curriculum";
 import LessonMarkdown from "@/components/lesson/LessonMarkdown";
 import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
@@ -8,10 +10,25 @@ import { getCourseByKey, getSchoolBySlug } from "@/data/catalog";
 import { getDepartment } from "@/data/university";
 import { Button } from "@/components/ui/button";
 
-const curriculum = source as CurriculumPackage;
-
-/** Public review edition: no saved progress, live quiz keys or official grading. */
+/** Review data is retrieved only through the authenticated server boundary. */
 export default function CurriculumReview({ courseKey }: { courseKey?: string }) {
+  const { user } = useAuth();
+  const review = useQuery({
+    queryKey: ["curriculum-review", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke<CurriculumPackage>("curriculum-review");
+      if (error || !data) throw new Error("Academic review material is unavailable.");
+      return data;
+    },
+  });
+  if (!user) return <p>Please sign in to read academic review material.</p>;
+  if (review.isPending) return <p role="status">Loading academic review material…</p>;
+  if (review.isError || !review.data) return <p role="alert">Academic review material is unavailable. Please try again later.</p>;
+  return <ReviewContent key={user.id} curriculum={review.data} courseKey={courseKey} />;
+}
+
+function ReviewContent({ curriculum, courseKey }: { curriculum: CurriculumPackage; courseKey?: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const courses = curriculum.courses.filter((c) => !courseKey || c.key === courseKey);
   const lesson = courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)).find((l) => l.id === selected);
