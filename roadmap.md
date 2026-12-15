@@ -19,3 +19,5 @@ Scope: development-only code, staged migrations, tests, and CI. No production mi
 - [x] Verify selected fixes: 181 tests pass; zero-warning lint; build OK typecheck; production build; all 42 review bodies absent from browser assets; visitor program/course browser checks pass.
 - [x] Live quiz-result forgery protection applied: learners can no longer write quiz results directly (the attempt cap and delayed reveal in staged WP2 remain unapplied).
 - [ ] Review function and tutor fixes await owner approval to deploy; existing staging passwords require rotation.
+## First ad campaign (AI beginners)
+- On hold by owner (15 Dec 2026): budget is $0, no paid ads. Resume only on the owner's request.
