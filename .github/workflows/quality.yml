@@ -32,6 +32,8 @@ jobs:
           deno-version: v2.x
       - name: Install dependencies from the committed Bun lockfile
         run: bun install --frozen-lockfile
+      - name: Install numpy for the curriculum code-execution tests
+        run: python3 -m pip install --user numpy
       - name: Run shared Scholars AI Deno tests
         run: deno test --allow-env supabase/functions/_shared/scholars-ai/engine.test.ts
       - name: Run lint with zero warnings
