@@ -1,0 +1,29 @@
+name: Faculty release gate
+
+# Strict check: every faculty profile must be confirmed against an official, reachable source.
+# Run it before publishing (Actions -> Faculty release gate -> Run workflow), on release branches,
+# and weekly so stale or broken profile links are noticed.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    branches: ["release/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-faculty:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies from the committed Bun lockfile
+        run: bun install --frozen-lockfile
+      - name: Verify every faculty identity against reachable official profiles
+        env:
+          FACULTY_REQUIRE_REACHABLE: "1"
+        run: bun scripts/verify-faculty-integrity.mjs
