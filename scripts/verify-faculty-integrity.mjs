@@ -44,6 +44,14 @@ function pageDetails(html) {
   };
 }
 
+// Some university sites answer an outage with HTTP 200 and an error page ("503 | University of Cape Town").
+// An error page is not evidence for or against anyone, so it counts as an unreachable source.
+function errorPageReason(details) {
+  const errorTitle = /^\s*[45]\d\d\b/.test(details.title);
+  const unavailableText = details.text.length < 1500 && /(currently|temporarily) unavailable|service unavailable|bad gateway|gateway time-?out|under maintenance/.test(details.text);
+  return errorTitle || unavailableText ? `error page served instead of the profile (title "${details.title}")` : null;
+}
+
 function affiliationNeedles(affiliation) {
   const normalized = normalize(affiliation);
   const match = affiliationChecks.find((entry) => normalized.includes(entry.match));
@@ -73,7 +81,9 @@ async function verifyProfile(profile) {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!response.ok) return { url, error: `HTTP ${response.status}`, details: null };
-      return { url, error: null, details: pageDetails(await response.text()) };
+      const details = pageDetails(await response.text());
+      const pageError = errorPageReason(details);
+      return pageError ? { url, error: pageError, details: null } : { url, error: null, details };
     } catch (error) {
       return { url, error: error instanceof Error ? error.message : String(error), details: null };
     }
