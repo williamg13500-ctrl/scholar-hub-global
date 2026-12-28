@@ -134,7 +134,7 @@ export const faculty: FacultyProfile[] = [
     bio:
       "Deshen Moodley is an associate professor at the University of Cape Town and holds the DSI/NRF-UCT SARChI Research Chair in Artificial Intelligence Systems. Details per his official UCT profile.",
     profileUrl: "https://www.uct.ac.za/contacts/deshen-moodley",
-    verificationUrls: ["https://eraonline.uct.ac.za/converis/portal/detail/Person/20499626"],
+    verificationUrls: ["https://eraonline.uct.ac.za/converis/portal/detail/Person/20499626", "https://sit.uct.ac.za/computer-science-staff"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["artificial-intelligence", "software-engineering"],
     courses: ["ai-agents", "system-design"],
@@ -152,6 +152,7 @@ export const faculty: FacultyProfile[] = [
     bio:
       "Geoff Nitschke is an associate professor at the University of Cape Town working on evolutionary machine learning and robotics. Details per his official UCT profile.",
     profileUrl: "https://neuroscience.uct.ac.za/contacts/geoff-nitschke",
+    verificationUrls: ["https://sit.uct.ac.za/computer-science-staff", "https://sit.uct.ac.za/nitschke-lab/nitschke-lab-people"],
     relationshipStatus: "Distinguished Scholar",
     schools: ["robotics-iot", "artificial-intelligence"],
     courses: ["robot-control-systems", "applied-machine-learning"],
