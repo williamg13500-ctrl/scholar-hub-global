@@ -2,6 +2,11 @@ import { faculty } from "../src/data/faculty.ts";
 import { JSDOM } from "jsdom";
 
 const TIMEOUT_MS = 15_000;
+// A release gate must be able to reach official sources (FACULTY_REQUIRE_REACHABLE=1).
+// Pull-request checks only report unreachable sources as "unverified" so that an outage or
+// bot-blocking on a university site does not block unrelated work. A source that IS reachable
+// but does not confirm the name, affiliation or role always fails, in every mode.
+const REQUIRE_REACHABLE = process.env.FACULTY_REQUIRE_REACHABLE === "1";
 const affiliationChecks = [
   { match: "stanford", needles: ["stanford"] },
   { match: "massachusetts institute of technology", needles: ["mit", "massachusetts institute of technology"] },
@@ -39,6 +44,14 @@ function pageDetails(html) {
   };
 }
 
+// Some university sites answer an outage with HTTP 200 and an error page ("503 | University of Cape Town").
+// An error page is not evidence for or against anyone, so it counts as an unreachable source.
+function errorPageReason(details) {
+  const errorTitle = /^\s*[45]\d\d\b/.test(details.title);
+  const unavailableText = details.text.length < 1500 && /(currently|temporarily) unavailable|service unavailable|bad gateway|gateway time-?out|under maintenance/.test(details.text);
+  return errorTitle || unavailableText ? `error page served instead of the profile (title "${details.title}")` : null;
+}
+
 function affiliationNeedles(affiliation) {
   const normalized = normalize(affiliation);
   const match = affiliationChecks.find((entry) => normalized.includes(entry.match));
@@ -47,6 +60,7 @@ function affiliationNeedles(affiliation) {
 
 async function verifyProfile(profile) {
   const problems = [];
+  const unverified = [];
   if (!profile.name.trim()) problems.push("missing name");
   if (!profile.title.trim()) problems.push("missing academic title");
   if (!profile.affiliation.trim()) problems.push("missing affiliation");
@@ -67,7 +81,9 @@ async function verifyProfile(profile) {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!response.ok) return { url, error: `HTTP ${response.status}`, details: null };
-      return { url, error: null, details: pageDetails(await response.text()) };
+      const details = pageDetails(await response.text());
+      const pageError = errorPageReason(details);
+      return pageError ? { url, error: pageError, details: null } : { url, error: null, details };
     } catch (error) {
       return { url, error: error instanceof Error ? error.message : String(error), details: null };
     }
@@ -75,7 +91,8 @@ async function verifyProfile(profile) {
 
   const accessible = sourceResults.filter((result) => result.details !== null);
   if (!accessible.length) {
-    problems.push(`no official verification source was accessible (${sourceResults.map((result) => `${result.url}: ${result.error}`).join("; ")})`);
+    const message = `no official verification source was accessible (${sourceResults.map((result) => `${result.url}: ${result.error}`).join("; ")})`;
+    (REQUIRE_REACHABLE ? problems : unverified).push(message);
   }
 
   const combinedText = normalize(accessible.map((result) => result.details.text).join(" "));
@@ -99,6 +116,7 @@ async function verifyProfile(profile) {
     pageTitles: accessible.map((result) => result.details.title),
     pageHeadings: accessible.flatMap((result) => result.details.headings).slice(0, 10),
     problems,
+    unverified,
   };
 }
 
@@ -122,6 +140,10 @@ async function main() {
     ...duplicates,
     ...results.flatMap((result) => result.problems.map((problem) => `${result.name}: ${problem} (${result.url}; verified sources: ${result.verifiedSources.join(", ") || "none"}; titles: ${result.pageTitles.join(" | ") || "unavailable"}; headings: ${result.pageHeadings.join(" | ") || "none"})`)),
   ];
+  const unverifiedProfiles = results.filter((result) => result.unverified.length);
+  for (const result of unverifiedProfiles) {
+    console.warn(`UNVERIFIED (not confirmed this run): ${result.name}: ${result.unverified.join("; ")}`);
+  }
   if (failures.length) {
     console.error("Faculty identity verification failed:");
     for (const failure of failures) console.error(`- ${failure}`);
@@ -129,7 +151,10 @@ async function main() {
     return;
   }
 
-  console.log(`Faculty identity verification passed for ${faculty.length} official scholar profiles. No faculty photo fields are published.`);
+  if (unverifiedProfiles.length) {
+    console.warn(`${unverifiedProfiles.length} of ${faculty.length} profiles could not be re-checked because their official sources were unreachable. This does NOT satisfy the release gate; run the Faculty release gate workflow before publishing.`);
+  }
+  console.log(`Faculty identity verification finished for ${faculty.length} official scholar profiles with no identity mismatch (${faculty.length - unverifiedProfiles.length} confirmed this run). No faculty photo fields are published.`);
 }
 
 main().catch((error) => {
