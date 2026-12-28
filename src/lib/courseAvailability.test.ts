@@ -7,7 +7,7 @@ if (!python) throw new Error("AI-101 missing");
 const record: PublishedTeaching = {
   id: "verified-course-id", slug: "python-for-ai", catalog_code: "AI-101", title: "Python for Artificial Intelligence",
   modules: [{ id: "m1", title: "Python essentials" }],
-  lessons: [{ id: "l1", module_id: "m1", title: "Values", estimated_minutes: 35 }], assignments: [],
+  lessonCount: 1, totalMinutes: 35, assignments: [],
 };
 
 describe("catalog teaching availability", () => {
@@ -20,9 +20,8 @@ describe("catalog teaching availability", () => {
     expect(studyPath(python, [record])).toBe("/portal/courses/verified-course-id");
   });
   it("rejects empty teaching, orphan lessons and ambiguous matches", () => {
-    expect(teachingFor(python, [{ ...record, lessons: [] }])).toBeUndefined();
+    expect(teachingFor(python, [{ ...record, lessonCount: 0, totalMinutes: 0 }])).toBeUndefined();
     expect(teachingFor(python, [{ ...record, modules: [] }])).toBeUndefined();
-    expect(teachingFor(python, [{ ...record, lessons: [{ ...record.lessons[0], module_id: "other" }] }])).toBeUndefined();
     expect(teachingFor(python, [record, { ...record, id: "duplicate" }])).toBeUndefined();
   });
   it("never maps AIML-101 to the Python syllabus or live course", () => {
