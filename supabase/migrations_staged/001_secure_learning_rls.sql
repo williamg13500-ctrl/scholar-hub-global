@@ -14,7 +14,11 @@
 -- Unchanged on purpose: courses, modules (course-level outline only),
 -- enrollments, lesson_progress, quiz_attempts, grade_quiz, certificates.
 -- No preview flag and no public lesson view exist in this design.
--- Verified locally with scripts/staging/run-local-rls-tests.sh.
+-- NOT YET VERIFIED: the local RLS test script (scripts/staging/run-local-rls-tests.sh)
+-- has not run successfully. Do not treat this file as tested until it has.
+--
+-- ORDER: apply 001a_course_teaching_summary.sql first and deploy the code that
+-- uses it, THEN apply this file; otherwise public course pages lose their counts.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------

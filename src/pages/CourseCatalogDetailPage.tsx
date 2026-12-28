@@ -6,7 +6,7 @@ import PageLayout, { PageHeader } from "@/components/PageLayout";
 import NotFound from "@/pages/NotFound";
 import { organizationRef } from "@/lib/seoSchema";
 import CourseAvailabilityLabel from "@/components/CourseAvailabilityLabel";
-import { usePublishedTeaching } from "@/hooks/usePublishedTeaching";
+import { usePublishedTeaching, useCourseLessonTitles } from "@/hooks/usePublishedTeaching";
 import { studyPath, teachingFor } from "@/lib/courseAvailability";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -28,6 +28,10 @@ const CourseCatalogDetailPage = () => {
   const teachingQuery = usePublishedTeaching();
   // Lesson lists and lesson content are shown to signed-in users only.
   const { user } = useAuth();
+  // Hooks must run before the early returns below, so find the course's published record first.
+  const earlyCourse = getCourseByKey(courseKey);
+  const earlyTeaching = earlyCourse && !teachingQuery.isError ? teachingFor(earlyCourse, teachingQuery.data ?? []) : undefined;
+  const lessonTitles = useCourseLessonTitles(earlyTeaching?.id, !!user);
 
   // Legacy student-portal links used the database course id.
   if (UUID.test(courseKey)) return <Navigate to={`/portal/courses/${courseKey}`} replace />;
@@ -100,9 +104,9 @@ const CourseCatalogDetailPage = () => {
             <div className="space-y-3 text-sm text-muted-foreground">
               {teachingQuery.isPending ? <p role="status">Checking published teaching…</p> : teachingQuery.isError ? <p role="alert">Teaching availability could not be verified. No study link is offered. <Button variant="outline" size="sm" onClick={() => teachingQuery.refetch()}>Retry</Button></p> : teaching ? <>
                 <h2 className="font-heading text-base text-foreground">Currently delivered: {teaching.title}</h2>
-                <p>{teaching.modules.length} modules · {teaching.lessons.length} published lessons · {teaching.assignments.length} published assignments · {teaching.lessons.reduce((sum, l) => sum + l.estimated_minutes, 0)} estimated lesson minutes, excluding practice and assignments.</p>
+                <p>{teaching.modules.length} modules · {teaching.lessonCount} published lessons · {teaching.assignments.length} published assignments · {teaching.totalMinutes} estimated lesson minutes, excluding practice and assignments.</p>
                 <p>The syllabus below describes the intended scope, not a guarantee that every topic is delivered. Syllabus hours are planning estimates, not verified total workload.</p>
-                {user ? <details><summary className="cursor-pointer text-foreground">Published modules and lessons</summary><ul className="mt-2 space-y-3">{teaching.modules.map((m) => <li key={m.id}>{m.title}<ul className="ml-4 mt-1 list-disc">{teaching.lessons.filter((l) => l.module_id === m.id).map((l) => <li key={l.id}>{l.title}</li>)}</ul></li>)}</ul></details> : <p><Link to="/auth" className="text-primary underline underline-offset-4">Sign in</Link> to see the lesson list for this course.</p>}
+                {user ? <details><summary className="cursor-pointer text-foreground">Published modules and lessons</summary><ul className="mt-2 space-y-3">{teaching.modules.map((m) => <li key={m.id}>{m.title}<ul className="ml-4 mt-1 list-disc">{(lessonTitles.data ?? []).filter((l) => l.module_id === m.id).map((l) => <li key={l.id}>{l.title}</li>)}</ul></li>)}</ul>{lessonTitles.isSuccess && lessonTitles.data.length === 0 && <p className="mt-2">Enrol in this course to see its lesson list.</p>}</details> : <p><Link to="/auth" className="text-primary underline underline-offset-4">Sign in</Link> to see the lesson list for this course.</p>}
                 <h3 className="font-heading text-foreground">Assessment currently available</h3>
                 <ul className="list-disc pl-5">{teaching.assignments.map((a) => <li key={a.id}>{a.title} · {a.max_points} points</li>)}</ul>
                 <p>Completion certificates require completion of published lessons and passing their required quizzes. Assignment grades are recorded separately; no weighted course grade or separately weighted project is promised.</p>
