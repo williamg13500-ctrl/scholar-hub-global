@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useAllAssignments, useAssignmentSubmissions, useGradeSubmission, useManageAssignment } from "@/hooks/useAssignments";
 import AdmissionsQueue from "@/components/admin/AdmissionsQueue";
 import AdminGuard from "@/components/admin/AdminGuard";
+import AdminPeople from "@/components/admin/AdminPeople";
 import { FacultyAdmin, LecturesAdmin } from "@/components/admin/FacultyLecturesAdmin";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -31,7 +32,7 @@ const AdminPanel = () => {
     { key: "faculty", label: "Faculty", icon: GraduationCap },
     { key: "lectures", label: "Lectures", icon: Video },
     { key: "departments", label: "Departments", icon: Layers },
-    { key: "users", label: "Users", icon: Users },
+    { key: "users", label: "People", icon: Users },
   ];
 
 
@@ -65,7 +66,7 @@ const AdminPanel = () => {
           {tab === "faculty" && <FacultyAdmin />}
           {tab === "lectures" && <LecturesAdmin />}
           {tab === "departments" && <AdminDepartments />}
-          {tab === "users" && <AdminUsers />}
+          {tab === "users" && <AdminPeople />}
         </motion.div>
       </main>
     </div>
@@ -308,47 +309,6 @@ const AdminDepartments = () => {
             <button onClick={() => handleDelete(dept.id)} className="rounded p-1 text-muted-foreground hover:text-destructive"><Trash2 size={14} /></button>
           </div>
         ))}
-      </div>
-    </div>
-  );
-};
-
-const AdminUsers = () => {
-  const [profiles, setProfiles] = useState<Tables<"profiles">[]>([]);
-  const [enrollments, setEnrollments] = useState<Tables<"enrollments">[]>([]);
-
-  useEffect(() => {
-    const fetch = async () => {
-      const [{ data: p }, { data: e }] = await Promise.all([
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-        supabase.from("enrollments").select("*"),
-      ]);
-      setProfiles(p || []);
-      setEnrollments(e || []);
-    };
-    fetch();
-  }, []);
-
-  return (
-    <div>
-      <h2 className="font-display text-xl font-bold text-foreground mb-4">Users ({profiles.length})</h2>
-      <div className="space-y-3">
-        {profiles.map(profile => {
-          const userEnrollments = enrollments.filter(e => e.user_id === profile.user_id);
-          return (
-            <div key={profile.id} className="gradient-card rounded-xl border border-border/50 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-heading text-sm font-semibold text-foreground">{profile.full_name || "Unnamed"}</h3>
-                  <p className="text-xs text-muted-foreground">{profile.email}</p>
-                </div>
-                <div className="text-xs text-muted-foreground font-heading">
-                  {userEnrollments.length} courses enrolled
-                </div>
-              </div>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
