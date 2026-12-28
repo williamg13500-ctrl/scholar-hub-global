@@ -33,4 +33,10 @@ describe("public course catalogue receives counts only", () => {
     expect(sql).not.toMatch(/Verified locally/);
     expect(sql).toContain("NOT YET VERIFIED");
   });
+  it("the portal course catalogue also uses the counts function, so it keeps working once lessons are enrolled-only", () => {
+    const academy = read("src/hooks/useAcademy.ts");
+    const catalog = academy.slice(academy.indexOf("export const useCatalog"), academy.indexOf("export const useCourseDetail"));
+    expect(catalog).toContain('db.rpc("course_teaching_summary")');
+    expect(catalog).not.toMatch(/from\("lessons"\)/);
+  });
 });

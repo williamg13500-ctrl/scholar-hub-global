@@ -88,20 +88,16 @@ export const useCatalog = () =>
   useQuery({
     queryKey: ["academy", "catalog"],
     queryFn: async () => {
-      const [{ data: courses, error }, { data: lessons, error: le }] = await Promise.all([
+      // Counts come from a numbers-only database function, so this works for students who are not
+      // enrolled yet and never needs lesson rows (which only enrolled students and admins can read).
+      const [{ data: courses, error }, { data: summary, error: le }] = await Promise.all([
         db.from("courses").select("*").eq("status", "published").order("subject").order("order_index"),
-        db.from("lessons").select("id, course_id, estimated_minutes, is_published"),
+        db.rpc("course_teaching_summary"),
       ]);
       if (error) throw error;
       if (le) throw le;
       const byCourse = new Map<string, { lessons: number; minutes: number }>();
-      for (const l of (lessons ?? [])) {
-        if (!l.is_published) continue;
-        const cur = byCourse.get(l.course_id) ?? { lessons: 0, minutes: 0 };
-        cur.lessons += 1;
-        cur.minutes += l.estimated_minutes ?? 0;
-        byCourse.set(l.course_id, cur);
-      }
+      for (const s of (summary ?? [])) byCourse.set(s.course_id, { lessons: s.lesson_count, minutes: s.total_minutes });
       return ((courses ?? []) as AcademyCourse[])
         .map((c) => ({
           ...c,
