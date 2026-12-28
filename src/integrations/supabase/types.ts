@@ -1183,6 +1183,22 @@ export type Database = {
       }
     }
     Functions: {
+      admin_people_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          full_name: string | null
+          email: string | null
+          student_id: string | null
+          registered_at: string
+          last_sign_in_at: string | null
+          application_count: number
+          latest_application_status: string | null
+          latest_application_program: string | null
+          latest_application_at: string | null
+          enrollment_count: number
+        }[]
+      }
       course_teaching_summary: {
         Args: Record<PropertyKey, never>
         Returns: { course_id: string; lesson_count: number; total_minutes: number }[]
