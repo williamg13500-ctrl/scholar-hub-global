@@ -36,7 +36,7 @@ jobs:
           post-processed-sarif-path: ${{ runner.temp }}/codeql-sarif
       - name: Preserve CodeQL SARIF results
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codeql-sarif-${{ github.sha }}
           path: ${{ runner.temp }}/codeql-sarif
